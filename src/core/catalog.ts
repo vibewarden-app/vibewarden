@@ -360,6 +360,27 @@ const RULES: RuleMeta[] = [
     category: 'web',
     risk: 'Il certificato scade a breve. Se non viene rinnovato in tempo, i browser mostreranno un avviso di sicurezza e il sito diventerà di fatto irraggiungibile.',
   },
+  {
+    id: 'ACT001',
+    title: 'Tabella Supabase leggibile da chiunque (verificato)',
+    severity: 'critical',
+    category: 'supabase',
+    risk: 'Non è un sospetto: VibeWarden ha letto davvero questa tabella usando solo la chiave pubblica del tuo sito, senza login. Chiunque può fare lo stesso dal browser e scaricarla tutta. Se è pubblica di proposito (per esempio gli articoli di un blog) puoi ignorarlo.',
+  },
+  {
+    id: 'ACT002',
+    title: 'Realtime Database Firebase leggibile da chiunque (verificato)',
+    severity: 'critical',
+    category: 'firebase',
+    risk: 'Non è un sospetto: VibeWarden ha letto davvero la radice del database senza login. Chiunque conosca l\'indirizzo, che è nel codice del tuo sito, può scaricare l\'intero database con una sola richiesta.',
+  },
+  {
+    id: 'ACT003',
+    title: 'Raccolta Firestore leggibile da chiunque (verificato)',
+    severity: 'critical',
+    category: 'firebase',
+    risk: 'Non è un sospetto: VibeWarden ha letto davvero documenti di questa raccolta senza login, con la sola configurazione pubblica del sito. Chiunque può scaricarli tutti. Se la raccolta è pubblica di proposito puoi ignorarlo.',
+  },
 ];
 
 const BY_ID = new Map(RULES.map((rule) => [rule.id, rule]));

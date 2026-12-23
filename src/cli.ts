@@ -67,6 +67,9 @@ Passive check of your published site:
   vibewarden scan-url <url>      GET requests only, at most 50 and one per second, and only
                                      if the site exposes this computer's verification file.
     --key-dir <folder>               Folder where you ran init (default: the current one).
+    --active                         Pro: also checks whether the site's Supabase or Firebase data can be
+                                     read by anyone, using only the site's public keys. Read-only, at most
+                                     25 more requests; values are never shown or saved.
     --html                           Also the HTML report.
     --fail-on, --json, --no-report, --no-color   Same as scan.
 
@@ -122,6 +125,10 @@ Controllo passivo del tuo sito pubblicato:
   vibewarden scan-url <url>      Solo richieste GET, al massimo 50 e una al secondo, e solo
                                      se il sito espone il file di verifica di questo computer.
     --key-dir <cartella>             Cartella in cui hai eseguito init (default: quella corrente).
+    --active                         Pro: verifica anche se i dati Supabase o Firebase del sito sono
+                                     leggibili da chiunque, con le sole chiavi pubbliche del sito. Solo
+                                     lettura, al massimo 25 richieste in più; i valori non vengono mai
+                                     mostrati né salvati.
     --html                           Anche il report HTML.
     --fail-on, --json, --no-report, --no-color   Come per scan.
 
@@ -290,6 +297,7 @@ async function scanUrlCommand(args: string[]): Promise<number> {
       html: { type: 'boolean', default: false },
       'no-report': { type: 'boolean', default: false },
       'no-color': { type: 'boolean', default: false },
+      active: { type: 'boolean', default: false },
       ...BRAND_OPTIONS,
     },
   });
@@ -308,13 +316,30 @@ async function scanUrlCommand(args: string[]): Promise<number> {
       ),
     );
   }
-  const { brand } = await resolveBrand(values, values.html, false);
+  const { brand, license: brandLicense } = await resolveBrand(values, values.html, false);
+
+  // La verifica attiva è Pro: senza licenza il controllo passivo si fa comunque.
+  let active = false;
+  if (values.active) {
+    const license = brandLicense ?? (await getLicenseState({ offline: false }));
+    if (license.pro) {
+      active = true;
+    } else {
+      process.stderr.write(
+        tr(
+          `Active check (--active): Pro feature, not run (${license.reason}). The passive check runs anyway.\n`,
+          `Verifica attiva (--active): funzione Pro, non eseguita (${license.reason}). Il controllo passivo viene fatto comunque.\n`,
+        ) + `${proCallToAction()}\n`,
+      );
+    }
+  }
 
   let result;
   try {
     result = await runUrlScan({
       url,
       siteKey,
+      active,
       userAgent: `VibeWardenBot/${VERSION} (+${HOMEPAGE}/bot)`,
       onProgress: (message) => process.stderr.write(`${message}\n`),
     });

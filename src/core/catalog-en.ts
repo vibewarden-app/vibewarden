@@ -202,4 +202,16 @@ export const RULES_EN: Record<string, { title: string; risk: string }> = {
     title: 'HTTPS certificate about to expire',
     risk: 'The certificate expires soon. If it is not renewed in time, browsers will show a security warning and the site will effectively be unreachable.',
   },
+  ACT001: {
+    title: 'Supabase table readable by anyone (verified)',
+    risk: 'This is not a guess: VibeWarden actually read this table using only your site\'s public key, without logging in. Anyone can do the same from a browser and download all of it. If it is public on purpose (for example blog posts), you can ignore this.',
+  },
+  ACT002: {
+    title: 'Firebase Realtime Database readable by anyone (verified)',
+    risk: 'This is not a guess: VibeWarden actually read the database root without logging in. Anyone who knows the address, which is in your site\'s code, can download the whole database with a single request.',
+  },
+  ACT003: {
+    title: 'Firestore collection readable by anyone (verified)',
+    risk: 'This is not a guess: VibeWarden actually read documents in this collection without logging in, using only the site\'s public configuration. Anyone can download all of them. If the collection is public on purpose, you can ignore this.',
+  },
 };

@@ -150,7 +150,11 @@ export class SafeClient {
     return this.count;
   }
 
-  async get(target: URL, redirectsLeft = 3): Promise<SafeResponse> {
+  /**
+   * Solo GET. `headers` aggiunge intestazioni (per esempio la chiave pubblica di Supabase): non possono
+   * sostituire user-agent, accept-encoding o host.
+   */
+  async get(target: URL, redirectsLeft = 3, headers: Record<string, string> = {}): Promise<SafeResponse> {
     this.assertAllowed(target);
     if (this.count >= this.options.maxRequests) {
       throw new BudgetExceededError(tr(`limit of ${this.options.maxRequests} requests reached`, `limite di ${this.options.maxRequests} richieste raggiunto`));
@@ -160,7 +164,7 @@ export class SafeClient {
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
     this.lastStart = Date.now();
 
-    const res = await this.request(target);
+    const res = await this.request(target, headers);
     const location = res.headers.location;
     if (REDIRECT.has(res.status) && typeof location === 'string' && redirectsLeft > 0) {
       let next: URL;
@@ -170,7 +174,7 @@ export class SafeClient {
         return res;
       }
       if (next.hostname !== this.options.host || !this.protocolAllowed(next)) return { ...res, redirectedOffHost: true };
-      return this.get(next, redirectsLeft - 1);
+      return this.get(next, redirectsLeft - 1, headers);
     }
     return res;
   }
@@ -193,7 +197,7 @@ export class SafeClient {
     }
   }
 
-  private request(u: URL): Promise<SafeResponse> {
+  private request(u: URL, extra: Record<string, string> = {}): Promise<SafeResponse> {
     const { maxBytes, timeoutMs } = this.options;
     return new Promise((resolve, reject) => {
       const mod = u.protocol === 'https:' ? https : http;
@@ -204,7 +208,7 @@ export class SafeClient {
           port: u.port || undefined,
           path: `${u.pathname}${u.search}`,
           method: 'GET',
-          headers: { 'user-agent': this.options.userAgent, accept: '*/*', 'accept-encoding': 'identity' },
+          headers: { accept: '*/*', ...withoutReserved(extra), 'user-agent': this.options.userAgent, 'accept-encoding': 'identity' },
           lookup: guardedLookup(this.options.allowPrivateNetwork === true),
           agent: false,
           rejectUnauthorized: true,
@@ -257,4 +261,12 @@ export class SafeClient {
       req.end();
     });
   }
+}
+
+const RESERVED_HEADERS = new Set(['host', 'user-agent', 'accept-encoding', 'content-length', 'transfer-encoding', 'connection', 'cookie']);
+
+function withoutReserved(headers: Record<string, string>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(headers)) if (!RESERVED_HEADERS.has(k.toLowerCase())) out[k.toLowerCase()] = v;
+  return out;
 }

@@ -13,6 +13,7 @@ import {
 import { findSecretsInLine, type SecretHit } from '../../rules/secrets/detect.ts';
 import { looksLikePlaceholder } from '../../rules/secrets/patterns.ts';
 import { sortFindings, type ScanResult } from '../../scan.ts';
+import { detectBackends, describeBackend, runActiveChecks, type ActiveOptions } from './active.ts';
 import { verificationLine, WELL_KNOWN_PATH } from './site-key.ts';
 
 const MAX_REQUESTS = 50;
@@ -31,8 +32,11 @@ export interface UrlScanOptions {
   siteKey: string;
   userAgent: string;
   onProgress?: (message: string) => void;
+  /** Verifica attiva (Pro): prova a leggere i dati di Supabase/Firebase con le chiavi pubbliche del sito. */
+  active?: boolean;
   /** Solo per i test automatici (rete locale, certificati di prova). */
   testOverrides?: Partial<SafeClientOptions>;
+  activeTestOverrides?: ActiveOptions['testOverrides'];
 }
 
 export function parseTarget(input: string, allowHttp = false): URL {
@@ -71,6 +75,9 @@ export async function runUrlScan(opts: UrlScanOptions): Promise<ScanResult> {
   const at = (p: string) => new URL(p, target.origin);
   const findings: Finding[] = [];
   const warnings: ScanWarning[] = [];
+  const texts: string[] = [];
+  let activeRequests = 0;
+  let verified = false;
 
   try {
     progress(tr(`Verifying ownership of ${target.hostname}…`, `Verifica della proprietà di ${target.hostname}…`));
@@ -83,6 +90,7 @@ export async function runUrlScan(opts: UrlScanOptions): Promise<ScanResult> {
         ),
       );
     }
+    verified = true;
     progress(
       tr(
         `Ownership verified. Passive check in progress (at most ${MAX_REQUESTS} requests, one per second)…`,
@@ -91,6 +99,7 @@ export async function runUrlScan(opts: UrlScanOptions): Promise<ScanResult> {
     );
 
     const home = await client.get(target);
+    if (home.status === 200 && !home.redirectedOffHost) texts.push(home.body.toString('utf8'));
     if (home.redirectedOffHost) {
       warnings.push({ code: 'off-host-redirect', message: tr('The page redirects to another domain: limited checks.', 'La pagina reindirizza a un altro dominio: controlli limitati.') });
     } else {
@@ -105,6 +114,7 @@ export async function runUrlScan(opts: UrlScanOptions): Promise<ScanResult> {
     const scripts = extractScripts(home, target.hostname).slice(0, MAX_BUNDLES);
     for (const script of scripts) {
       const bundle = await client.get(script);
+      if (bundle.status === 200 && !bundle.redirectedOffHost) texts.push(bundle.body.toString('utf8'));
       findings.push(...checkBundle(bundle));
       const map = sourceMapOf(bundle, target.hostname);
       if (map === 'inline') {
@@ -129,13 +139,34 @@ export async function runUrlScan(opts: UrlScanOptions): Promise<ScanResult> {
     }
   }
 
+  // Dopo il controllo passivo, e solo se la proprietà è stata verificata.
+  if (verified) {
+    const backends = detectBackends(texts);
+    if (opts.active && backends.length) {
+      const active = await runActiveChecks(backends, { userAgent: opts.userAgent, onProgress: opts.onProgress, testOverrides: opts.activeTestOverrides });
+      findings.push(...active.findings);
+      warnings.push(...active.warnings);
+      activeRequests = active.requests;
+    } else if (opts.active) {
+      warnings.push({ code: 'active-none', message: tr('Active check: no Supabase or Firebase project found in the site\'s JavaScript.', 'Verifica attiva: nessun progetto Supabase o Firebase trovato nel JavaScript del sito.') });
+    } else if (backends.length) {
+      warnings.push({
+        code: 'active-available',
+        message: tr(
+          `Found ${backends.map(describeBackend).join(', ')}. With Pro, --active checks whether its data can be read by anyone (read-only).`,
+          `Trovato ${backends.map(describeBackend).join(', ')}. Con Pro, --active verifica se i suoi dati sono leggibili da chiunque (solo lettura).`,
+        ),
+      });
+    }
+  }
+
   const sorted = sortFindings(findings);
   return {
     projectName: target.hostname,
     score: computeScore(sorted),
     findings: sorted,
     warnings,
-    filesScanned: client.requestsMade,
+    filesScanned: client.requestsMade + activeRequests,
     filesSkipped: 0,
     gitHistoryScanned: false,
     durationMs: Date.now() - started,

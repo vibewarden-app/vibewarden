@@ -2,7 +2,7 @@
 
 <!-- File generato da `npm run docs:rules`: non modificarlo a mano. English version: [rules.md](rules.md). -->
 
-VibeWarden controlla 50 problemi, tutti inclusi nella versione gratuita.
+VibeWarden controlla 53 problemi, tutti inclusi nella versione gratuita.
 Le regole "da verificare" sono euristiche: il prompt di correzione chiede prima all'AI di confermare che il problema esista davvero.
 
 Gravità: **critica** (da correggere subito), **alta**, **media**, **bassa**. Il punteggio è spiegato in [scoring.it.md](scoring.it.md).
@@ -67,6 +67,7 @@ Gravità: **critica** (da correggere subito), **alta**, **media**, **bassa**. Il
 | SUP102 | Bucket Supabase Storage pubblico | media | Tutti i file di questo bucket sono scaricabili da chiunque abbia il link, senza login. Va bene per immagini pubbliche, non per documenti, avatar privati o allegati degli utenti. |
 | SUP103 | Funzione security definer senza search_path | media | La funzione gira con i permessi di chi l'ha creata, di solito l'amministratore. Senza un search_path fisso, un utente può farle usare oggetti del database creati da lui, con privilegi che non dovrebbe avere. |
 | SUP104 | Vista Supabase che aggira la Row Level Security | alta | Una vista nello schema public senza security_invoker legge le tabelle con i permessi del proprietario e ignora la RLS. Chiunque abbia la chiave pubblica può leggere dalla vista anche i dati che le policy dovrebbero nascondere. |
+| ACT001 | Tabella Supabase leggibile da chiunque (verificato) | critica | Non è un sospetto: VibeWarden ha letto davvero questa tabella usando solo la chiave pubblica del tuo sito, senza login. Chiunque può fare lo stesso dal browser e scaricarla tutta. Se è pubblica di proposito (per esempio gli articoli di un blog) puoi ignorarlo. |
 
 ## Firebase
 
@@ -76,6 +77,8 @@ Gravità: **critica** (da correggere subito), **alta**, **media**, **bassa**. Il
 | FIR101 | Regole Firebase in "modalità test" | alta | Le regole permettono a chiunque di leggere e scrivere fino a una certa data: è la configurazione di prova creata da Firebase. Fino alla scadenza il database è aperto a tutti, dopo l'app smette di funzionare. |
 | FIR102 | Regola Firebase che permette di scrivere ovunque | alta | La regola con {document=**} vale per tutti i documenti di tutte le collezioni. Permettere la scrittura lì rende inutili le condizioni scritte per le singole collezioni, perché in Firebase basta una regola che dice sì. |
 | FIR103 | Regola Firebase che si fida di qualsiasi utente loggato _(da verificare)_ | media | La regola controlla solo che l'utente abbia fatto login, non chi è. Chiunque crei un account sulla tua app (spesso basta un'email) può leggere o modificare i dati di tutti. |
+| ACT002 | Realtime Database Firebase leggibile da chiunque (verificato) | critica | Non è un sospetto: VibeWarden ha letto davvero la radice del database senza login. Chiunque conosca l'indirizzo, che è nel codice del tuo sito, può scaricare l'intero database con una sola richiesta. |
+| ACT003 | Raccolta Firestore leggibile da chiunque (verificato) | critica | Non è un sospetto: VibeWarden ha letto davvero documenti di questa raccolta senza login, con la sola configurazione pubblica del sito. Chiunque può scaricarli tutti. Se la raccolta è pubblica di proposito puoi ignorarlo. |
 
 ## API
 
