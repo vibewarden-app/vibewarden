@@ -50,7 +50,7 @@ In qualsiasi momento `npm run check:release` ti dice cosa manca. Anche `npm publ
    git push -u origin main
    ```
 
-3. Crea il tag di versione: serve per `uses: <utente>/vibewarden@v0.4.1` nella GitHub Action.
+3. Crea il tag di versione: serve per `uses: <utente>/vibewarden@v0.5.0` nella GitHub Action.
 
    ```powershell
    git tag v0.1.0
@@ -88,7 +88,7 @@ claude plugin validate C:\dev\vibewarden\plugin
    npm publish
    ```
 
-4. Verifica da un'altra cartella: `npx github:vibewarden-app/vibewarden#v0.4.1 --version`.
+4. Verifica da un'altra cartella: `npx github:vibewarden-app/vibewarden#v0.5.0 --version`.
 
 Il nome `vibewarden` era libero al 27/11/2026. Se npm lo rifiuta perché nel frattempo è stato preso, scegli un altro nome e cambialo in `package.json`, nel README e nelle skill del plugin.
 
@@ -97,7 +97,7 @@ Il nome `vibewarden` era libero al 27/11/2026. Se npm lo rifiuta perché nel fra
 1. Crea l'account e il negozio. Resta in **Test mode** (interruttore in basso a sinistra) finché non hai provato tutto.
 2. **Products → New product**:
    - Nome: *VibeWarden Pro*.
-   - Prezzo: quello che preferisci. Il sito propone **49 € all'anno**: se cambi prezzo, aggiorna la sezione Prezzi in `site/public/index.html`.
+   - Prezzo: quello che preferisci. Il sito propone **Pro a 5,99 € al mese o 49 € all'anno** e **Agency a 14,99 € al mese o 149 € all'anno**: crea un prodotto con due varianti (mensile e annuale) per ciascun piano; se cambi prezzi, aggiorna la sezione Prezzi in `site/public/index.html` e `it/index.html`.
    - Puoi scegliere un abbonamento annuale oppure un pagamento singolo con licenza a scadenza.
    - Attiva **Generate license keys**, con *Activation limit* **3** e *License length* **12 mesi** (se non usi l'abbonamento).
 3. Recupera gli identificativi, che **non sono segreti**:

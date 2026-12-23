@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 21 # serve al controllo degli ultimi 20 commit
-      - uses: vibewarden-app/vibewarden@v0.4.1
+      - uses: vibewarden-app/vibewarden@v0.5.0
         with:
           lang: it
 ```
@@ -49,7 +49,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 21
-      - uses: vibewarden-app/vibewarden@v0.4.1
+      - uses: vibewarden-app/vibewarden@v0.5.0
         with:
           lang: it
           upload-sarif: 'true'
@@ -65,7 +65,15 @@ jobs:
 | `upload-sarif` | `false` | Carica i risultati in Code Scanning |
 | `pr-comment` | `false` | Commento riassuntivo sulla PR |
 | `lang` | `en` | Lingua del commento e dei messaggi (`en` o `it`) |
-| `version` | `0.4.1` | Versione di VibeWarden da eseguire (un tag di questo repository) |
+| `issue` | `false` | Pro: tiene aggiornata una issue con i problemi trovati e ti avvisa di quelli nuovi (serve `issues: write`) |
+| `license` | | Chiave della licenza Pro, da un secret: `${{ secrets.VIBEWARDEN_LICENSE }}` |
+| `version` | `0.5.0` | Versione di VibeWarden da eseguire (un tag di questo repository) |
+
+## Sorveglianza settimanale (Pro)
+
+`npx github:vibewarden-app/vibewarden monitor-setup --lang it` scrive `.github/workflows/vibewarden-weekly.yml`: ogni lunedì la Action controlla il repository con `issue: 'true'` e tiene aggiornata **una** issue con l'etichetta `vibewarden`. Scrive un commento quando compaiono problemi nuovi (così ricevi una notifica) e chiude la issue da sola quando è tutto risolto. Aggiungi la chiave come secret del repository con il nome `VIBEWARDEN_LICENSE`.
+
+Con Pro il commento sulla pull request elenca anche i problemi **aggiunti da quella pull request** (sulle sue righe nuove), separati da quelli già presenti nel repository.
 
 ## Da sapere
 

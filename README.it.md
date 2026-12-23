@@ -86,7 +86,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 21
-      - uses: vibewarden-app/vibewarden@v0.4.1
+      - uses: vibewarden-app/vibewarden@v0.5.0
         with:
           lang: it
 ```
@@ -105,23 +105,48 @@ Solo siti tuoi (verificati con un file che solo il tuo computer può generare), 
 
 ## Free e Pro
 
-Tutti i controlli e tutti i report sono gratuiti per uso personale e non commerciale, senza limiti. Pro è la licenza per l'**uso commerciale** (al lavoro, in azienda, per i clienti) e aggiunge un report con il tuo marchio da consegnare.
+Tutti i 50 controlli e tutti i report sono gratuiti per uso personale e non commerciale, senza limiti. Pro è la licenza per l'**uso commerciale** (al lavoro, in azienda, per i clienti) e aggiunge gli strumenti che fanno risparmiare tempo: la prova che i dati sono davvero esposti, la sorveglianza settimanale, le correzioni automatiche, lo storico e il report per i clienti.
 
-| | Free | Pro |
-|---|:---:|:---:|
-| Progetti personali, studio, hobby, associazioni no profit, scuole | ✅ | ✅ |
-| **Uso commerciale**: al lavoro, in azienda, per clienti paganti | | ✅ |
-| Tutti i 50 controlli (codice, Supabase, Firebase, dipendenze, sito pubblicato) | ✅ | ✅ |
-| Report nel terminale, JSON, HTML e SARIF, `fix-prompts.md` | ✅ | ✅ |
-| Plugin per Claude Code, hook pre-commit, GitHub Action, commenti sulle PR | ✅ | ✅ |
-| Report HTML con **il tuo marchio** (nome e logo) e **il nome del cliente**, senza il marchio VibeWarden, pronto da stampare in PDF | | ✅ |
-| Supporto prioritario via email | | ✅ |
+| | Free | Pro | Agency |
+|---|:---:|:---:|:---:|
+| Tutti i 50 controlli (codice, Supabase, Firebase, dipendenze, sito pubblicato) | ✅ | ✅ | ✅ |
+| Report nel terminale, JSON, HTML e SARIF, `fix-prompts.md`, badge del punteggio | ✅ | ✅ | ✅ |
+| Plugin per Claude Code, hook pre-commit, GitHub Action, commenti sulle PR | ✅ | ✅ | ✅ |
+| Progetti personali, studio, hobby, associazioni no profit, scuole | ✅ | ✅ | ✅ |
+| **Uso commerciale**: al lavoro, in azienda, per clienti paganti | | ✅ | ✅ |
+| **Verifica attiva** (`scan-url --active`): dimostra quali tabelle Supabase e raccolte Firebase chiunque può leggere | | ✅ | ✅ |
+| **Sorveglianza settimanale** (`monitor-setup`): una issue su GitHub, una notifica quando compare un problema nuovo | | ✅ | ✅ |
+| **Correzione automatica** (`fix`): `.env` fuori da git, `.gitignore`, segreti in variabili d'ambiente, migrazione RLS | | ✅ | ✅ |
+| **Storico** (`history`) e i problemi **aggiunti da ogni pull request** nel commento della PR | | ✅ | ✅ |
+| Report per i clienti con **il tuo marchio**, **il nome del cliente** e la mappa **OWASP Top 10**, pronto da stampare in PDF | | ✅ | ✅ |
+| Fino a 5 persone | | | ✅ |
+| Supporto prioritario via email | | ✅ | ✅ |
+| Prezzo | 0 € | 5,99 €/mese o 49 €/anno | 14,99 €/mese o 149 €/anno |
+
+Pro e Agency arrivano all'inizio del 2027: [lascia la tua email](https://vibewarden.app/it/#prezzi) per essere avvisato una volta sola quando escono.
+
+### Le funzioni Pro
 
 ```bash
+# Verifica attiva: legge solo con la chiave pubblica del sito, non scrive mai, non mostra mai i valori
+npx github:vibewarden-app/vibewarden scan-url https://miosito.it --active --lang it
+#   CRITICA ACT001 Tabella Supabase leggibile da chiunque (verificato)
+#   1.240 righe leggibili senza login · colonne: id, email, name, phone
+
+# Correzioni sicure, ognuna mostrata prima e applicata dopo la tua conferma (--dry-run per elencarle soltanto)
+npx github:vibewarden-app/vibewarden fix --lang it
+
+# Sorveglianza settimanale: scrive .github/workflows/vibewarden-weekly.yml
+npx github:vibewarden-app/vibewarden monitor-setup --lang it
+
+# Cosa è cambiato tra una scansione e l'altra
+npx github:vibewarden-app/vibewarden history --lang it
+
+# Report per i clienti con il tuo marchio e la mappa OWASP Top 10
 npx github:vibewarden-app/vibewarden scan --html --brand "Studio Rossi" --brand-logo logo.png --client "Pizzeria Mario" --lang it
 ```
 
-Il codice è pubblico ma non open source: vedi [Licenza](#licenza). Pro si attiva con una chiave di licenza (`vibewarden activate <chiave>`), verificata con Lemon Squeezy e poi valida **offline per 30 giorni**.
+Il codice è pubblico ma non open source: vedi [Licenza](#licenza). Pro si attiva con una chiave di licenza (`vibewarden activate <chiave>`) e poi funziona **offline per 30 giorni**; in GitHub Actions la chiave va in un secret chiamato `VIBEWARDEN_LICENSE`.
 
 ## Riferimento dei comandi
 
@@ -133,7 +158,7 @@ Requisiti: **Node.js 22** o successivo e **git**. Funziona su Windows, macOS e L
 
 ## Privacy e rete
 
-Le uniche chiamate di rete: api.osv.dev (nomi e versioni dei pacchetti, si spegne con `--offline`), api.lemonsqueezy.com (solo con Pro, per la licenza), le API di GitHub (solo con `--pr-comment` in GitHub Actions) e il tuo sito verificato (solo con `scan-url`). Nessuna telemetria, nessun server di VibeWarden.
+Le uniche chiamate di rete: api.osv.dev (nomi e versioni dei pacchetti, si spegne con `--offline`), il servizio delle licenze (solo con Pro), le API di GitHub (solo con `--pr-comment` o `--issue` in GitHub Actions), il tuo sito verificato (solo con `scan-url`) e, con `--active`, il progetto Supabase o Firebase che il tuo sito usa, con la sua chiave pubblica e in sola lettura. Nessuna telemetria, nessun server di VibeWarden.
 
 ## Domande frequenti
 

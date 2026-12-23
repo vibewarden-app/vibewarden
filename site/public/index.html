@@ -165,7 +165,7 @@ Do this:
       <div class="rounded-2xl border border-line bg-panel p-6">
         <h3 class="font-semibold">GitHub Action</h3>
         <p class="mt-2 text-sm text-muted">On every push and pull request, with Code Scanning upload and a PR comment included.</p>
-        <pre class="mt-4 overflow-x-auto rounded-lg bg-ink p-3 font-mono text-xs text-muted">- uses: vibewarden-app/vibewarden@v0.4.1</pre>
+        <pre class="mt-4 overflow-x-auto rounded-lg bg-ink p-3 font-mono text-xs text-muted">- uses: vibewarden-app/vibewarden@v0.5.0</pre>
       </div>
     </div>
   </section>
@@ -174,47 +174,68 @@ Do this:
   <section id="pricing" class="border-t border-line bg-panel">
     <div class="mx-auto max-w-6xl px-5 py-20">
       <h2 class="text-3xl font-bold">Pricing</h2>
-      <p class="mt-3 max-w-2xl text-muted">Every check and every report is free for personal and non-commercial use, with no limits. Pro is the licence for using VibeWarden at work or for clients, and it adds reports with your own brand.</p>
-      <div class="mt-10 grid gap-6 md:grid-cols-2">
+      <p class="mt-3 max-w-3xl text-muted">All 50 checks and every report are free for personal and non-commercial use, with no limits. Pro is the licence for using VibeWarden at work or for clients, and it adds the tools that save you time: proof that your data is really exposed, continuous monitoring and automatic fixes.</p>
+      <div class="mt-10 grid gap-6 lg:grid-cols-3">
         <div class="rounded-2xl border border-line bg-panel-2 p-8">
           <h3 class="text-xl font-bold">Free</h3>
-          <p class="mt-2"><span class="text-4xl font-extrabold">€0</span> <span class="text-muted">forever · personal and non-commercial use</span></p>
+          <p class="mt-2"><span class="text-4xl font-extrabold">€0</span></p>
+          <p class="mt-1 text-sm text-muted">forever · personal and non-commercial use</p>
           <ul class="mt-6 space-y-3 text-sm">
             <li>✓ All 50 checks: secrets, .env, Supabase, Firebase, dependencies, APIs, CORS</li>
             <li>✓ Passive check of your published site</li>
-            <li>✓ Terminal, JSON, HTML and SARIF reports</li>
+            <li>✓ Terminal, JSON, HTML and SARIF reports, plus a score badge for your README</li>
             <li>✓ A fix prompt for every problem</li>
             <li>✓ Claude Code plugin, pre-commit hook, GitHub Action and pull request comments</li>
+            <li>✓ Tested on a 65-case benchmark: no false alarms</li>
           </ul>
           <a href="#install-cmd" class="mt-8 inline-block rounded-lg border border-line px-4 py-2 font-semibold hover:border-mint">Get started</a>
         </div>
-        <div class="rounded-2xl border-2 border-mint bg-panel-2 p-8">
+        <div class="relative rounded-2xl border-2 border-mint bg-panel-2 p-8">
+          <span class="absolute -top-3 left-8 rounded-full bg-mint px-3 py-0.5 text-xs font-bold text-ink">Recommended</span>
           <h3 class="text-xl font-bold">Pro</h3>
-          <p class="mt-2"><span class="text-4xl font-extrabold">€49</span> <span class="text-muted">per year · for work, freelancers and agencies</span></p>
+          <p class="mt-2"><span class="text-4xl font-extrabold">€5.99</span> <span class="text-muted">per month</span></p>
+          <p class="mt-1 text-sm text-muted">or <strong>€49 per year</strong> (save 32%) · for work, freelancers and startups</p>
           <ul class="mt-6 space-y-3 text-sm">
             <li>✓ Everything in Free</li>
             <li>✓ <strong>Commercial use</strong>: at work, in your company, for clients</li>
-            <li>✓ HTML report with <strong>your name and logo</strong>, without the VibeWarden mark</li>
-            <li>✓ <strong>Your client's name</strong> on the report, ready to print as PDF and hand over</li>
+            <li>✓ <strong>Active check</strong>: proves which Supabase tables and Firebase collections anyone can read without logging in</li>
+            <li>✓ <strong>Weekly monitoring</strong>: a GitHub issue tells you when a new problem appears</li>
+            <li>✓ <strong>Automatic fixes</strong>: <code class="font-mono">vibewarden fix</code> applies the safe fixes after you confirm</li>
+            <li>✓ <strong>History</strong>: what changed since the last scan and what each pull request adds</li>
+            <li>✓ Client report with <strong>your brand</strong> and the <strong>OWASP Top 10</strong> map, ready to print as PDF</li>
             <li>✓ Priority email support</li>
           </ul>
           <!-- Only one of the two blocks is visible: `npm run configure -- --checkout-url` picks it. -->
           <div data-pro="buy" hidden>
             <a href="#pricing" data-checkout class="mt-8 inline-block rounded-lg bg-mint px-4 py-2 font-semibold text-ink hover:brightness-110">Buy Pro</a>
-            <p class="mt-3 text-xs text-muted">Secure payment with Lemon Squeezy. You get the key by email and activate it with <code class="font-mono">npx github:vibewarden-app/vibewarden activate</code>.</p>
+            <p class="mt-3 text-xs text-muted">Secure payment. You get the key by email and activate it with <code class="font-mono">npx github:vibewarden-app/vibewarden activate</code>.</p>
           </div>
-          <form data-pro="waitlist" data-waitlist-url="" data-waitlist-email="barinaalessandro498@gmail.com" class="mt-8" novalidate>
-            <p class="font-semibold text-mint">Pro is coming soon</p>
-            <p class="mt-1 text-xs text-muted">Leave your email: we will write to you only once, when Pro is available.</p>
-            <div class="mt-3 flex flex-wrap gap-2">
-              <label for="waitlist-email" class="sr-only">Your email</label>
-              <input id="waitlist-email" type="email" required autocomplete="email" placeholder="you@example.com" class="min-w-0 flex-1 rounded-lg border border-line bg-ink px-3 py-2 text-sm text-text placeholder:text-muted focus:border-mint focus:outline-none">
-              <button type="submit" class="rounded-lg bg-mint px-4 py-2 text-sm font-semibold text-ink hover:brightness-110">Notify me</button>
-            </div>
-            <p data-waitlist-status class="mt-2 text-xs text-muted" role="status"></p>
-          </form>
+        </div>
+        <div class="rounded-2xl border border-line bg-panel-2 p-8">
+          <h3 class="text-xl font-bold">Agency</h3>
+          <p class="mt-2"><span class="text-4xl font-extrabold">€14.99</span> <span class="text-muted">per month</span></p>
+          <p class="mt-1 text-sm text-muted">or <strong>€149 per year</strong> · for agencies and teams</p>
+          <ul class="mt-6 space-y-3 text-sm">
+            <li>✓ Everything in Pro</li>
+            <li>✓ Up to <strong>5 people</strong> in your team</li>
+            <li>✓ Reports with your agency's brand for every client</li>
+            <li>✓ Priority email support</li>
+          </ul>
         </div>
       </div>
+      <form data-pro="waitlist" data-waitlist-url="/api/waitlist" data-waitlist-email="barinaalessandro498@gmail.com" class="mx-auto mt-10 max-w-2xl rounded-2xl border border-line bg-panel-2 p-6" novalidate>
+        <p class="font-semibold text-mint">Pro and Agency are coming in early 2027</p>
+        <p class="mt-1 text-sm text-muted">Leave your email: we will write to you only once, when they are available.</p>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <label for="waitlist-email" class="sr-only">Your email</label>
+          <input id="waitlist-email" type="email" required autocomplete="email" placeholder="you@example.com" class="min-w-0 flex-1 rounded-lg border border-line bg-ink px-3 py-2 text-sm text-text placeholder:text-muted focus:border-mint focus:outline-none">
+          <label for="waitlist-plan" class="sr-only">Plan</label>
+          <select id="waitlist-plan" name="plan" class="rounded-lg border border-line bg-ink px-3 py-2 text-sm text-text focus:border-mint focus:outline-none"><option value="pro">Pro</option><option value="agency">Agency</option></select>
+          <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden">
+          <button type="submit" class="rounded-lg bg-mint px-4 py-2 text-sm font-semibold text-ink hover:brightness-110">Notify me</button>
+        </div>
+        <p data-waitlist-status class="mt-2 text-xs text-muted" role="status"></p>
+      </form>
     </div>
   </section>
 
@@ -227,7 +248,7 @@ Do this:
       <details class="group py-5"><summary class="cursor-pointer list-none font-semibold">I removed the key from the code: am I safe?</summary><p class="mt-3 text-muted">Not yet. A key that ended up in a commit or a published build must be considered compromised: rotate it from the service's dashboard. VibeWarden reminds you in every prompt.</p></details>
       <details class="group py-5"><summary class="cursor-pointer list-none font-semibold">What if it is a false alarm?</summary><p class="mt-3 text-muted">Add a <code class="font-mono">vibewarden-ignore</code> comment on the line. The number of excluded problems always stays visible in the summary.</p></details>
       <details class="group py-5"><summary class="cursor-pointer list-none font-semibold">How does the site check work?</summary><p class="mt-3 text-muted">Only on your own sites: you have to publish a verification file generated on your computer. Then VibeWarden makes at most 50 normal requests, one per second, with no attack attempts. <a class="text-mint underline" href="bot.html">Details about our bot</a>.</p></details>
-      <details class="group py-5"><summary class="cursor-pointer list-none font-semibold">What is the difference between Free and Pro?</summary><p class="mt-3 text-muted">The checks are identical. Free covers personal and non-commercial use: your own projects, study, hobbies, non-profits and schools. Pro is needed to use VibeWarden at work, in a company or for clients; the HTML report then carries your name, your logo and your client's name instead of the VibeWarden mark, and you get priority support.</p></details>
+      <details class="group py-5"><summary class="cursor-pointer list-none font-semibold">What is the difference between Free and Pro?</summary><p class="mt-3 text-muted">The 50 checks are the same and stay free for personal and non-commercial use: your own projects, study, hobbies, non-profits and schools. Pro is needed to use VibeWarden at work, in a company or for clients, and it adds what saves time: the active check that proves which data anyone can read, weekly monitoring with a GitHub issue, automatic fixes, scan history, the client report with your brand and the OWASP Top 10 map, and priority support.</p></details>
       <details class="group py-5"><summary class="cursor-pointer list-none font-semibold">Does it replace a penetration test?</summary><p class="mt-3 text-muted">No. It finds the most common mistakes of apps built in a hurry. A good score is a good sign, not a certification.</p></details>
     </div>
   </section>

@@ -695,8 +695,8 @@ async function scanCommand(args: string[]): Promise<number> {
         proHint:
           wantsHtml && !brand && !askedBrand
             ? tr(
-                `Using VibeWarden at work or for clients? That needs Pro, which also puts your brand and your client's name on the report: ${HOMEPAGE}/#pricing`,
-                `Usi VibeWarden al lavoro o per dei clienti? Serve Pro, che mette anche il tuo marchio e il nome del cliente nel report: ${HOMEPAGE}/it/#prezzi`,
+                `Using VibeWarden at work or for clients? That needs Pro, which also proves which data anyone can read, fixes the safe problems for you and puts your brand on the report: ${HOMEPAGE}/#pricing`,
+                `Usi VibeWarden al lavoro o per dei clienti? Serve Pro, che dimostra anche quali dati chiunque può leggere, corregge da solo i problemi sicuri e mette il tuo marchio nel report: ${HOMEPAGE}/it/#prezzi`,
               )
             : undefined,
       }),

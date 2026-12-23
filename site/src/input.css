@@ -22,6 +22,17 @@ html {
   color-scheme: dark;
 }
 
+/* Telefono: i figli di griglie e flex non devono allargarsi oltre lo schermo per colpa di testo che non va a capo
+   (il comando da copiare, le righe del terminale). Scorrono dentro il loro riquadro. */
+html, body { overflow-x: clip; }
+.grid > *, .flex > * { min-width: 0; }
+#terminal > div { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  #install-cmd code { font-size: 0.8rem; }
+  #terminal { font-size: 12px; padding: 1rem; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
 /* Terminale animato della demo: le righe compaiono una dopo l'altra. */
 .term-line {
   opacity: 0;

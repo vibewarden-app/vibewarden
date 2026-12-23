@@ -160,7 +160,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 21
-      - uses: vibewarden-app/vibewarden@v0.4.1
+      - uses: vibewarden-app/vibewarden@v0.5.0
 ```
 
 The job fails if it finds serious problems. It can also upload the results to **GitHub Code Scanning** and post a **summary comment on the pull request**, for free. The comment holds only titles and locations, never excerpts or secret previews. All the details are in [docs/github-action.md](docs/github-action.md).
@@ -183,23 +183,48 @@ The rules, written in the code and impossible to switch off:
 
 ## Free and Pro
 
-Every check and every report is free for personal and non-commercial use, with no limits. Pro is the licence for **commercial use** (at work, in a company, for clients) and adds a branded report to hand over.
+All 50 checks and every report are free for personal and non-commercial use, with no limits. Pro is the licence for **commercial use** (at work, in a company, for clients) and adds the tools that save time: proof that data is really exposed, weekly monitoring, automatic fixes, history and a client report.
 
-| | Free | Pro |
-|---|:---:|:---:|
-| All 50 checks (code, Supabase, Firebase, dependencies, published site) | ✅ | ✅ |
-| Personal projects, study, hobby, non-profits, schools | ✅ | ✅ |
-| **Commercial use**: at work, in a company, for paying clients | | ✅ |
-| Terminal, JSON, HTML and SARIF reports, `fix-prompts.md` | ✅ | ✅ |
-| Claude Code plugin, pre-commit hook, GitHub Action, PR comments | ✅ | ✅ |
-| HTML report with **your brand** (name and logo) and **your client's name**, without VibeWarden's mark, ready to print as PDF | | ✅ |
-| Priority email support | | ✅ |
+| | Free | Pro | Agency |
+|---|:---:|:---:|:---:|
+| All 50 checks (code, Supabase, Firebase, dependencies, published site) | ✅ | ✅ | ✅ |
+| Terminal, JSON, HTML and SARIF reports, `fix-prompts.md`, score badge | ✅ | ✅ | ✅ |
+| Claude Code plugin, pre-commit hook, GitHub Action, PR comments | ✅ | ✅ | ✅ |
+| Personal projects, study, hobby, non-profits, schools | ✅ | ✅ | ✅ |
+| **Commercial use**: at work, in a company, for paying clients | | ✅ | ✅ |
+| **Active check** (`scan-url --active`): proves which Supabase tables and Firebase collections anyone can read | | ✅ | ✅ |
+| **Weekly monitoring** (`monitor-setup`): one GitHub issue, a notification when a new problem appears | | ✅ | ✅ |
+| **Automatic fixes** (`fix`): `.env` out of git, `.gitignore`, secrets moved to environment variables, RLS migration | | ✅ | ✅ |
+| **History** (`history`) and the problems **added by each pull request** in the PR comment | | ✅ | ✅ |
+| Client report with **your brand**, **your client's name** and the **OWASP Top 10** map, ready to print as PDF | | ✅ | ✅ |
+| Up to 5 people | | | ✅ |
+| Priority email support | | ✅ | ✅ |
+| Price | €0 | €5.99/month or €49/year | €14.99/month or €149/year |
+
+Pro and Agency are coming in early 2027: [leave your email](https://vibewarden.app/#pricing) to be told once when they are out.
+
+### Pro features
 
 ```bash
+# Active check: reads with the site's public key only, never writes, never shows the values
+npx github:vibewarden-app/vibewarden scan-url https://mysite.com --active
+#   CRITICAL ACT001 Supabase table readable by anyone (verified)
+#   1,240 rows readable without login · columns: id, email, name, phone
+
+# Safe fixes, each one shown first and applied after you confirm (--dry-run to only list them)
+npx github:vibewarden-app/vibewarden fix
+
+# Weekly monitoring: writes .github/workflows/vibewarden-weekly.yml
+npx github:vibewarden-app/vibewarden monitor-setup
+
+# What changed between scans
+npx github:vibewarden-app/vibewarden history
+
+# Client report with your brand and the OWASP Top 10 map
 npx github:vibewarden-app/vibewarden scan --html --brand "Rossi Studio" --brand-logo logo.png --client "Pizzeria Mario"
 ```
 
-The code is public but not open source: see [Licence](#licence). Pro is activated with a licence key (`vibewarden activate <key>`), checked with Lemon Squeezy and then valid **offline for 30 days**.
+The code is public but not open source: see [Licence](#licence). Pro is activated with a licence key (`vibewarden activate <key>`) and then works **offline for 30 days**; in GitHub Actions the key goes in a secret named `VIBEWARDEN_LICENSE`.
 
 ## Command reference
 
@@ -214,11 +239,16 @@ vibewarden scan [folder]            Scans a project (default: the current folder
   --report <file> / --no-report      Path of the JSON report, or no report
   --prompts <file> / --no-prompts    Path of fix-prompts.md, or no prompts
   --html, --sarif, --pr-comment      HTML report, SARIF file, PR comment
+  --badge                            vibewarden-badge.svg with today's score
   --staged                           Staged files only (used by the hook)
   --brand, --brand-logo, --client    Your brand in the HTML report (Pro)
+  --issue                            Keep a GitHub issue up to date, in Actions (Pro)
 
 vibewarden install-hook | uninstall-hook
-vibewarden init | scan-url <url>
+vibewarden init | scan-url <url> [--active]   --active: active check (Pro)
+vibewarden fix [folder] [--yes] [--dry-run]   Safe automatic fixes (Pro)
+vibewarden history [folder]                   Scan history (Pro)
+vibewarden monitor-setup [folder]             Weekly monitoring workflow (Pro)
 vibewarden activate <key> | license | deactivate
 
 Every command: --lang en | it
@@ -236,8 +266,10 @@ Requirements: **Node.js 22** or later and **git** (VibeWarden is downloaded from
 | `activate`, and once every 30 days with Pro | api.lemonsqueezy.com | The licence key and a random instance name |
 | `--pr-comment` (only in GitHub Actions) | GitHub API | The summary, with your repository's token |
 | `scan-url` | Only your verified site | GET requests, like a normal browser |
+| `scan-url --active` (Pro) | The Supabase or Firebase project your site uses | Read-only GET requests with the site's public key, at most 25 |
+| `--issue` (Pro, only in GitHub Actions) | GitHub API | The issue with the problems found, with your repository's token |
 
-Nothing else. No telemetry, no VibeWarden servers.
+Nothing else. No telemetry, no VibeWarden servers. The scan history (`history`) stays in VibeWarden's settings folder on your computer.
 
 ## FAQ
 

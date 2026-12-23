@@ -21,13 +21,15 @@ document.addEventListener('click', (event) => {
   }
 });
 
-// Lista d'attesa di Pro, senza backend: modulo esterno (es. Tally) in una nuova scheda, oppure email precompilata.
-document.addEventListener('submit', (event) => {
+// Lista d'attesa di Pro: l'email va al nostro servizio su /api/waitlist (Cloudflare Worker); se non risponde,
+// si apre un'email precompilata come riserva.
+document.addEventListener('submit', async (event) => {
   const form = event.target.closest('form[data-pro="waitlist"]');
   if (!form) return;
   event.preventDefault();
   const input = form.querySelector('input[type="email"]');
   const status = form.querySelector('[data-waitlist-status]');
+  const button = form.querySelector('button[type="submit"]');
   const email = input.value.trim();
   if (!email || !input.checkValidity()) {
     status.textContent = t('Enter a valid email address.', 'Inserisci un indirizzo email valido.');
@@ -35,7 +37,35 @@ document.addEventListener('submit', (event) => {
     return;
   }
   const url = form.dataset.waitlistUrl;
-  if (url) {
+  const plan = form.querySelector('select[name="plan"]')?.value ?? 'pro';
+  if (url && url.startsWith('/')) {
+    button.disabled = true;
+    status.textContent = t('Sending…', 'Invio in corso…');
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email, plan, lang: document.documentElement.lang === 'it' ? 'it' : 'en', website: form.querySelector('input[name="website"]')?.value ?? '' }),
+      });
+      if (res.ok) {
+        status.textContent = t('Done! We will write to you once, when Pro is available.', 'Fatto! Ti scriviamo una volta sola, quando Pro sarà disponibile.');
+        input.value = '';
+        return;
+      }
+      if (res.status === 400) {
+        status.textContent = t('Enter a valid email address.', 'Inserisci un indirizzo email valido.');
+        return;
+      }
+      if (res.status === 429) {
+        status.textContent = t('Too many attempts: try again in an hour.', "Troppi tentativi: riprova tra un'ora.");
+        return;
+      }
+    } catch {
+      // servizio non raggiungibile: si passa all'email
+    } finally {
+      button.disabled = false;
+    }
+  } else if (url) {
     const target = new URL(url);
     target.searchParams.set('email', email);
     window.open(target.href, '_blank', 'noopener');

@@ -17,7 +17,7 @@ Always answer in the language the user writes in. Add `--lang it` to the command
 Use the first command that works:
 
 1. If `vibewarden --version` answers: `vibewarden scan "<folder>" --fail-on none --no-color --lang <en|it>`
-2. Otherwise: `npx --yes github:vibewarden-app/vibewarden#v0.4.1 scan "<folder>" --fail-on none --no-color --lang <en|it>`
+2. Otherwise: `npx --yes github:vibewarden-app/vibewarden#v0.5.0 scan "<folder>" --fail-on none --no-color --lang <en|it>`
 
 The scan runs entirely locally. The only network call goes to OSV.dev, with just package names and versions. If the user does not want any network connection, add `--offline`.
 
