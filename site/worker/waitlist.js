@@ -47,7 +47,9 @@ export default {
     const plan = ['agency', 'report'].includes(data.plan) ? data.plan : 'pro';
     const key = `email:${email}`;
     if (!(await env.WAITLIST.get(key))) {
-      await env.WAITLIST.put(key, JSON.stringify({ date: new Date().toISOString(), lang, plan }));
+      // I dati anche come metadati: la dashboard li legge con un solo elenco delle chiavi.
+      const record = { date: new Date().toISOString(), lang, plan };
+      await env.WAITLIST.put(key, JSON.stringify(record), { metadata: record });
     }
     return json({ ok: true });
   },
