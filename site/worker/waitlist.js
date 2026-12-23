@@ -44,7 +44,7 @@ export default {
     await env.WAITLIST.put(rateKey, String(used + 1), { expirationTtl: 3600 });
 
     const lang = data.lang === 'it' ? 'it' : 'en';
-    const plan = data.plan === 'agency' ? 'agency' : 'pro';
+    const plan = ['agency', 'report'].includes(data.plan) ? data.plan : 'pro';
     const key = `email:${email}`;
     if (!(await env.WAITLIST.get(key))) {
       await env.WAITLIST.put(key, JSON.stringify({ date: new Date().toISOString(), lang, plan }));

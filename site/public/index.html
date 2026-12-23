@@ -31,7 +31,7 @@
       <a class="hover:text-text" href="#faq">FAQ</a>
       <a class="hover:text-text" href="vibewarden-guide.pdf">Guide (PDF)</a>
       <a class="hover:text-text" href="it/index.html" hreflang="it" lang="it">Italiano</a>
-      <a class="rounded-lg border border-line px-3 py-1.5 text-text hover:border-mint" href="https://github.com/vibewarden-app/vibewarden">GitHub</a>
+      <a class="rounded-lg border border-line px-3 py-1.5 text-text hover:border-mint" href="https://github.com/vibewarden-app/vibewarden">★ Star on GitHub</a>
     </div>
   </nav>
 </header>
@@ -174,7 +174,28 @@ Do this:
   <section id="pricing" class="border-t border-line bg-panel">
     <div class="mx-auto max-w-6xl px-5 py-20">
       <h2 class="text-3xl font-bold">Pricing</h2>
-      <p class="mt-3 max-w-3xl text-muted">All 50 checks and every report are free for personal and non-commercial use, with no limits. Pro is the licence for using VibeWarden at work or for clients, and it adds the tools that save you time: proof that your data is really exposed, continuous monitoring and automatic fixes.</p>
+      <p class="mt-3 max-w-3xl text-lg"><strong>Free for your personal projects. If you build for clients, or your SaaS makes money, you need Pro.</strong></p>
+      <p class="mt-2 max-w-3xl text-muted">All 50 checks and every report are free for personal and non-commercial use, with no limits. Pro is the licence for work and clients, and it adds what a free scanner can't give you: proof that your data is really exposed, a report for your client, continuous monitoring and automatic fixes.</p>
+      <div class="mt-10 grid items-center gap-8 rounded-2xl border border-line bg-panel-2 p-8 lg:grid-cols-2">
+        <div>
+          <p class="text-sm font-semibold uppercase tracking-wide text-mint">For freelancers and agencies</p>
+          <h3 class="mt-2 text-2xl font-bold">Your client asks: “Is my app secure?”</h3>
+          <p class="mt-3 text-muted">Send them a report with your brand: the score, what was found, what you fixed and the OWASP Top 10 map. It turns your security work into something the client can see, and something you can bill.</p>
+          <ul class="mt-5 space-y-2 text-sm"><li>✓ Your name and logo, your client's name</li><li>✓ Print it to PDF straight from the browser</li><li>✓ Included in Pro, or €9 once for a single project</li></ul>
+        </div>
+        <div class="rounded-xl bg-white p-6 text-ink shadow-2xl" aria-label="Example of a client report">
+          <div class="flex items-center justify-between border-b border-gray-200 pb-3"><span class="font-bold">Rossi Studio</span><span class="text-xs text-gray-500">Security report · Jan 2027</span></div>
+          <p class="mt-3 text-sm text-gray-600">Prepared for Mario's Pizzeria · booking app</p>
+          <div class="mt-4 flex items-end gap-3"><span class="text-5xl font-extrabold text-emerald-700">96</span><span class="pb-2 text-gray-500">/100</span></div>
+          <div class="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
+            <div class="rounded-lg bg-gray-100 p-2"><div class="text-lg font-bold">3</div>fixed</div>
+            <div class="rounded-lg bg-gray-100 p-2"><div class="text-lg font-bold">0</div>critical</div>
+            <div class="rounded-lg bg-gray-100 p-2"><div class="text-lg font-bold">1</div>low</div>
+          </div>
+          <p class="mt-4 text-xs font-semibold uppercase tracking-wide text-gray-500">OWASP Top 10</p>
+          <div class="mt-2 flex flex-wrap gap-1.5 text-xs"><span class="rounded bg-emerald-100 px-2 py-0.5 text-emerald-800">A01 ✓</span><span class="rounded bg-emerald-100 px-2 py-0.5 text-emerald-800">A02 ✓</span><span class="rounded bg-emerald-100 px-2 py-0.5 text-emerald-800">A05 ✓</span><span class="rounded bg-amber-100 px-2 py-0.5 text-amber-800">A06 1</span><span class="rounded bg-emerald-100 px-2 py-0.5 text-emerald-800">A07 ✓</span></div>
+        </div>
+      </div>
       <div class="mt-10 grid gap-6 lg:grid-cols-3">
         <div class="rounded-2xl border border-line bg-panel-2 p-8">
           <h3 class="text-xl font-bold">Free</h3>
@@ -197,8 +218,8 @@ Do this:
           <p class="mt-1 text-sm text-muted">or <strong>€49 per year</strong> (save 32%) · for work, freelancers and startups</p>
           <ul class="mt-6 space-y-3 text-sm">
             <li>✓ Everything in Free</li>
+            <li>✓ <strong>Active check</strong>: proves which Supabase tables and Firebase collections anyone can read without logging in, and how many rows. Your free tools can't do this</li>
             <li>✓ <strong>Commercial use</strong>: at work, in your company, for clients</li>
-            <li>✓ <strong>Active check</strong>: proves which Supabase tables and Firebase collections anyone can read without logging in</li>
             <li>✓ <strong>Weekly monitoring</strong>: a GitHub issue tells you when a new problem appears</li>
             <li>✓ <strong>Automatic fixes</strong>: <code class="font-mono">vibewarden fix</code> applies the safe fixes after you confirm</li>
             <li>✓ <strong>History</strong>: what changed since the last scan and what each pull request adds</li>
@@ -223,14 +244,15 @@ Do this:
           </ul>
         </div>
       </div>
+      <p class="mx-auto mt-6 max-w-3xl text-center text-sm text-muted">Just one project? <strong class="text-text">Client report: €9 once</strong>: one branded report and the commercial licence for that project, no subscription.</p>
       <form data-pro="waitlist" data-waitlist-url="/api/waitlist" data-waitlist-email="barinaalessandro498@gmail.com" class="mx-auto mt-10 max-w-2xl rounded-2xl border border-line bg-panel-2 p-6" novalidate>
         <p class="font-semibold text-mint">Pro and Agency are coming in early 2027</p>
-        <p class="mt-1 text-sm text-muted">Leave your email: we will write to you only once, when they are available.</p>
+        <p class="mt-1 text-sm text-muted"><strong class="text-text">Founding members: Pro at €39 for the first year</strong> (then €49) if you buy by 31 January 2027. Leave your email: we will write to you only once, when Pro is available.</p>
         <div class="mt-4 flex flex-wrap gap-2">
           <label for="waitlist-email" class="sr-only">Your email</label>
-          <input id="waitlist-email" type="email" required autocomplete="email" placeholder="you@example.com" class="min-w-0 flex-1 rounded-lg border border-line bg-ink px-3 py-2 text-sm text-text placeholder:text-muted focus:border-mint focus:outline-none">
+          <input id="waitlist-email" type="email" required autocomplete="email" placeholder="you@example.com" class="min-w-0 flex-1 basis-full sm:basis-auto rounded-lg border border-line bg-ink px-3 py-2 text-sm text-text placeholder:text-muted focus:border-mint focus:outline-none">
           <label for="waitlist-plan" class="sr-only">Plan</label>
-          <select id="waitlist-plan" name="plan" class="rounded-lg border border-line bg-ink px-3 py-2 text-sm text-text focus:border-mint focus:outline-none"><option value="pro">Pro</option><option value="agency">Agency</option></select>
+          <select id="waitlist-plan" name="plan" class="rounded-lg border border-line bg-ink px-3 py-2 text-sm text-text focus:border-mint focus:outline-none"><option value="pro">Pro</option><option value="agency">Agency</option><option value="report">Client report</option></select>
           <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden">
           <button type="submit" class="rounded-lg bg-mint px-4 py-2 text-sm font-semibold text-ink hover:brightness-110">Notify me</button>
         </div>
@@ -248,7 +270,7 @@ Do this:
       <details class="group py-5"><summary class="cursor-pointer list-none font-semibold">I removed the key from the code: am I safe?</summary><p class="mt-3 text-muted">Not yet. A key that ended up in a commit or a published build must be considered compromised: rotate it from the service's dashboard. VibeWarden reminds you in every prompt.</p></details>
       <details class="group py-5"><summary class="cursor-pointer list-none font-semibold">What if it is a false alarm?</summary><p class="mt-3 text-muted">Add a <code class="font-mono">vibewarden-ignore</code> comment on the line. The number of excluded problems always stays visible in the summary.</p></details>
       <details class="group py-5"><summary class="cursor-pointer list-none font-semibold">How does the site check work?</summary><p class="mt-3 text-muted">Only on your own sites: you have to publish a verification file generated on your computer. Then VibeWarden makes at most 50 normal requests, one per second, with no attack attempts. <a class="text-mint underline" href="bot.html">Details about our bot</a>.</p></details>
-      <details class="group py-5"><summary class="cursor-pointer list-none font-semibold">What is the difference between Free and Pro?</summary><p class="mt-3 text-muted">The 50 checks are the same and stay free for personal and non-commercial use: your own projects, study, hobbies, non-profits and schools. Pro is needed to use VibeWarden at work, in a company or for clients, and it adds what saves time: the active check that proves which data anyone can read, weekly monitoring with a GitHub issue, automatic fixes, scan history, the client report with your brand and the OWASP Top 10 map, and priority support.</p></details>
+      <details class="group py-5"><summary class="cursor-pointer list-none font-semibold">What is the difference between Free and Pro?</summary><p class="mt-3 text-muted">The 50 checks are the same and stay free for personal and non-commercial use: your own projects, study, hobbies, non-profits and schools. Pro is needed to use VibeWarden at work, in a company or for clients, and also for your own SaaS once it makes money. It adds what saves time: the active check that proves which data anyone can read, weekly monitoring with a GitHub issue, automatic fixes, scan history, the client report with your brand and the OWASP Top 10 map, and priority support.</p></details>
       <details class="group py-5"><summary class="cursor-pointer list-none font-semibold">Does it replace a penetration test?</summary><p class="mt-3 text-muted">No. It finds the most common mistakes of apps built in a hurry. A good score is a good sign, not a certification.</p></details>
     </div>
   </section>

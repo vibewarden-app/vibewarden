@@ -31,7 +31,7 @@
       <a class="hover:text-text" href="#faq">FAQ</a>
       <a class="hover:text-text" href="guida-vibewarden.pdf">Guida (PDF)</a>
       <a class="hover:text-text" href="../index.html" hreflang="en" lang="en">English</a>
-      <a class="rounded-lg border border-line px-3 py-1.5 text-text hover:border-mint" href="https://github.com/vibewarden-app/vibewarden">GitHub</a>
+      <a class="rounded-lg border border-line px-3 py-1.5 text-text hover:border-mint" href="https://github.com/vibewarden-app/vibewarden">★ Stella su GitHub</a>
     </div>
   </nav>
 </header>
@@ -174,7 +174,28 @@ Fai così:
   <section id="prezzi" class="border-t border-line bg-panel">
     <div class="mx-auto max-w-6xl px-5 py-20">
       <h2 class="text-3xl font-bold">Prezzi</h2>
-      <p class="mt-3 max-w-3xl text-muted">Tutti i 50 controlli e tutti i report sono gratis per uso personale e non commerciale, senza limiti. Pro è la licenza per usare VibeWarden al lavoro o per clienti, e aggiunge gli strumenti che fanno risparmiare tempo: la prova che i dati sono davvero esposti, la sorveglianza continua e le correzioni automatiche.</p>
+      <p class="mt-3 max-w-3xl text-lg"><strong>Gratis per i tuoi progetti personali. Se lavori per clienti, o il tuo SaaS guadagna, serve Pro.</strong></p>
+      <p class="mt-2 max-w-3xl text-muted">Tutti i 50 controlli e tutti i report sono gratis per uso personale e non commerciale, senza limiti. Pro è la licenza per il lavoro e i clienti, e aggiunge quello che uno scanner gratuito non può darti: la prova che i dati sono davvero esposti, un report per il cliente, la sorveglianza continua e le correzioni automatiche.</p>
+      <div class="mt-10 grid items-center gap-8 rounded-2xl border border-line bg-panel-2 p-8 lg:grid-cols-2">
+        <div>
+          <p class="text-sm font-semibold uppercase tracking-wide text-mint">Per freelance e agenzie</p>
+          <h3 class="mt-2 text-2xl font-bold">Il tuo cliente ti chiede: «La mia app è sicura?»</h3>
+          <p class="mt-3 text-muted">Mandagli un report con il tuo marchio: il punteggio, cosa è stato trovato, cosa hai corretto e la mappa OWASP Top 10. Il tuo lavoro sulla sicurezza diventa qualcosa che il cliente vede, e che puoi fatturare.</p>
+          <ul class="mt-5 space-y-2 text-sm"><li>✓ Il tuo nome e il tuo logo, il nome del cliente</li><li>✓ Si stampa in PDF direttamente dal browser</li><li>✓ Incluso in Pro, oppure 9 € una volta sola per un singolo progetto</li></ul>
+        </div>
+        <div class="rounded-xl bg-white p-6 text-ink shadow-2xl" aria-label="Esempio di report per il cliente">
+          <div class="flex items-center justify-between border-b border-gray-200 pb-3"><span class="font-bold">Studio Rossi</span><span class="text-xs text-gray-500">Report di sicurezza · gen 2027</span></div>
+          <p class="mt-3 text-sm text-gray-600">Preparato per Pizzeria Mario · app di prenotazioni</p>
+          <div class="mt-4 flex items-end gap-3"><span class="text-5xl font-extrabold text-emerald-700">96</span><span class="pb-2 text-gray-500">/100</span></div>
+          <div class="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
+            <div class="rounded-lg bg-gray-100 p-2"><div class="text-lg font-bold">3</div>corretti</div>
+            <div class="rounded-lg bg-gray-100 p-2"><div class="text-lg font-bold">0</div>critici</div>
+            <div class="rounded-lg bg-gray-100 p-2"><div class="text-lg font-bold">1</div>bassi</div>
+          </div>
+          <p class="mt-4 text-xs font-semibold uppercase tracking-wide text-gray-500">OWASP Top 10</p>
+          <div class="mt-2 flex flex-wrap gap-1.5 text-xs"><span class="rounded bg-emerald-100 px-2 py-0.5 text-emerald-800">A01 ✓</span><span class="rounded bg-emerald-100 px-2 py-0.5 text-emerald-800">A02 ✓</span><span class="rounded bg-emerald-100 px-2 py-0.5 text-emerald-800">A05 ✓</span><span class="rounded bg-amber-100 px-2 py-0.5 text-amber-800">A06 1</span><span class="rounded bg-emerald-100 px-2 py-0.5 text-emerald-800">A07 ✓</span></div>
+        </div>
+      </div>
       <div class="mt-10 grid gap-6 lg:grid-cols-3">
         <div class="rounded-2xl border border-line bg-panel-2 p-8">
           <h3 class="text-xl font-bold">Free</h3>
@@ -197,8 +218,8 @@ Fai così:
           <p class="mt-1 text-sm text-muted">oppure <strong>49 € all'anno</strong> (risparmi il 32%) · per lavoro, freelance e startup</p>
           <ul class="mt-6 space-y-3 text-sm">
             <li>✓ Tutto di Free</li>
+            <li>✓ <strong>Verifica attiva</strong>: dimostra quali tabelle Supabase e raccolte Firebase chiunque può leggere senza login, e quante righe. Gli strumenti gratuiti non lo fanno</li>
             <li>✓ <strong>Uso commerciale</strong>: al lavoro, in azienda, per clienti</li>
-            <li>✓ <strong>Verifica attiva</strong>: dimostra quali tabelle Supabase e raccolte Firebase chiunque può leggere senza login</li>
             <li>✓ <strong>Sorveglianza settimanale</strong>: una issue su GitHub ti avvisa quando compare un problema nuovo</li>
             <li>✓ <strong>Correzione automatica</strong>: <code class="font-mono">vibewarden fix</code> applica le correzioni sicure dopo la tua conferma</li>
             <li>✓ <strong>Storico</strong>: cosa è cambiato dall'ultima scansione e cosa aggiunge ogni pull request</li>
@@ -223,14 +244,15 @@ Fai così:
           </ul>
         </div>
       </div>
+      <p class="mx-auto mt-6 max-w-3xl text-center text-sm text-muted">Ti serve per un solo progetto? <strong class="text-text">Report singolo: 9 € una volta sola</strong>: un report con il tuo marchio e la licenza commerciale per quel progetto, senza abbonamento.</p>
       <form data-pro="waitlist" data-waitlist-url="/api/waitlist" data-waitlist-email="barinaalessandro498@gmail.com" class="mx-auto mt-10 max-w-2xl rounded-2xl border border-line bg-panel-2 p-6" novalidate>
         <p class="font-semibold text-mint">Pro e Agency arrivano all'inizio del 2027</p>
-        <p class="mt-1 text-sm text-muted">Lascia la tua email: ti scriviamo una volta sola, quando saranno disponibili.</p>
+        <p class="mt-1 text-sm text-muted"><strong class="text-text">Founding member: Pro a 39 € per il primo anno</strong> (poi 49 €) se compri entro il 31 gennaio 2027. Lascia la tua email: ti scriviamo una volta sola, quando Pro sarà disponibile.</p>
         <div class="mt-4 flex flex-wrap gap-2">
           <label for="waitlist-email" class="sr-only">La tua email</label>
-          <input id="waitlist-email" type="email" required autocomplete="email" placeholder="tu@esempio.it" class="min-w-0 flex-1 rounded-lg border border-line bg-ink px-3 py-2 text-sm text-text placeholder:text-muted focus:border-mint focus:outline-none">
+          <input id="waitlist-email" type="email" required autocomplete="email" placeholder="tu@esempio.it" class="min-w-0 flex-1 basis-full sm:basis-auto rounded-lg border border-line bg-ink px-3 py-2 text-sm text-text placeholder:text-muted focus:border-mint focus:outline-none">
           <label for="waitlist-plan" class="sr-only">Piano</label>
-          <select id="waitlist-plan" name="plan" class="rounded-lg border border-line bg-ink px-3 py-2 text-sm text-text focus:border-mint focus:outline-none"><option value="pro">Pro</option><option value="agency">Agency</option></select>
+          <select id="waitlist-plan" name="plan" class="rounded-lg border border-line bg-ink px-3 py-2 text-sm text-text focus:border-mint focus:outline-none"><option value="pro">Pro</option><option value="agency">Agency</option><option value="report">Report singolo</option></select>
           <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden">
           <button type="submit" class="rounded-lg bg-mint px-4 py-2 text-sm font-semibold text-ink hover:brightness-110">Avvisami</button>
         </div>
@@ -248,7 +270,7 @@ Fai così:
       <details class="group py-5"><summary class="cursor-pointer list-none font-semibold">Ho tolto la chiave dal codice: sono al sicuro?</summary><p class="mt-3 text-muted">Non ancora. Una chiave finita in un commit o in una build pubblicata va considerata compromessa: rigenerala dal pannello del servizio. VibeWarden te lo ricorda in ogni prompt.</p></details>
       <details class="group py-5"><summary class="cursor-pointer list-none font-semibold">E se è un falso allarme?</summary><p class="mt-3 text-muted">Aggiungi un commento <code class="font-mono">vibewarden-ignore</code> sulla riga. Il numero di problemi esclusi resta sempre visibile nel riepilogo.</p></details>
       <details class="group py-5"><summary class="cursor-pointer list-none font-semibold">Come funziona il controllo del sito?</summary><p class="mt-3 text-muted">Solo sui siti tuoi: devi pubblicare un file di verifica generato sul tuo computer. Poi VibeWarden fa al massimo 50 richieste normali, una al secondo, senza tentativi di attacco. <a class="text-mint underline" href="bot.html">Dettagli sul nostro bot</a>.</p></details>
-      <details class="group py-5"><summary class="cursor-pointer list-none font-semibold">Cosa cambia tra Free e Pro?</summary><p class="mt-3 text-muted">I 50 controlli sono gli stessi e restano gratis per uso personale e non commerciale: progetti tuoi, studio, hobby, associazioni no profit e scuole. Pro serve per usare VibeWarden al lavoro, in azienda o per clienti, e aggiunge ciò che fa risparmiare tempo: la verifica attiva che dimostra quali dati chiunque può leggere, la sorveglianza settimanale con una issue su GitHub, le correzioni automatiche, lo storico delle scansioni, il report per i clienti con il tuo marchio e la mappa OWASP Top 10, e il supporto prioritario.</p></details>
+      <details class="group py-5"><summary class="cursor-pointer list-none font-semibold">Cosa cambia tra Free e Pro?</summary><p class="mt-3 text-muted">I 50 controlli sono gli stessi e restano gratis per uso personale e non commerciale: progetti tuoi, studio, hobby, associazioni no profit e scuole. Pro serve per usare VibeWarden al lavoro, in azienda o per clienti, e anche per il tuo SaaS quando inizia a guadagnare. Aggiunge ciò che fa risparmiare tempo: la verifica attiva che dimostra quali dati chiunque può leggere, la sorveglianza settimanale con una issue su GitHub, le correzioni automatiche, lo storico delle scansioni, il report per i clienti con il tuo marchio e la mappa OWASP Top 10, e il supporto prioritario.</p></details>
       <details class="group py-5"><summary class="cursor-pointer list-none font-semibold">Sostituisce un penetration test?</summary><p class="mt-3 text-muted">No. Trova gli errori più comuni delle app fatte in fretta. Un buon punteggio è un buon segno, non una certificazione.</p></details>
     </div>
   </section>
