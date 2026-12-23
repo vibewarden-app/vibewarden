@@ -11,13 +11,18 @@ const UPPER_DIGITS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
 export function rand(n: number, alphabet = ALNUM): string {
   const draw = () => [...randomBytes(n)].map((b) => alphabet[b % alphabet.length]).join('');
-  if (alphabet !== ALNUM || n < 12) return draw();
-  // Un segreto "casuale" nei test deve avere cifre, minuscole e maiuscole: senza, i rilevatori lo scartano
-  // (giustamente) e il test fallirebbe a caso circa una volta su qualche centinaio.
-  for (;;) {
-    const value = draw();
-    if (/\d/.test(value) && /[a-z]/.test(value) && /[A-Z]/.test(value)) return value;
+  if (n < 12) return draw();
+  // Un valore "casuale" nei test deve contenere ogni tipo di carattere che il suo alfabeto offre (cifre,
+  // minuscole, maiuscole): senza, i rilevatori lo scartano (giustamente) e il test fallirebbe a caso
+  // circa una volta su qualche centinaio.
+  const classes = [/\d/, /[a-z]/, /[A-Z]/].filter((re) => re.test(alphabet));
+  // Soglia di entropia solo dove è raggiungibile (alfabeti di almeno 16 simboli); al massimo 1.000 tentativi.
+  const wantsEntropy = n >= 16 && new Set(alphabet).size >= 16;
+  let value = draw();
+  for (let i = 0; i < 1000; i++, value = draw()) {
+    if (classes.every((re) => re.test(value)) && (!wantsEntropy || entropy(value) >= 3.6)) return value;
   }
+  return value;
 }
 
 function b64url(value: unknown): string {
@@ -124,4 +129,16 @@ export function tempProject(files: Record<string, string> = {}, options: { git?:
 
 export function sleep(ms: number): Promise<void> {
   return new Promise((r) => setTimeout(r, ms));
+}
+
+/** Entropia di Shannon in bit per carattere (stessa misura dei rilevatori). */
+function entropy(value: string): number {
+  const counts = new Map<string, number>();
+  for (const ch of value) counts.set(ch, (counts.get(ch) ?? 0) + 1);
+  let h = 0;
+  for (const c of counts.values()) {
+    const p = c / value.length;
+    h -= p * Math.log2(p);
+  }
+  return h;
 }

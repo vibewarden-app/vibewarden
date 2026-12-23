@@ -1,6 +1,6 @@
 import { tr } from '../core/i18n.ts';
 import { readFileSync } from 'node:fs';
-import { severityLabel, type Severity } from '../core/types.ts';
+import { severityLabel, type Finding, type Severity } from '../core/types.ts';
 import { asArray, isObject } from '../core/util.ts';
 import { countBySeverity } from '../report/json.ts';
 import type { ScanResult } from '../scan.ts';
@@ -16,7 +16,7 @@ const ICON: Record<Severity, string> = { critical: '🔴', high: '🟠', medium:
  * Riepilogo per la PR. Volutamente SENZA estratti né anteprime dei segreti: nei repository pubblici
  * il commento è visibile a tutti. Solo titoli e posizioni.
  */
-export function renderPrComment(result: ScanResult, version: string): string {
+export function renderPrComment(result: ScanResult, version: string, introduced?: Finding[]): string {
   const counts = countBySeverity(result.findings);
   const verdict = result.score >= 80 ? tr('good', 'buono') : result.score >= 50 ? tr('needs work', 'da migliorare') : tr('at risk', 'a rischio');
   const lines = [
@@ -26,6 +26,18 @@ export function renderPrComment(result: ScanResult, version: string): string {
     `**${(Object.keys(counts) as Severity[]).map((s) => `${counts[s]} ${severityLabel(s)}`).join(' · ')}** ${tr(`in ${result.filesScanned} files scanned.`, `su ${result.filesScanned} file analizzati.`)}`,
     '',
   ];
+  // Pro: quali problemi arrivano proprio da questa PR (righe aggiunte), separati da quelli già presenti.
+  if (introduced) {
+    if (introduced.length === 0) {
+      lines.push(tr('✅ **This pull request adds no new problems.**', '✅ **Questa pull request non aggiunge problemi nuovi.**'), '');
+    } else {
+      lines.push(tr(`### 🆕 Added by this pull request: ${introduced.length}`, `### 🆕 Aggiunti da questa pull request: ${introduced.length}`), '');
+      for (const f of introduced.slice(0, MAX_ROWS)) {
+        lines.push(`- ${ICON[f.severity]} ${cell(f.title)} (\`${f.ruleId}\`) · \`${cell(`${f.file}${f.line ? `:${f.line}` : ''}`)}\``);
+      }
+      lines.push('', tr('### Everything found in the repository', '### Tutto ciò che è stato trovato nel repository'), '');
+    }
+  }
   if (result.findings.length === 0) {
     lines.push(tr('No problems found by the checks that ran. ✅', 'Nessun problema trovato dai controlli eseguiti. ✅'));
   } else {

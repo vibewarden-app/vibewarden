@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { getRule } from './catalog.ts';
 import type { Finding, SecretInfo, Severity } from './types.ts';
 
@@ -29,4 +30,15 @@ export function makeFinding(ruleId: string, input: FindingInput): Finding {
     secret: input.secret,
     details: input.details,
   };
+}
+
+/**
+ * Identità stabile di un problema tra una scansione e l'altra: non dipende dalla riga (che si sposta
+ * quando si modifica il file) ma da regola, file e impronta del segreto o testo dell'evidenza.
+ */
+export function findingKey(f: Pick<Finding, 'ruleId' | 'file' | 'evidence' | 'secret'>): string {
+  return createHash('sha256')
+    .update(`${f.ruleId}\u0000${f.file}\u0000${f.secret?.fingerprint ?? f.evidence}`)
+    .digest('hex')
+    .slice(0, 12);
 }

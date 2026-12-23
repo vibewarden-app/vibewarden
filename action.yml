@@ -24,8 +24,11 @@ inputs:
   lang:
     description: Language of the comment and of the messages (en or it).
     default: en
+  issue:
+    description: 'Pro: keep one issue with the problems found up to date and get notified of new ones (needs issues write permission and the license input).'
+    default: 'false'
   license:
-    description: Not needed any more since 0.3.0 (every check is free). Accepted and ignored, so older workflows keep working.
+    description: 'VibeWarden Pro licence key, only for Pro features such as issue. Pass it from a secret: secrets.VIBEWARDEN_LICENSE.'
     default: ''
   version:
     description: VibeWarden version to run (a tag of this repository).
@@ -55,6 +58,8 @@ runs:
         VW_VERSION: ${{ inputs.version }}
         VW_SARIF: ${{ inputs.upload-sarif }}
         VW_PR_COMMENT: ${{ inputs.pr-comment }}
+        VW_ISSUE: ${{ inputs.issue }}
+        VIBEWARDEN_LICENSE: ${{ inputs.license }}
         VW_LANG: ${{ inputs.lang }}
         GITHUB_TOKEN: ${{ inputs.github-token }}
       run: |
@@ -69,6 +74,8 @@ runs:
         args=(scan "$VW_PATH" --fail-on "$VW_FAIL_ON" --no-color --no-prompts --lang "$VW_LANG" --report "$RUNNER_TEMP/vibewarden-report.json")
         if [ "$VW_SARIF" = "true" ]; then args+=(--sarif-file "$sarif_file"); fi
         if [ "$VW_PR_COMMENT" = "true" ]; then args+=(--pr-comment); fi
+        if [ "$VW_ISSUE" = "true" ]; then args+=(--issue); fi
+        if [ -z "$VIBEWARDEN_LICENSE" ]; then unset VIBEWARDEN_LICENSE; fi
         npx --yes "github:vibewarden-app/vibewarden#v$VW_VERSION" "${args[@]}"
         code=$?
         echo "exit-code=$code" >> "$GITHUB_OUTPUT"

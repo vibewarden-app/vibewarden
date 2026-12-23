@@ -2,7 +2,7 @@
 import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { detectLang, setLang, tr } from './core/i18n.ts';
+import { detectLang, getLang, setLang, tr } from './core/i18n.ts';
 import { maskSecret } from './core/mask.ts';
 import { SEVERITY_RANK, type Finding, type Severity } from './core/types.ts';
 import { HOMEPAGE } from './core/util.ts';
@@ -18,12 +18,17 @@ import {
   type LicenseState,
 } from './pro/license.ts';
 import { postPrComment, renderPrComment } from './pro/pr-comment.ts';
+import { syncMonitorIssue, writeMonitorWorkflow } from './pro/monitor.ts';
+import { planFixes } from './pro/fix.ts';
+import { addedLinesSince, appendHistory, compare, entryFor, introducedBy, loadHistory, renderComparison, renderHistory } from './pro/history.ts';
+import { createInterface } from 'node:readline/promises';
 import { buildSarif, writeSarif } from './pro/sarif.ts';
 import { runUrlScan, SiteVerificationError } from './pro/scan-url/index.ts';
 import { initSite, loadSiteKey, WELL_KNOWN_PATH } from './pro/scan-url/site-key.ts';
 import { renderFixPrompts, writeFixPrompts } from './report/fix-prompts.ts';
 import { buildJsonReport, writeJsonReport } from './report/json.ts';
 import { renderTerminal } from './report/terminal.ts';
+import { renderBadge, writeBadge } from './report/badge.ts';
 import { runScan } from './scan.ts';
 import { runStagedScan } from './staged.ts';
 
@@ -57,6 +62,9 @@ Scan options:
   --sarif               SARIF file for GitHub Code Scanning (<folder>/vibewarden.sarif).
   --sarif-file <file>   SARIF file at a path of your choice.
   --pr-comment          Inside GitHub Actions: summary comment on the pull request.
+  --badge               Writes vibewarden-badge.svg with today's score, to show in your README.
+  --issue               Pro, inside GitHub Actions: keeps one issue with the problems found up to date
+                        and notifies you when new ones appear (see monitor-setup).
   --no-color            Turn off colours.
   --staged              Check only staged files (secrets and .env), with no network and no files
                         written. This is what the pre-commit hook uses.
@@ -81,6 +89,19 @@ Pro (commercial use: at work, in a company, for clients; needs a licence):
   vibewarden license             Shows the licence status.
   vibewarden deactivate          Frees the activation (to use it on another computer).
   In CI: set the VIBEWARDEN_LICENSE variable (as a secret).
+
+History (Pro):
+  vibewarden history [folder]          Score and problems of the last scans; every scan also shows what
+                                       changed since the previous one. Kept in VibeWarden's settings folder.
+
+Automatic fixes (Pro):
+  vibewarden fix [folder]              Shows the safe fixes (.env out of git, .gitignore, secrets moved to
+                                       environment variables, Supabase RLS migration) and applies the ones
+                                       you confirm. --yes applies them all, --dry-run only lists them.
+
+Weekly monitoring (Pro):
+  vibewarden monitor-setup [folder]    Writes a GitHub workflow that checks the repository every Monday
+                                       and keeps one issue up to date (--force to overwrite it).
 
 Pre-commit hook:
   vibewarden install-hook [folder]     Blocks commits that contain secrets or .env files.
@@ -115,6 +136,9 @@ Opzioni di scan:
   --sarif               File SARIF per GitHub Code Scanning (<cartella>/vibewarden.sarif).
   --sarif-file <file>   File SARIF in un percorso a scelta.
   --pr-comment          Dentro GitHub Actions: commento riassuntivo sulla pull request.
+  --badge               Scrive vibewarden-badge.svg con il punteggio di oggi, da mostrare nel README.
+  --issue               Pro, dentro GitHub Actions: tiene aggiornata una issue con i problemi trovati
+                        e ti avvisa quando ne compaiono di nuovi (vedi monitor-setup).
   --no-color            Disattiva i colori.
   --staged              Controlla solo i file in stage (segreti e .env), senza rete né file
                         scritti. È quello che usa l'hook pre-commit.
@@ -140,6 +164,20 @@ Pro (uso commerciale: al lavoro, in azienda, per i clienti; richiede una licenza
   vibewarden license             Mostra lo stato della licenza.
   vibewarden deactivate          Libera l'attivazione (per usarla su un altro computer).
   In CI: imposta la variabile VIBEWARDEN_LICENSE (come secret).
+
+Storico (Pro):
+  vibewarden history [cartella]        Punteggio e problemi delle ultime scansioni; ogni scansione mostra
+                                       anche cosa è cambiato dalla precedente. Salvato nella cartella delle
+                                       impostazioni di VibeWarden.
+
+Correzione automatica (Pro):
+  vibewarden fix [cartella]            Mostra le correzioni sicure (.env fuori da git, .gitignore, segreti
+                                       spostati in variabili d'ambiente, migrazione RLS di Supabase) e applica
+                                       quelle che confermi. --yes le applica tutte, --dry-run le elenca soltanto.
+
+Sorveglianza settimanale (Pro):
+  vibewarden monitor-setup [cartella]  Scrive un workflow GitHub che controlla il repository ogni lunedì
+                                       e tiene aggiornata una issue (--force per sovrascriverlo).
 
 Hook pre-commit:
   vibewarden install-hook [cartella]     Blocca i commit che contengono segreti o file .env.
@@ -205,6 +243,9 @@ async function main(argv: string[]): Promise<number> {
   if (command === 'activate' || command === 'deactivate' || command === 'license') return licenseCommand(command, rest);
   if (command === 'init') return initCommand(rest);
   if (command === 'scan-url') return scanUrlCommand(rest);
+  if (command === 'monitor-setup') return monitorSetupCommand(rest);
+  if (command === 'fix') return fixCommand(rest);
+  if (command === 'history') return historyCommand(rest);
   throw new UsageError(tr(`Unknown command: ${command}`, `Comando sconosciuto: ${command}`));
 }
 
@@ -285,6 +326,128 @@ async function resolveBrand(
   }
 }
 
+async function fixCommand(args: string[]): Promise<number> {
+  const { values, positionals } = parseArgs({
+    args,
+    allowPositionals: true,
+    strict: true,
+    options: { yes: { type: 'boolean', short: 'y', default: false }, 'dry-run': { type: 'boolean', default: false } },
+  });
+  if (positionals.length > 1) throw new UsageError(tr('Usage: vibewarden fix [folder] [--yes] [--dry-run]', 'Uso: vibewarden fix [cartella] [--yes] [--dry-run]'));
+  const root = path.resolve(positionals[0] ?? '.');
+  if (!isDirectory(root)) throw folderMissing(root);
+
+  process.stderr.write(tr('Scanning the project…\n', 'Analisi del progetto…\n'));
+  const result = await runScan({ root, history: false, offline: true, userAgent: `VibeWarden/${VERSION}` });
+  const actions = planFixes(root, result.findings);
+  const manual = result.findings.filter((f) => !actions.some((a) => a.ruleIds.includes(f.ruleId)));
+  if (actions.length === 0) {
+    process.stdout.write(
+      tr(
+        `No automatic fix available (${result.findings.length} problems found). Run "vibewarden scan": fix-prompts.md has a prompt for each one.\n`,
+        `Nessuna correzione automatica disponibile (${result.findings.length} problemi trovati). Esegui "vibewarden scan": fix-prompts.md ha un prompt per ciascuno.\n`,
+      ),
+    );
+    return 0;
+  }
+
+  process.stdout.write(tr(`Automatic fixes available: ${actions.length}\n\n`, `Correzioni automatiche disponibili: ${actions.length}\n\n`));
+  actions.forEach((a, i) => process.stdout.write(`  ${i + 1}. ${a.summary}\n`));
+  process.stdout.write('\n');
+
+  const license = values['dry-run'] ? null : await getLicenseState({ offline: false });
+  if (values['dry-run'] || !license?.pro) {
+    if (license && !license.pro) {
+      process.stdout.write(
+        tr(`Applying them is a Pro feature (${license.reason}). Nothing was changed.\n`, `Applicarle è una funzione Pro (${license.reason}). Non è stato cambiato nulla.\n`) + `${proCallToAction()}\n`,
+      );
+    } else {
+      process.stdout.write(tr('Dry run: nothing was changed.\n', 'Prova senza modifiche: non è stato cambiato nulla.\n'));
+    }
+    return 0;
+  }
+  if (!values.yes && !process.stdin.isTTY) {
+    throw new UsageError(tr('Not an interactive terminal: add --yes to apply every fix, or --dry-run to only list them.', 'Il terminale non è interattivo: aggiungi --yes per applicare tutte le correzioni, oppure --dry-run per elencarle soltanto.'));
+  }
+
+  const rl = values.yes ? null : createInterface({ input: process.stdin, output: process.stdout });
+  const applied: typeof actions = [];
+  try {
+    for (const [i, a] of actions.entries()) {
+      if (rl) {
+        const answer = (await rl.question(tr(`Apply ${i + 1}? [y/N] `, `Applico la ${i + 1}? [s/N] `))).trim().toLowerCase();
+        if (!['y', 'yes', 's', 'si', 'sì'].includes(answer)) continue;
+      }
+      try {
+        a.apply();
+        applied.push(a);
+        process.stdout.write(`  ✓ ${a.summary}\n`);
+      } catch (err) {
+        process.stdout.write(`  ✗ ${a.summary}: ${err instanceof Error ? err.message : String(err)}\n`);
+      }
+    }
+  } finally {
+    rl?.close();
+  }
+
+  const afterwards = [...new Set(applied.map((a) => a.afterwards).filter((x): x is string => Boolean(x)))];
+  process.stdout.write(tr(`\nApplied ${applied.length} of ${actions.length}.\n`, `\nApplicate ${applied.length} su ${actions.length}.\n`));
+  if (afterwards.length) {
+    process.stdout.write(tr('\nStill to do by hand:\n', '\nDa fare ancora a mano:\n'));
+    for (const line of afterwards) process.stdout.write(`  - ${line}\n`);
+  }
+  if (manual.length) {
+    process.stdout.write(
+      tr(
+        `\n${manual.length} problems need judgement: run "vibewarden scan" and use the prompts in fix-prompts.md.\n`,
+        `\n${manual.length} problemi richiedono una valutazione: esegui "vibewarden scan" e usa i prompt in fix-prompts.md.\n`,
+      ),
+    );
+  }
+  process.stdout.write(tr('Check the changes with "git diff" before committing.\n', 'Controlla le modifiche con "git diff" prima del commit.\n'));
+  return 0;
+}
+
+async function historyCommand(args: string[]): Promise<number> {
+  const { positionals } = parseArgs({ args, allowPositionals: true, strict: true, options: {} });
+  if (positionals.length > 1) throw new UsageError(tr('Usage: vibewarden history [folder]', 'Uso: vibewarden history [cartella]'));
+  const root = path.resolve(positionals[0] ?? '.');
+  if (!isDirectory(root)) throw folderMissing(root);
+  const entries = loadHistory(root);
+  const license = await getLicenseState({ offline: false });
+  if (!license.pro) {
+    process.stdout.write(
+      tr(
+        `${entries.length} scans recorded for this folder. Seeing the history and what changed between scans is a Pro feature (${license.reason}).\n`,
+        `${entries.length} scansioni registrate per questa cartella. Vedere lo storico e cosa è cambiato tra una scansione e l'altra è una funzione Pro (${license.reason}).\n`,
+      ) + `${proCallToAction()}\n`,
+    );
+    return 0;
+  }
+  process.stdout.write(renderHistory(entries));
+  return 0;
+}
+
+function monitorSetupCommand(args: string[]): number {
+  const { values, positionals } = parseArgs({ args, allowPositionals: true, strict: true, options: { force: { type: 'boolean', default: false } } });
+  if (positionals.length > 1) throw new UsageError(tr('Usage: vibewarden monitor-setup [folder]', 'Uso: vibewarden monitor-setup [cartella]'));
+  const root = path.resolve(positionals[0] ?? '.');
+  if (!isDirectory(root)) throw folderMissing(root);
+  let file: string;
+  try {
+    file = writeMonitorWorkflow(root, VERSION, getLang(), values.force);
+  } catch (err) {
+    throw new UsageError(err instanceof Error ? err.message : String(err));
+  }
+  process.stdout.write(
+    tr(
+      `Created ${displayPath(file)}.\n\nWhat is left (once):\n  1. Add your Pro key as a repository secret named VIBEWARDEN_LICENSE (Settings > Secrets and variables > Actions).\n  2. Commit and push the file.\nEvery Monday VibeWarden checks the repository and keeps one issue up to date: you get a notification when a new problem appears.\nTo run it now: Actions > VibeWarden weekly check > Run workflow.\n`,
+      `Creato ${displayPath(file)}.\n\nCosa manca (una volta sola):\n  1. Aggiungi la chiave Pro come secret del repository con il nome VIBEWARDEN_LICENSE (Settings > Secrets and variables > Actions).\n  2. Fai commit e push del file.\nOgni lunedì VibeWarden controlla il repository e tiene aggiornata una issue: ricevi una notifica quando compare un problema nuovo.\nPer provarlo subito: Actions > VibeWarden weekly check > Run workflow.\n`,
+    ),
+  );
+  return 0;
+}
+
 async function scanUrlCommand(args: string[]): Promise<number> {
   const { values, positionals } = parseArgs({
     args,
@@ -356,7 +519,7 @@ async function scanUrlCommand(args: string[]): Promise<number> {
     writeFixPrompts(path.join(cwd, 'fix-prompts-url.md'), renderFixPrompts(result, VERSION));
     extraOutputs.push(tr('JSON report', 'Report JSON') + ': vibewarden-url-report.json');
     if (values.html) {
-      writeHtmlReport(path.join(cwd, 'vibewarden-url-report.html'), renderHtmlReport(result, VERSION, brand));
+      writeHtmlReport(path.join(cwd, 'vibewarden-url-report.html'), renderHtmlReport(result, VERSION, brand, { owasp: active }));
       extraOutputs.push(tr('HTML report', 'Report HTML') + ': vibewarden-url-report.html');
     }
   }
@@ -398,6 +561,8 @@ async function scanCommand(args: string[]): Promise<number> {
       sarif: { type: 'boolean', default: false },
       'sarif-file': { type: 'string' },
       'pr-comment': { type: 'boolean', default: false },
+      issue: { type: 'boolean', default: false },
+      badge: { type: 'boolean', default: false },
       help: { type: 'boolean', short: 'h', default: false },
       ...BRAND_OPTIONS,
     },
@@ -457,7 +622,8 @@ async function scanCommand(args: string[]): Promise<number> {
   const extraOutputs: string[] = [];
   if (wantsHtml) {
     const file = values['html-file'] ? path.resolve(values['html-file']) : path.join(root, 'vibewarden-report.html');
-    writeHtmlReport(file, renderHtmlReport(result, VERSION, brand));
+    const owasp = (await getLicenseState({ offline: true })).pro;
+    writeHtmlReport(file, renderHtmlReport(result, VERSION, brand, { owasp }));
     extraOutputs.push(`${tr('HTML report', 'Report HTML')}: ${displayPath(file)}`);
   }
   if (wantsSarif) {
@@ -467,11 +633,51 @@ async function scanCommand(args: string[]): Promise<number> {
   }
   if (values['pr-comment']) {
     try {
-      extraOutputs.push(await postPrComment(renderPrComment(result, VERSION)));
+      // Pro: separa i problemi aggiunti dalla PR (righe nuove) da quelli già presenti.
+      let introduced;
+      const base = process.env.GITHUB_BASE_REF;
+      if (base && (await getLicenseState({ offline: false })).pro) {
+        const added = addedLinesSince(root, base);
+        if (added) introduced = introducedBy(result.findings, added);
+      }
+      extraOutputs.push(await postPrComment(renderPrComment(result, VERSION, introduced)));
     } catch (err) {
       process.stderr.write(
         tr('Pull request comment not posted: ', 'Commento sulla PR non pubblicato: ') + `${err instanceof Error ? err.message : String(err)}\n`,
       );
+    }
+  }
+
+  if (values.badge) {
+    const badgeFile = path.join(root, 'vibewarden-badge.svg');
+    writeBadge(badgeFile, renderBadge(result.score, new Date()));
+    extraOutputs.push(tr(`Badge: ${displayPath(badgeFile)} (add it to your README: ![VibeWarden](vibewarden-badge.svg))`, `Badge: ${displayPath(badgeFile)} (aggiungilo al README: ![VibeWarden](vibewarden-badge.svg))`));
+  }
+
+  // Storico: confronto con la scansione precedente (Pro) e nuova voce (solo sul computer, non in CI).
+  const previousScan = loadHistory(root).at(-1);
+  const comparison = compare(previousScan, result);
+  if (comparison && !values.json && (await getLicenseState({ offline: true })).pro) extraOutputs.push(...renderComparison(comparison, result.score));
+  if (!process.env.CI) {
+    try {
+      appendHistory(root, entryFor(result, root));
+    } catch {
+      // Lo storico è un di più: un errore di scrittura non deve far fallire la scansione.
+    }
+  }
+
+  if (values.issue) {
+    const license = await getLicenseState({ offline: false });
+    if (!license.pro) {
+      process.stderr.write(
+        tr(`Monitoring issue (--issue): Pro feature, skipped (${license.reason}).\n`, `Issue di sorveglianza (--issue): funzione Pro, saltata (${license.reason}).\n`) + `${proCallToAction()}\n`,
+      );
+    } else {
+      try {
+        extraOutputs.push(await syncMonitorIssue(result, VERSION));
+      } catch (err) {
+        process.stderr.write(tr('Monitoring issue not updated: ', 'Issue di sorveglianza non aggiornata: ') + `${err instanceof Error ? err.message : String(err)}\n`);
+      }
     }
   }
 

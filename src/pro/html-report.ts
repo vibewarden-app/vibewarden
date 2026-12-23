@@ -1,3 +1,4 @@
+import { OWASP_CATEGORIES, owaspFor, owaspName } from '../core/owasp.ts';
 import { createHash } from 'node:crypto';
 import { readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -62,11 +63,15 @@ footer { margin-top: 32px; color: var(--muted); font-size: .85rem; }
 .brand img { max-height: 56px; max-width: 220px; }
 .brand .name { font-weight: 700; font-size: 1.1rem; }
 .client { margin: 0 0 4px; font-weight: 600; }
+.owasp { font-size: .7em; font-weight: 600; padding: 1px 6px; border-radius: 4px; border: 1px solid currentColor; opacity: .75; vertical-align: middle; }
+table.owasp-map { width: 100%; border-collapse: collapse; margin: 16px 0 24px; font-size: .95em; }
+table.owasp-map th, table.owasp-map td { text-align: left; padding: 6px 8px; border-bottom: 1px solid rgba(127,127,127,.3); }
+table.owasp-map td.n { text-align: right; font-variant-numeric: tabular-nums; }
 @media print {
   :root { --bg:#fff; --card:#fff; color-scheme: light; }
   body { font-size: 12px; }
   main { max-width: none; padding: 0; }
-  .filters, button, details { display: none !important; }
+  .filters, button, details, .noprint { display: none !important; }
   .finding, .summary { break-inside: avoid; }
 }
 `;
@@ -110,8 +115,9 @@ function clean(value: string | undefined): string | undefined {
   return v ? v : undefined;
 }
 
-export function renderHtmlReport(result: ScanResult, version: string, brand?: ReportBrand): string {
+export function renderHtmlReport(result: ScanResult, version: string, brand?: ReportBrand, options: { owasp?: boolean } = {}): string {
   const counts = countBySeverity(result.findings);
+  const owasp = options.owasp ? renderOwasp(result.findings) : '';
   const date = new Date().toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB');
   const findings = result.findings.map((f, i) => renderFinding(f, i)).join('\n');
   // Con il marchio il report è di chi lo consegna: VibeWarden resta solo nei metadati tecnici, non in evidenza.
@@ -153,6 +159,8 @@ ${clientLine}
 <div class="verdict">${verdict(result.score)}</div>
 <div class="counts">${SEVERITIES.map((s) => `<span class="badge ${s}">${counts[s]} ${severityLabel(s)}</span>`).join('')}</div>
 </section>
+<p class="meta noprint">${esc(tr('To save it as a PDF: Ctrl+P (Cmd+P on a Mac), then "Save as PDF".', 'Per salvarlo in PDF: Ctrl+P (Cmd+P su Mac), poi "Salva come PDF".'))}</p>
+${owasp}
 ${result.warnings.map((w) => `<p class="meta">${tr('Warning', 'Avviso')}: ${esc(w.message)}</p>`).join('\n')}
 ${
   result.findings.length === 0
@@ -171,12 +179,29 @@ ${findings}`
 `;
 }
 
+/** Pro: dove cadono i problemi nelle categorie OWASP Top 10 (2021), il riferimento che i clienti conoscono. */
+function renderOwasp(findings: Finding[]): string {
+  const rows = OWASP_CATEGORIES.map((c) => {
+    const n = findings.filter((f) => owaspFor(f.ruleId) === c.code).length;
+    const status = n === 0 ? tr('✓ no problems found', '✓ nessun problema trovato') : tr(`✗ ${n} to fix`, `✗ ${n} da correggere`);
+    return `<tr><td><strong>${c.code}</strong> ${esc(owaspName(c.code))}</td><td class="n">${n}</td><td>${esc(status)}</td></tr>`;
+  }).join('\n');
+  return `<section aria-label="OWASP Top 10">
+<h2>${esc(tr('OWASP Top 10 (2021): categories covered by the checks', 'OWASP Top 10 (2021): categorie coperte dai controlli'))}</h2>
+<table class="owasp-map"><thead><tr><th>${esc(tr('Category', 'Categoria'))}</th><th>${esc(tr('Problems', 'Problemi'))}</th><th>${esc(tr('Status', 'Stato'))}</th></tr></thead>
+<tbody>
+${rows}
+</tbody></table>
+<p class="meta">${esc(tr('The other categories (A03 Injection, A04 Insecure Design, A08, A09, A10) need a manual review and are not covered by these automatic checks.', 'Le altre categorie (A03 Injection, A04 Insecure Design, A08, A09, A10) richiedono una revisione manuale e non sono coperte da questi controlli automatici.'))}</p>
+</section>`;
+}
+
 function renderFinding(f: Finding, index: number): string {
   const id = `prompt-${index + 1}`;
   const where = `${f.file}${f.line ? `:${f.line}` : ''}${f.commit ? ` (commit ${f.commit})` : ''}`;
   return `<article class="finding" data-sev="${f.severity}">
 <span class="badge ${f.severity}">${severityLabel(f.severity)}</span>${f.needsReview ? `<span class="review">${tr('to verify', 'da verificare')}</span>` : ''}
-<h2>${index + 1}. ${esc(f.title)} <code>${esc(f.ruleId)}</code></h2>
+<h2>${index + 1}. ${esc(f.title)} <code>${esc(f.ruleId)}</code>${owaspFor(f.ruleId) ? ` <span class="owasp">OWASP ${owaspFor(f.ruleId)}</span>` : ''}</h2>
 <div class="where">${esc(where)}</div>
 ${f.secret ? `<p>${tr('Secret', 'Segreto')}: <code>${esc(f.secret.masked)}</code> (${esc(f.secret.type)})</p>` : ''}
 <pre>${esc(f.evidence)}</pre>
