@@ -99,7 +99,7 @@ Il nome `vibewarden` era libero al 27/11/2026. Se npm lo rifiuta perché nel fra
    - Nome: *VibeWarden Pro*.
    - Prezzo: quello che preferisci. Il sito propone **Pro a 5,99 € al mese o 49 € all'anno** e **Agency a 14,99 € al mese o 149 € all'anno**: crea un prodotto con due varianti (mensile e annuale) per ciascun piano; se cambi prezzi, aggiorna la sezione Prezzi in `site/public/index.html` e `it/index.html`.
    - Puoi scegliere un abbonamento annuale oppure un pagamento singolo con licenza a scadenza.
-   - Attiva **Generate license keys**, con *Activation limit* **3** e *License length* **12 mesi** (se non usi l'abbonamento).
+   - Attiva **Generate license keys**, con *Activation limit* **3** per Pro e **10** per Agency e *License length* **12 mesi** (se non usi l'abbonamento).
 3. Recupera gli identificativi, che **non sono segreti**:
    - **Store ID**: Settings → Stores, il numero accanto al negozio;
    - **Product ID**: apri il prodotto, il numero nell'indirizzo della pagina;
