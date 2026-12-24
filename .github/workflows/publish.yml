@@ -1,10 +1,9 @@
 name: Pubblica su npm
 
-# Parte solo quando si crea un tag di versione completa (es. v0.2.0). I tag "mobili" come v1 non lo attivano,
-# e le versioni già pubblicate (es. 0.1.0) non possono essere ripubblicate: npm lo rifiuta.
+# Per ora VibeWarden si installa da GitHub, non da npm: questo workflow parte solo a mano (Actions → Run workflow,
+# scegliendo il tag della versione). Quando ci sarà un account npm si potrà rimettere l'avvio automatico sui tag.
 on:
-  push:
-    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
 
 permissions:
   contents: read
