@@ -53,7 +53,7 @@
         <a href="#install" class="rounded-lg bg-mint px-5 py-3 font-semibold text-ink hover:brightness-110">Get it for VS Code and Cursor</a>
         <a href="#terminal-start" class="rounded-lg border border-line px-5 py-3 font-semibold text-text hover:border-mint">Use it in the terminal</a>
       </div>
-      <p class="mt-4 text-sm text-muted">Free for personal projects. Client work needs Pro, out in January 2027.</p>
+      <p class="mt-4 text-sm text-muted">Free for personal projects. Client work needs Pro<span data-pro="waitlist">, out in January 2027</span>.</p>
     </div>
     <img src="editor.webp" width="1800" height="1400" alt="VibeWarden in VS Code: a Stripe secret key is underlined in the code, and the side panel explains the risk and offers “Fix with AI chat”." class="h-auto w-full rounded-2xl border border-line shadow-2xl shadow-black/40" fetchpriority="high">
   </section>
@@ -265,10 +265,14 @@ Do this:
             <li>✓ Client report with <strong>your brand</strong> and the <strong>OWASP Top 10</strong> map, ready to print as PDF</li>
             <li>✓ Priority email support</li>
           </ul>
-          <!-- Only one of the two blocks is visible: `npm run configure -- --checkout-url` picks it. -->
-          <div data-pro="buy" hidden>
-            <a href="#pricing" data-checkout class="mt-8 inline-block rounded-lg bg-mint px-4 py-2 font-semibold text-ink hover:brightness-110">Buy Pro</a>
-            <p class="mt-3 text-xs text-muted">Secure payment. You get the key by email and activate it with <code class="font-mono">npx github:vibewarden-app/vibewarden activate</code>.</p>
+          <!-- Hidden until `npm run configure -- --checkout` sets every purchase link. -->
+          <div data-pro="buy" class="mt-8" hidden>
+            <p data-founding class="mt-3 text-sm"><strong>Founding price: €39 for the first year</strong> (then €49), until 31 January 2027.</p>
+            <div class="mt-4 flex flex-wrap gap-2">
+              <a href="#pricing" data-checkout="pro-year" class="inline-block rounded-lg bg-mint px-4 py-2 font-semibold text-ink hover:brightness-110">Buy Pro, yearly</a>
+              <a href="#pricing" data-checkout="pro-month" class="inline-block rounded-lg border border-line px-4 py-2 font-semibold hover:border-mint">Monthly</a>
+            </div>
+            <p class="mt-3 text-xs text-muted">Secure payment with Polar. The key arrives by email. Refund within 14 days, no questions asked.</p>
           </div>
         </div>
         <div class="rounded-2xl border border-line bg-panel-2 p-8">
@@ -281,9 +285,16 @@ Do this:
             <li>✓ Reports with your agency's brand for every client</li>
             <li>✓ Priority email support</li>
           </ul>
+          <div data-pro="buy" class="mt-8" hidden>
+            <div class="flex flex-wrap gap-2">
+              <a href="#pricing" data-checkout="agency-year" class="inline-block rounded-lg bg-mint px-4 py-2 font-semibold text-ink hover:brightness-110">Buy Agency, yearly</a>
+              <a href="#pricing" data-checkout="agency-month" class="inline-block rounded-lg border border-line px-4 py-2 font-semibold hover:border-mint">Monthly</a>
+            </div>
+          </div>
         </div>
       </div>
       <p class="mx-auto mt-6 max-w-3xl text-center text-sm text-muted">Just one project? <strong class="text-text">Client report: €9 once</strong>: one branded report and the commercial licence for that project, no subscription.</p>
+      <p data-pro="buy" class="mt-4 text-center" hidden><a href="#pricing" data-checkout="report" class="inline-block rounded-lg border border-line px-4 py-2 font-semibold hover:border-mint">Buy the client report, €9</a></p>
       <form id="waitlist" data-pro="waitlist" data-waitlist-url="/api/waitlist" data-waitlist-email="barinaalessandro498@gmail.com" class="mx-auto mt-10 max-w-2xl rounded-2xl border border-line bg-panel-2 p-6" novalidate>
         <p class="font-semibold text-mint">Pro and Agency are coming in early 2027</p>
         <p class="mt-1 text-sm text-muted"><strong class="text-text">Founding members: Pro at €39 for the first year</strong> (then €49) if you buy by 31 January 2027. Leave your email: we will write to you only once, when Pro is available.</p>
@@ -310,6 +321,7 @@ Do this:
       <details class="group py-5"><summary class="cursor-pointer list-none font-semibold">What if it is a false alarm?</summary><p class="mt-3 text-muted">Add a <code class="font-mono">vibewarden-ignore</code> comment on the line. The number of excluded problems always stays visible in the summary.</p></details>
       <details class="group py-5"><summary class="cursor-pointer list-none font-semibold">How does the site check work?</summary><p class="mt-3 text-muted">Only on your own sites: you have to publish a verification file generated on your computer. Then VibeWarden makes at most 50 normal requests, one per second, with no attack attempts. <a class="text-mint underline" href="bot.html">Details about our bot</a>.</p></details>
       <details class="group py-5"><summary class="cursor-pointer list-none font-semibold">What is the difference between Free and Pro?</summary><p class="mt-3 text-muted">The 50 checks are the same and stay free for personal and non-commercial use: your own projects, study, hobbies, non-profits and schools. Pro is needed to use VibeWarden at work, in a company or for clients, and also for your own SaaS once it makes money. It adds what saves time: the active check that proves which data anyone can read, weekly monitoring with a GitHub issue, automatic fixes, scan history, the client report with your brand and the OWASP Top 10 map, and priority support.</p></details>
+      <details data-pro="buy" class="group py-5" hidden><summary class="cursor-pointer list-none font-semibold">Can I cancel or get a refund?</summary><p class="mt-3 text-muted">Cancel whenever you want: Pro stays active until the end of the period you have paid for, then you go back to the free version. If it is not for you, we refund you within 14 days of purchase, no questions asked.</p></details>
       <details class="group py-5"><summary class="cursor-pointer list-none font-semibold">Does it replace a penetration test?</summary><p class="mt-3 text-muted">No. It finds the most common mistakes of apps built in a hurry. A good score is a good sign, not a certification.</p></details>
     </div>
   </section>

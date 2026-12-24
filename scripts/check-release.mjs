@@ -41,29 +41,27 @@ const PLACEHOLDERS = [
 for (const rel of [...DOCS, 'package.json', 'site/public/bot.html', 'site/public/it/bot.html', 'site/public/privacy.html', 'site/public/it/privacy.html']) {
   for (const [re, message] of PLACEHOLDERS) if (re.test(read(rel))) problems.push(`${rel}: ${message}`);
 }
-// Lemon Squeezy: tutto o niente. Senza, si lancia con Pro "in arrivo"; a metà, chi compra non potrebbe attivare.
+// Polar: tutto o niente. Senza, si lancia con Pro "in arrivo"; a metà, chi compra non potrebbe attivare.
 const config = read('src/pro/config.ts');
-const index = read('site/public/index.html');
-const lemon = {
-  'store ID (--store-id)': !/storeId: 0\b/.test(config),
-  'product ID (--product-id)': !/productIds: \[\s*\]/.test(config),
-  'link di acquisto (--checkout-url)': !/href="#(?:prezzi|pricing)" data-checkout/.test(index),
+const landings = ['site/public/index.html', 'site/public/it/index.html'];
+const pages = landings.map(read);
+const polar = {
+  'Organization ID (--polar-org)': !/organizationId: ''/.test(config),
+  'ID dei benefit pro, agency e report (--polar-benefit)': ['pro', 'agency', 'report'].every((p) => new RegExp(`benefits: \\{[^}]*\\b${p}: '`).test(config)),
+  'link di acquisto (--checkout)': pages.every((t) => !/href="#(?:prezzi|pricing)" data-checkout/.test(t)),
 };
-const missing = Object.keys(lemon).filter((k) => !lemon[k]);
-const buyVisible = !/data-pro="buy" hidden/.test(index);
-const waitlistVisible = !/<form data-pro="waitlist"[^>]*\shidden[\s>]/.test(index);
+const missing = Object.keys(polar).filter((k) => !polar[k]);
 const warnings = [];
-if (missing.length === 0) {
-  if (!buyVisible || waitlistVisible) {
-    problems.push('site/public/index.html: Lemon Squeezy è configurato ma la landing non mostra "Acquista Pro" (riesegui configure --checkout-url)');
-  }
-} else if (missing.length === Object.keys(lemon).length) {
-  warnings.push('Lemon Squeezy non configurato: Pro non è acquistabile e la landing mostra "Pro in arrivo" con la lista d\'attesa.');
-  if (buyVisible || !waitlistVisible) {
-    problems.push('site/public/index.html: senza Lemon Squeezy deve essere visibile la lista d\'attesa, non "Acquista Pro"');
-  }
-} else {
-  problems.push(`Lemon Squeezy configurato solo in parte, manca: ${missing.join(', ')}. Chi compra non riuscirebbe ad attivare la licenza.`);
+pages.forEach((t, i) => {
+  const buyVisible = /<[a-z]+ data-pro="buy"(?![^>]*\shidden)[^>]*>/.test(t);
+  const waitlistVisible = /data-pro="waitlist"(?! hidden)/.test(t);
+  if (missing.length === 0 && (!buyVisible || waitlistVisible)) problems.push(`${landings[i]}: Polar è configurato ma la pagina non mostra i pulsanti di acquisto (riesegui configure --checkout)`);
+  if (missing.length > 0 && (buyVisible || !waitlistVisible)) problems.push(`${landings[i]}: senza Polar completo deve essere visibile la lista d'attesa, non i pulsanti di acquisto`);
+});
+if (missing.length === Object.keys(polar).length) {
+  warnings.push('Polar non configurato: Pro non è acquistabile e il sito mostra "Pro in arrivo" con la lista d\'attesa.');
+} else if (missing.length > 0) {
+  problems.push(`Polar configurato solo in parte, manca: ${missing.join(', ')}. Chi compra non riuscirebbe ad attivare la licenza.`);
 }
 for (const w of warnings) console.warn(`Avviso: ${w}`);
 

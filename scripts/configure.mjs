@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Imposta in un colpo solo i valori che dipendono da te. Esempio:
-//   npm run configure -- --github-user mariorossi --store-id 12345 --product-id 67890 \
-//     --checkout-url https://vibewarden.lemonsqueezy.com/buy/abc --owner-name "Mario Rossi" --contact-email info@esempio.it
+//   npm run configure -- --polar-org <uuid> --polar-benefit pro=<uuid>,agency=<uuid>,report=<uuid> \
+//     --checkout pro-year=https://buy.polar.sh/… --checkout pro-month=https://buy.polar.sh/… \
+//     --owner-name "Mario Rossi" --contact-email info@esempio.it
 // Si può rieseguire quando vuoi: ogni valore viene sostituito, non duplicato.
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -13,9 +14,9 @@ const { values } = parseArgs({
   options: {
     'github-user': { type: 'string' },
     homepage: { type: 'string' },
-    'store-id': { type: 'string' },
-    'product-id': { type: 'string' },
-    'checkout-url': { type: 'string' },
+    'polar-org': { type: 'string' },
+    'polar-benefit': { type: 'string' },
+    checkout: { type: 'string', multiple: true },
     'waitlist-url': { type: 'string' },
     'owner-name': { type: 'string' },
     'contact-email': { type: 'string' },
@@ -87,29 +88,46 @@ if (homepage !== undefined) {
   for (const rel of files) edit(rel, (text) => text.replace(new RegExp(escapeRegExp(current), 'g'), homepage));
 }
 
-if (values['store-id'] !== undefined || values['product-id'] !== undefined) {
-  const store = values['store-id'];
-  const products = values['product-id'];
-  if (store !== undefined && !/^\d+$/.test(store)) fail('store-id deve essere un numero');
-  if (products !== undefined && !/^\d+(?:,\d+)*$/.test(products)) fail('product-id deve essere un numero (o più numeri separati da virgola)');
-  edit('src/pro/config.ts', (text) => {
-    let out = text;
-    if (store !== undefined) out = out.replace(/storeId: \d+/, `storeId: ${store}`);
-    if (products !== undefined) out = out.replace(/productIds: \[[^\]]*\]/, `productIds: [${products.split(',').join(', ')}]`);
-    return out;
-  });
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const PLANS = ['pro', 'agency', 'report'];
+const pair = (text, what) => {
+  const at = text.indexOf('=');
+  if (at < 1) fail(`${what}: scrivi nome=valore, non "${text}"`);
+  return [text.slice(0, at).trim(), text.slice(at + 1).trim()];
+};
+
+const org = values['polar-org']?.trim().toLowerCase();
+if (org !== undefined) {
+  if (!UUID.test(org)) fail('polar-org deve essere l\'Organization ID di Polar (un UUID)');
+  edit('src/pro/config.ts', (t) => t.replace(/organizationId: '[^']*',/, `organizationId: '${org}',`));
 }
 
-const checkout = values['checkout-url'];
-if (checkout !== undefined) {
-  if (!/^https:\/\/[a-z0-9-]+\.lemonsqueezy\.com\/[\w./?=&-]+$/i.test(checkout)) fail('checkout-url deve essere un link https://<negozio>.lemonsqueezy.com/...');
-  for (const page of LANDINGS) edit(page, (text) =>
-    text
-      .replace(/href="[^"]*" data-checkout/, `href="${escapeHtml(checkout)}" data-checkout`)
-      // Pro ora si può comprare: compare "Acquista Pro", sparisce la lista d'attesa.
-      .replace('<div data-pro="buy" hidden>', '<div data-pro="buy">')
-      .replace(/<form data-pro="waitlist"(?! hidden)/, '<form data-pro="waitlist" hidden'),
-  );
+if (values['polar-benefit'] !== undefined) {
+  const benefits = values['polar-benefit'].split(',').map((x) => pair(x, 'polar-benefit'));
+  for (const [plan, id] of benefits) {
+    if (!PLANS.includes(plan)) fail(`polar-benefit: piano sconosciuto "${plan}" (usa ${PLANS.join(', ')})`);
+    if (!UUID.test(id.toLowerCase())) fail(`polar-benefit ${plan}: l'ID deve essere un UUID`);
+  }
+  if (new Set(benefits.map(([, id]) => id.toLowerCase())).size !== benefits.length) fail('polar-benefit: due piani hanno lo stesso ID');
+  edit('src/pro/config.ts', (t) => t.replace(/benefits: \{[^}]*\},/, `benefits: { ${benefits.map(([p, id]) => `${p}: '${id.toLowerCase()}'`).join(', ')} },`));
+}
+
+const CHECKOUTS = ['pro-year', 'pro-month', 'agency-year', 'agency-month', 'report'];
+if (values.checkout !== undefined) {
+  for (const [name, url] of values.checkout.map((x) => pair(x, 'checkout'))) {
+    if (!CHECKOUTS.includes(name)) fail(`checkout: nome sconosciuto "${name}" (usa ${CHECKOUTS.join(', ')})`);
+    if (!/^https:\/\/(?:buy\.)?polar\.sh\/[\w./?=&-]+$/i.test(url)) fail(`checkout ${name}: deve essere un link https://buy.polar.sh/...`);
+    for (const page of LANDINGS) edit(page, (t) => t.replace(new RegExp(`href="[^"]*" data-checkout="${name}"`), `href="${escapeHtml(url)}" data-checkout="${name}"`));
+  }
+  // Solo quando TUTTI i link ci sono: compaiono i pulsanti di acquisto e sparisce la lista d'attesa.
+  for (const page of LANDINGS) {
+    edit(page, (t) => {
+      if (/href="#(?:prezzi|pricing)" data-checkout/.test(t)) return t;
+      return t
+        .replace(/(<[a-z]+ data-pro="buy"[^>]*?) hidden>/g, '$1>')
+        .replace(/data-pro="waitlist"(?! hidden)/g, 'data-pro="waitlist" hidden');
+    });
+  }
 }
 
 const waitlist = values['waitlist-url'];

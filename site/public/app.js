@@ -85,3 +85,8 @@ document.addEventListener('submit', async (event) => {
 document.querySelectorAll('[data-year]').forEach((el) => {
   el.textContent = String(new Date().getFullYear());
 });
+
+// Il prezzo founding vale fino al 31 gennaio 2027: dopo sparisce da solo.
+if (Date.now() >= Date.parse('2027-02-01T00:00:00+01:00')) {
+  document.querySelectorAll('[data-founding]').forEach((el) => el.remove());
+}

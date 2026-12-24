@@ -274,7 +274,7 @@ Requirements: **Node.js 22** or later and **git** (VibeWarden is downloaded from
 | When | To | What is sent |
 |---|---|---|
 | `scan` (turn it off with `--offline`) | api.osv.dev | Package names and versions. Never code. |
-| `activate`, and once every 30 days with Pro | api.lemonsqueezy.com | The licence key and a random instance name |
+| `activate`, and once every 30 days with Pro | api.polar.sh | The licence key and a random instance name |
 | `--pr-comment` (only in GitHub Actions) | GitHub API | The summary, with your repository's token |
 | `scan-url` | Only your verified site | GET requests, like a normal browser |
 | `scan-url --active` (Pro) | The Supabase or Firebase project your site uses | Read-only GET requests with the site's public key, at most 25 |

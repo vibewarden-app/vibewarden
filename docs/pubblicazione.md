@@ -1,8 +1,8 @@
 # Guida alla pubblicazione
 
-Questa guida porta VibeWarden da `C:\dev\vibewarden` a un prodotto pubblicato: pacchetto su npm, repository e Action su GitHub, sito su Cloudflare Pages, licenze Pro su Lemon Squeezy. Tutti i comandi sono per **PowerShell**.
+Questa guida porta VibeWarden da `C:\dev\vibewarden` a un prodotto pubblicato: pacchetto su npm, repository e Action su GitHub, sito su Cloudflare Pages, licenze Pro su Polar. Tutti i comandi sono per **PowerShell**.
 
-**Costi ricorrenti: zero.** npm, GitHub (repository pubblico), Cloudflare Pages (sottodominio `pages.dev`) e Lemon Squeezy non hanno canoni. Lemon Squeezy trattiene una commissione solo sulle vendite.
+**Costi ricorrenti: zero.** npm, GitHub (repository pubblico), Cloudflare Pages (sottodominio `pages.dev`) e Polar non hanno canoni. Polar trattiene una commissione solo sulle vendite.
 
 > **Aggiornamento 16/12/2026: distribuzione da GitHub.** L'account npm che ha pubblicato la 0.1.0 non è accessibile, quindi dalla 0.1.1 VibeWarden si installa direttamente da GitHub: `npx github:vibewarden-app/vibewarden scan` (o `#vX.Y.Z` per una versione precisa). Per pubblicare una versione basta il tag `vX.Y.Z` sul repository: lo script `prepare` compila il pacchetto sul computer di chi lo installa. Il workflow `publish.yml` verso npm fallirà finché non si configura un account npm: è normale. Le sezioni 4 e 7 restano valide se un giorno torni su npm.
 
@@ -10,13 +10,13 @@ Questa guida porta VibeWarden da `C:\dev\vibewarden` a un prodotto pubblicato: p
 
 ## 0. Prima di iniziare
 
-Ti servono quattro account gratuiti: **GitHub**, **npm**, **Cloudflare**, **Lemon Squeezy**. Attiva l'autenticazione a due fattori su tutti, e su npm e GitHub è obbligatoria per pubblicare.
+Ti servono quattro account gratuiti: **GitHub**, **npm**, **Cloudflare**, **Polar**. Attiva l'autenticazione a due fattori su tutti, e su npm e GitHub è obbligatoria per pubblicare.
 
 Da sapere prima di vendere:
 
-- **Età.** Lemon Squeezy, come tutti i servizi di pagamento, richiede che il titolare del negozio sia **maggiorenne**. Se hai meno di 18 anni il negozio va intestato a un genitore o tutore.
-- **Tasse.** Lemon Squeezy fa da rivenditore (*merchant of record*): incassa e versa l'IVA al posto tuo nei vari paesi. Quello che ricevi è comunque un tuo reddito da dichiarare. Chiedi a un commercialista come inquadrarlo (per esempio come prestazione occasionale) prima delle prime vendite.
-- **Licenza.** Dalla 0.4.0 il codice è sotto PolyForm Noncommercial 1.0.0 (file `LICENSE`, spiegata in `LICENSING.it.md`): gratis per uso personale e non commerciale, mentre l'uso commerciale richiede Pro. Le versioni fino alla 0.3.0 restano MIT. Quando apri il negozio su Lemon Squeezy, nella descrizione del prodotto scrivi che Pro include la licenza per uso commerciale.
+- **Età.** Per ricevere i pagamenti con Polar il titolare deve essere **maggiorenne**. Se hai meno di 18 anni il negozio va intestato a un genitore o tutore.
+- **Tasse.** Polar fa da rivenditore (*merchant of record*): incassa e versa l'IVA al posto tuo nei vari paesi. Quello che ricevi è comunque un tuo reddito da dichiarare. Chiedi a un commercialista come inquadrarlo (per esempio come prestazione occasionale) prima delle prime vendite.
+- **Licenza.** Dalla 0.4.0 il codice è sotto PolyForm Noncommercial 1.0.0 (file `LICENSE`, spiegata in `LICENSING.it.md`): gratis per uso personale e non commerciale, mentre l'uso commerciale richiede Pro. Le versioni fino alla 0.3.0 restano MIT. Quando apri il negozio su Polar, nella descrizione del prodotto scrivi che Pro include la licenza per uso commerciale.
 
 ## 1. Controlla che tutto funzioni
 
@@ -36,7 +36,7 @@ node dist/cli.js scan demo/vulnerable-app
 npm run configure -- --github-user <tuo-utente-github> --owner-name "<Nome Cognome>" --contact-email <tua-email>
 ```
 
-Mette il tuo nome utente GitHub al posto del segnaposto in README, guide, plugin e sito, e compila titolare e contatto nell'informativa privacy. Puoi rieseguirlo quando vuoi. Gli ID di Lemon Squeezy li aggiungi al passo 5.
+Mette il tuo nome utente GitHub al posto del segnaposto in README, guide, plugin e sito, e compila titolare e contatto nell'informativa privacy. Puoi rieseguirlo quando vuoi. Gli ID di Polar li aggiungi al passo 5.
 
 In qualsiasi momento `npm run check:release` ti dice cosa manca. Anche `npm publish` lo esegue e **si rifiuta di pubblicare** se ci sono segnaposto o versioni non allineate.
 
@@ -92,37 +92,48 @@ claude plugin validate C:\dev\vibewarden\plugin
 
 Il nome `vibewarden` era libero al 27/11/2026. Se npm lo rifiuta perché nel frattempo è stato preso, scegli un altro nome e cambialo in `package.json`, nel README e nelle skill del plugin.
 
-## 5. Lemon Squeezy: le licenze Pro
+## 5. Polar: le licenze Pro
 
-1. Crea l'account e il negozio. Resta in **Test mode** (interruttore in basso a sinistra) finché non hai provato tutto.
-2. **Products → New product**:
-   - Nome: *VibeWarden Pro*.
-   - Prezzo: quello che preferisci. Il sito propone **Pro a 5,99 € al mese o 49 € all'anno** e **Agency a 14,99 € al mese o 149 € all'anno**: crea un prodotto con due varianti (mensile e annuale) per ciascun piano; se cambi prezzi, aggiorna la sezione Prezzi in `site/public/index.html` e `it/index.html`.
-   - Puoi scegliere un abbonamento annuale oppure un pagamento singolo con licenza a scadenza.
-   - Attiva **Generate license keys**, con *Activation limit* **3** per Pro e **10** per Agency e *License length* **12 mesi** (se non usi l'abbonamento).
-3. Recupera gli identificativi, che **non sono segreti**:
-   - **Store ID**: Settings → Stores, il numero accanto al negozio;
-   - **Product ID**: apri il prodotto, il numero nell'indirizzo della pagina;
-   - **Link di acquisto**: dal prodotto, *Share* → copia il link `https://<negozio>.lemonsqueezy.com/buy/...`.
-4. Inseriscili:
+**Costi.** Nessun canone. Polar trattiene il 5% + 0,50 $ per vendita, più l'1,5% sulle carte emesse fuori dagli Stati Uniti (verificato il 24/12/2026 su [polar.sh/docs/merchant-of-record/fees](https://polar.sh/docs/merchant-of-record/fees)). La parte fissa pesa molto sul mensile da 5,99 €: per questo il sito mette in evidenza l'annuale. Se rimborsi un acquisto, le commissioni non tornano indietro; una contestazione costa 15 $.
+
+1. Crea l'account su [polar.sh](https://polar.sh) e l'organizzazione **VibeWarden**. Copia l'**Organization ID** da *Settings → General*. In *Settings → Payments* imposta subito la valuta predefinita su **EUR** e *Default tax behavior* su **Inclusive**: così il cliente paga esattamente il prezzo scritto sul sito.
+2. **Benefits → New benefit → License Keys**, uno per piano. Prefisso `VIBEWARDEN` per tutti e *Enable user to deactivate instances* attivo, così i clienti possono liberare un computer da soli.
+
+   | Benefit | Limite attivazioni | Scadenza |
+   |---|---|---|
+   | VibeWarden Pro | 3 | nessuna (segue l'abbonamento) |
+   | VibeWarden Agency | 10 | nessuna (segue l'abbonamento) |
+   | VibeWarden Client Report | 1 | 30 giorni |
+
+   Il limite va **sempre** impostato: senza limite Polar rifiuta l'attivazione.
+3. **Products**: cinque prodotti, ognuno collegato al benefit del suo piano. Prezzi in **EUR**, IVA inclusa.
+
+   | Prodotto | Prezzo | Benefit | Nome per `--checkout` |
+   |---|---|---|---|
+   | Pro annuale | 49 € all'anno | Pro | `pro-year` |
+   | Pro mensile | 5,99 € al mese | Pro | `pro-month` |
+   | Agency annuale | 149 € all'anno | Agency | `agency-year` |
+   | Agency mensile | 14,99 € al mese | Agency | `agency-month` |
+   | Report cliente | 9 € una volta | Client Report | `report` |
+
+4. **Prezzo founding**: crea uno sconto di 10 €, valido solo per il primo pagamento, solo su Pro annuale e fino al 31/01/2027. Poi collegalo al link di pagamento di Pro annuale.
+5. **Checkout Links**: crea un link per ogni prodotto (`https://buy.polar.sh/...`).
+6. Inserisci tutto. Gli ID **non sono segreti**. I pulsanti compaiono sul sito solo quando ci sono tutti e cinque i link:
 
    ```powershell
-   npm run configure -- --store-id <numero> --product-id <numero> --checkout-url https://<negozio>.lemonsqueezy.com/buy/<id>
+   npm run configure -- --polar-org <uuid> --polar-benefit pro=<uuid>,agency=<uuid>,report=<uuid> --checkout pro-year=<link> --checkout pro-month=<link> --checkout agency-year=<link> --checkout agency-month=<link> --checkout report=<link>
    npm run build
+   npm run check:release
    ```
 
-5. **Prova con una licenza di test**. In test mode fai un acquisto con la carta di prova di Lemon Squeezy, che ti manda la chiave via email. Poi:
+7. **Prova con una chiave vera, prima di mettere online il sito.** Crea uno sconto del 100% solo per te, compra Pro annuale e lancia:
 
    ```powershell
-   node dist/cli.js activate <chiave-di-test>
-   node dist/cli.js license
-   node dist/cli.js scan demo/vulnerable-app --html
-   node dist/cli.js deactivate
+   node scripts/test-polar.mjs <chiave>
    ```
 
-   Questo passaggio è **importante**: verifica sul servizio reale il formato delle risposte della License API, che nel codice è stato scritto senza poterlo provare. Se `activate` dà errore, apri una issue con il messaggio, senza la chiave.
-
-6. Quando tutto funziona, completa la verifica del negozio (identità e dati per i pagamenti) e passa in **Live mode**. I prodotti in live mode hanno **nuovi ID**: ripeti i passi 3 e 4 con quelli live.
+   Attiva, riconvalida, prova la modalità GitHub e libera il posto. Devono uscire quattro **OK**. Il codice segue la documentazione e il sorgente di Polar, ma questa è la prima prova sul servizio reale.
+8. Pubblica una nuova versione della CLI e dell'estensione: quelle già installate non conoscono gli ID e rispondono "non sono ancora attive". Solo dopo pubblica il sito.
 
 ## 6. Cloudflare Pages: il sito
 
@@ -188,5 +199,5 @@ Il sito mostra già un terminale animato fatto in CSS, più leggero di una GIF. 
 | GitHub | 0 | repository pubblico, Actions gratuite |
 | Cloudflare Pages | 0 | sottodominio `pages.dev` |
 | Dominio vibewarden.app | circa 14 $ l'anno (8,20 $ il primo anno) | Cloudflare Registrar, rinnovo automatico |
-| Lemon Squeezy | 0 | commissione solo sulle vendite |
+| Polar | 0 | commissione solo sulle vendite |
 | Dominio personalizzato | facoltativo | a pagamento ogni anno, non necessario |
