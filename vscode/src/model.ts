@@ -109,3 +109,9 @@ export function cleanError(stderr: string): string {
     .replace(/^(?:Error|Errore):\s*/, '')
     .slice(0, 600);
 }
+
+/** Link documentato da Cursor (cursor.com/docs/reference/deeplinks): al massimo 10.000 caratteri, altrimenti null. */
+export function cursorPromptLink(prompt: string): string | null {
+  const link = `cursor://anysphere.cursor-deeplink/prompt?text=${encodeURIComponent(prompt)}`;
+  return link.length <= 10_000 ? link : null;
+}

@@ -1,7 +1,7 @@
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { isItalian, tr } from './i18n';
-import { affectsScan, canIgnore, cleanError, escapeMarkdown, ignoreComment, newlyIntroduced, normalizeUrl, parseReport, plural, type Finding, type Report, type Severity } from './model';
+import { affectsScan, canIgnore, cleanError, cursorPromptLink, escapeMarkdown, ignoreComment, newlyIntroduced, normalizeUrl, parseReport, plural, type Finding, type Report, type Severity } from './model';
 import { Overview, type OverviewState } from './overview';
 import { runOrThrow, runScanner, ScannerError } from './scanner';
 import { ProblemsTree, type Item } from './tree';
@@ -243,6 +243,16 @@ class VibeWarden implements vscode.Disposable {
   /** Il prompt finisce nella chat dell'editor, ma lo invia la persona: qui non parte niente da solo. */
   private async askAi(item: Item): Promise<void> {
     await vscode.env.clipboard.writeText(item.finding.fixPrompt);
+    // Cursor: il link documentato apre la chat con il prompt già scritto e aspetta la conferma.
+    const link = vscode.env.uriScheme === 'cursor' ? cursorPromptLink(item.finding.fixPrompt) : null;
+    if (link) {
+      // Passato come testo: un Uri verrebbe ricodificato, e "&" o "#" nel prompt lo taglierebbero.
+      const opened = await vscode.env.openExternal(link as unknown as vscode.Uri).then((ok) => ok, () => false);
+      if (opened) {
+        vscode.window.setStatusBarMessage(tr('$(check) Check the prompt in the chat, then send it. It is also in the clipboard.', '$(check) Controlla il prompt nella chat, poi invialo. È anche negli appunti.'), 8000);
+        return;
+      }
+    }
     const commands = new Set(await vscode.commands.getCommands(true));
     const cursor = ['composer.newAgentChat', 'aichat.newchataction'].find((c) => commands.has(c));
     try {

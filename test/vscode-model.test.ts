@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { affectsScan, canIgnore, cleanError, escapeMarkdown, groupBySeverity, ignoreComment, newlyIntroduced, normalizeUrl, parseReport, type Finding } from '../vscode/src/model.ts';
+import { affectsScan, canIgnore, cleanError, cursorPromptLink, escapeMarkdown, groupBySeverity, ignoreComment, newlyIntroduced, normalizeUrl, parseReport, type Finding } from '../vscode/src/model.ts';
 
 const finding = (over: Partial<Finding> = {}): Finding => ({
   key: 'a', ruleId: 'SEC001', severity: 'critical', title: 't', risk: 'r', needsReview: false, file: 'src/a.ts', line: 3, evidence: 'e', fixPrompt: 'p', ...over,
@@ -31,6 +31,12 @@ describe('estensione: logica', () => {
     expect(affectsScan('src/app.ts')).toBe(true);
     expect(affectsScan('node_modules/x/index.js')).toBe(false);
     expect(affectsScan('vibewarden-report.html')).toBe(false);
+  });
+
+  it('il link per Cursor conserva il prompt intero e rispetta il limite', () => {
+    const prompt = 'Fix `a=1&b=2` # now\nè 100%';
+    expect(new URL(cursorPromptLink(prompt) ?? '').searchParams.get('text')).toBe(prompt);
+    expect(cursorPromptLink('è'.repeat(9000))).toBeNull();
   });
 
   it('accetta solo indirizzi https', () => {
