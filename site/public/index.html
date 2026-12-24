@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VibeWarden: security for apps built with AI</title>
-<meta name="description" content="Finds exposed API keys, open Supabase tables, Firebase rules and vulnerable dependencies in apps built with Claude Code, Cursor, Lovable and Bolt. Everything runs locally: your code never leaves your computer.">
-<meta property="og:title" content="VibeWarden: security for apps built with AI">
-<meta property="og:description" content="Finds security problems and gives you the prompt to fix them. Your code never leaves your computer.">
+<title>VibeWarden: security check for apps built with AI, in VS Code and Cursor</title>
+<meta name="description" content="Building client apps with Claude Code, Cursor, Lovable or Bolt? VibeWarden finds leaked keys, open Supabase tables and vulnerable packages while you build, on your computer, and gives you the prompt to fix them.">
+<meta property="og:title" content="VibeWarden: security check for apps built with AI, in VS Code and Cursor">
+<meta property="og:description" content="Finds security problems while you build and gives you the prompt to fix them. Your code stays on your computer.">
 <meta property="og:image" content="https://vibewarden.app/icon.png">
 <meta property="og:url" content="https://vibewarden.app/">
 <link rel="alternate" hreflang="en" href="https://vibewarden.app/">
@@ -26,7 +26,7 @@
     </a>
     <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted">
       <a class="hover:text-text" href="#how-it-works">How it works</a>
-      <a class="hover:text-text" href="#what-it-finds">What it finds</a>
+      <a class="hover:text-text" href="#why">Why VibeWarden</a>
       <a class="hover:text-text" href="#pricing">Pricing</a>
       <a class="hover:text-text" href="#faq">FAQ</a>
       <a class="hover:text-text" href="vibewarden-guide.pdf" target="_blank" rel="noopener">Guide (PDF)</a>
@@ -38,26 +38,29 @@
 
 <main>
   <!-- Hero -->
-  <section class="mx-auto grid max-w-6xl items-center gap-12 px-5 pt-16 pb-20 lg:grid-cols-2 lg:pt-24">
+  <section class="mx-auto grid max-w-6xl items-center gap-12 px-5 pt-14 pb-16 lg:grid-cols-[5fr_6fr] lg:pt-20">
     <div>
       <p class="mb-4 inline-flex items-center gap-2 rounded-full border border-line bg-panel px-3 py-1 text-xs text-muted">
-        <span class="h-2 w-2 rounded-full bg-mint"></span> For apps built with Claude Code, Cursor, Lovable and Bolt
+        <span class="h-2 w-2 rounded-full bg-mint"></span> For freelancers and small agencies building with AI
       </p>
       <h1 class="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
-        AI wrote the app.<br><span class="text-mint">Who checks the security?</span>
+        AI wrote the app.<br><span class="text-mint">Check it before your client gets it.</span>
       </h1>
       <p class="mt-6 max-w-xl text-lg text-muted">
-        VibeWarden finds exposed API keys, Supabase tables open to everyone, Firebase rules, <code class="font-mono text-text">.env</code> files in the repository and vulnerable dependencies in seconds. It explains each problem in plain words and gives you the <strong class="text-text">prompt ready to paste</strong> into your AI assistant to fix it.
+        VibeWarden finds leaked API keys, Supabase tables open to everyone, Firebase rules, <code class="font-mono text-text">.env</code> files in git and vulnerable packages while you build. It explains each problem in plain words and sends the <strong class="text-text">prompt to fix it</strong> to your AI chat.
       </p>
-      <div id="install-cmd" class="mt-8 flex max-w-xl items-center gap-2 rounded-xl border border-line bg-panel p-2 pl-4 font-mono">
-        <span class="text-mint" aria-hidden="true">$</span>
-        <code id="install-cmd-text" class="flex-1 overflow-x-auto whitespace-nowrap text-sm sm:text-base">npx github:vibewarden-app/vibewarden scan</code>
-        <button type="button" data-copy="install-cmd-text" class="rounded-lg bg-mint px-3 py-2 text-sm font-semibold text-ink hover:brightness-110">Copy</button>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="#install" class="rounded-lg bg-mint px-5 py-3 font-semibold text-ink hover:brightness-110">Get it for VS Code and Cursor</a>
+        <a href="#terminal-start" class="rounded-lg border border-line px-5 py-3 font-semibold text-text hover:border-mint">Use it in the terminal</a>
       </div>
-      <p class="mt-3 text-sm text-muted">Free for personal use, every check included · No account · Needs Node.js 22 and git</p>
-      <p class="mt-2 text-sm"><a class="font-semibold text-mint hover:brightness-110" href="vibewarden-guide.pdf" target="_blank" rel="noopener">Read the complete guide (PDF, 12 pages) →</a></p>
-      <p id="after-copy" class="mt-2 text-sm text-muted" hidden>Ran your first scan? A <a class="text-mint underline" href="https://github.com/vibewarden-app/vibewarden">★ on GitHub</a> helps other vibe coders find VibeWarden.</p>
-      <form data-pro="waitlist" data-waitlist-url="/api/waitlist" data-waitlist-email="barinaalessandro498@gmail.com" class="mt-6 max-w-xl rounded-xl border border-line bg-panel p-5" novalidate>
+      <p class="mt-4 text-sm text-muted">Free for personal projects. Client work needs Pro, out in January 2027.</p>
+    </div>
+    <img src="editor.webp" width="1800" height="1400" alt="VibeWarden in VS Code: a Stripe secret key is underlined in the code, and the side panel explains the risk and offers “Fix with AI chat”." class="h-auto w-full rounded-2xl border border-line shadow-2xl shadow-black/40" fetchpriority="high">
+  </section>
+
+  <!-- Founding price -->
+  <section class="px-5 pb-16">
+      <form data-pro="waitlist" data-waitlist-url="/api/waitlist" data-waitlist-email="barinaalessandro498@gmail.com" class="mx-auto max-w-3xl rounded-xl border border-line bg-panel p-5" novalidate>
         <p class="text-sm"><strong class="text-mint">Founding price: Pro at €39 for the first year</strong> <span class="text-muted">(then €49), for the waitlist until 31 January 2027. One email when Pro is out, nothing else.</span></p>
         <div class="mt-3 flex flex-wrap gap-2">
           <label for="hero-email" class="sr-only">Your email</label>
@@ -67,32 +70,57 @@
         </div>
         <p data-waitlist-status class="mt-2 text-xs text-muted" role="status"></p>
       </form>
-    </div>
+  </section>
 
-    <!-- Animated terminal -->
-    <figure class="overflow-hidden rounded-2xl border border-line bg-panel shadow-2xl shadow-black/40" aria-label="Example scan">
-      <div class="flex items-center gap-2 border-b border-line px-4 py-3">
-        <span class="h-3 w-3 rounded-full bg-danger/80"></span><span class="h-3 w-3 rounded-full bg-warn/80"></span><span class="h-3 w-3 rounded-full bg-mint/80"></span>
-        <span class="ml-2 text-xs text-muted">bookit, my app</span>
-        <button type="button" id="replay" class="ml-auto text-xs text-muted hover:text-text">Replay ↻</button>
+  <!-- Install -->
+  <section id="install" class="scroll-mt-6 border-t border-line">
+    <div class="mx-auto max-w-6xl px-5 py-20">
+      <h2 class="text-3xl font-bold">Two ways to start</h2>
+      <p class="mt-3 text-muted">The same 50 checks. Pick where you work.</p>
+      <div class="mt-10 grid gap-6 lg:grid-cols-2">
+        <div class="rounded-2xl border border-mint bg-panel p-6">
+          <h3 class="text-xl font-bold">In VS Code and Cursor</h3>
+          <p class="mt-2 text-muted">No terminal and nothing else to install. It checks again every time you save, and warns you when you have just added a key.</p>
+          <ol class="mt-5 list-decimal space-y-3 pl-5 text-muted marker:font-bold marker:text-mint">
+            <li><a class="font-semibold text-mint underline" href="vibewarden.vsix">Download vibewarden.vsix</a> (0.2 MB)</li>
+            <li>In the editor press <kbd class="rounded border border-line bg-ink px-1.5 font-mono text-xs">Ctrl+Shift+P</kbd> (<kbd class="rounded border border-line bg-ink px-1.5 font-mono text-xs">Cmd+Shift+P</kbd> on Mac), type <strong class="text-text">VSIX</strong> and choose “Install from VSIX”.</li>
+            <li>Pick the file, then open your project. The shield on the side shows your score.</li>
+          </ol>
+          <a href="vibewarden.vsix" class="mt-6 inline-block rounded-lg bg-mint px-5 py-3 font-semibold text-ink hover:brightness-110">Download the extension</a>
+        </div>
+        <div id="terminal-start" class="scroll-mt-6 rounded-2xl border border-line bg-panel p-6">
+          <h3 class="text-xl font-bold">In the terminal</h3>
+          <p class="mt-2 text-muted">One command in the project folder. Needs Node.js 22 and git.</p>
+          <ol class="mt-5 list-decimal space-y-3 pl-5 text-muted marker:font-bold marker:text-mint">
+            <li>Open a terminal in your project folder.</li>
+            <li>Run this command:
+      <div id="install-cmd" class="mt-3 flex items-center gap-2 rounded-xl border border-line bg-panel p-2 pl-4 font-mono">
+        <span class="text-mint" aria-hidden="true">$</span>
+        <code id="install-cmd-text" class="flex-1 overflow-x-auto whitespace-nowrap text-sm">npx github:vibewarden-app/vibewarden scan</code>
+        <button type="button" data-copy="install-cmd-text" class="rounded-lg bg-mint px-3 py-2 text-sm font-semibold text-ink hover:brightness-110">Copy</button>
       </div>
-      <div id="terminal" class="overflow-x-auto p-5 font-mono text-[13px] leading-6">
-        <div><span class="text-mint">$</span> <span class="typed">npx github:vibewarden-app/vibewarden scan</span></div>
-        <div class="term-line d1 text-muted">VibeWarden · project "bookit" · 32 files scanned in 0.5 s</div>
-        <div class="term-line d2 mt-2">Score: <span class="font-bold text-danger">11/100 ██░░░░░░░░ at risk</span></div>
-        <div class="term-line d3 mt-3"><span class="rounded bg-danger px-1.5 font-bold text-ink">CRITICAL</span> <span class="text-muted">SEC010</span> Secret visible to the browser</div>
-        <div class="term-line d4 pl-4 text-muted underline">.env.local:2</div>
-        <div class="term-line d5 pl-4">Secret: sk-proj-…XaoF (OpenAI API key)</div>
-        <div class="term-line d6 mt-3"><span class="rounded bg-danger px-1.5 font-bold text-ink">CRITICAL</span> <span class="text-muted">SUP001</span> Supabase table without RLS</div>
-        <div class="term-line d7 pl-4 text-muted underline">supabase/migrations/init.sql:5</div>
-        <div class="term-line d8 pl-4">Anyone with the public key can read and change it.</div>
-        <div class="term-line d9 mt-3"><span class="rounded bg-warn px-1.5 font-bold text-ink">HIGH</span> <span class="text-muted">DEP001</span> lodash@4.17.15: 5 known vulnerabilities</div>
-        <div class="term-line d10 pl-4 text-muted">fixed in 4.17.21</div>
-        <div class="term-line d11 mt-3 text-muted">Summary: 3 critical · 2 high · 1 medium · 2 low</div>
-        <div class="term-line d12 mt-1 font-bold text-mint">✓ Fix prompts ready: fix-prompts.md</div>
-        <div class="term-line d13 caret"><span class="text-mint">$</span></div>
+            </li>
+            <li>Read the score, then paste the prompts from <code class="font-mono text-text">fix-prompts.md</code> into your AI assistant.</li>
+          </ol>
+      <p id="after-copy" class="mt-2 text-sm text-muted" hidden>Ran your first scan? A <a class="text-mint underline" href="https://github.com/vibewarden-app/vibewarden">★ on GitHub</a> helps other vibe coders find VibeWarden.</p>
+      <p class="mt-5 text-sm"><a class="font-semibold text-mint hover:brightness-110" href="vibewarden-guide.pdf" target="_blank" rel="noopener">Read the complete guide (PDF, 13 pages) →</a></p>
+        </div>
       </div>
-    </figure>
+    </div>
+  </section>
+
+  <!-- Why -->
+  <section id="why" class="scroll-mt-6 border-t border-line bg-panel">
+    <div class="mx-auto max-w-6xl px-5 py-20">
+      <h2 class="text-3xl font-bold">Why VibeWarden</h2>
+      <p class="mt-3 max-w-3xl text-muted">Many scanners ask for a link to your repository or your site. VibeWarden works where the code is.</p>
+      <div class="mt-10 grid gap-4 sm:grid-cols-2">
+      <div class="rounded-2xl border border-line bg-panel-2 p-6"><h3 class="font-semibold text-text">Client code stays private</h3><p class="mt-2 text-muted">Nothing to upload and no repository to make public. The scan runs on your computer, so you can use it on work you are not allowed to share.</p></div>
+      <div class="rounded-2xl border border-line bg-panel-2 p-6"><h3 class="font-semibold text-text">It stops problems before they go online</h3><p class="mt-2 text-muted">It warns you when you save, blocks the commit that contains a secret, and checks every push on GitHub. A leaked key costs much less if it never leaves.</p></div>
+      <div class="rounded-2xl border border-line bg-panel-2 p-6"><h3 class="font-semibold text-text">Any AI tool, the whole project</h3><p class="mt-2 text-muted">Claude Code, Cursor, Lovable, Bolt or your own code: it reads files, git history, database rules, packages and the published site.</p></div>
+      <div class="rounded-2xl border border-line bg-panel-2 p-6"><h3 class="font-semibold text-text">Something to show the client</h3><p class="mt-2 text-muted">A report with the score and every problem found, ready to print to PDF. With Pro it has your brand and the OWASP Top 10 map.</p></div>
+      </div>
+    </div>
   </section>
 
   <!-- Privacy -->
@@ -114,7 +142,7 @@
     <div class="mt-10 grid gap-6 md:grid-cols-3">
       <div class="rounded-2xl border border-line bg-panel p-6">
         <div class="text-sm font-bold text-mint">1 · Scan</div>
-        <p class="mt-3 text-muted">One command in the project folder. It checks code, configuration, database migrations, dependencies and the last 20 commits, in seconds.</p>
+        <p class="mt-3 text-muted">Open the project in VS Code or Cursor, or run one command in its folder. It checks code, configuration, database migrations, dependencies and the last 20 commits, in seconds.</p>
       </div>
       <div class="rounded-2xl border border-line bg-panel p-6">
         <div class="text-sm font-bold text-mint">2 · Understand</div>
@@ -122,7 +150,7 @@
       </div>
       <div class="rounded-2xl border border-line bg-panel p-6">
         <div class="text-sm font-bold text-mint">3 · Fix with AI</div>
-        <p class="mt-3 text-muted">Every problem has a ready-made prompt in <code class="font-mono text-text">fix-prompts.md</code>. Paste it into Claude Code or Cursor, which fixes it with your own tokens.</p>
+        <p class="mt-3 text-muted">Every problem has a ready-made prompt. Send it to your editor's AI chat with one click, or paste it from <code class="font-mono text-text">fix-prompts.md</code>. Secrets are masked in it.</p>
       </div>
     </div>
 
@@ -176,7 +204,7 @@ Do this:
       <div class="rounded-2xl border border-line bg-panel p-6">
         <h3 class="font-semibold">GitHub Action</h3>
         <p class="mt-2 text-sm text-muted">On every push and pull request, with Code Scanning upload and a PR comment included.</p>
-        <pre class="mt-4 overflow-x-auto rounded-lg bg-ink p-3 font-mono text-xs text-muted">- uses: vibewarden-app/vibewarden@v0.5.0</pre>
+        <pre class="mt-4 overflow-x-auto rounded-lg bg-ink p-3 font-mono text-xs text-muted">- uses: vibewarden-app/vibewarden@v0.6.0</pre>
       </div>
     </div>
   </section>

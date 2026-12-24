@@ -9,7 +9,7 @@
       "name": "vibewarden",
       "source": "./plugin",
       "description": "Finds security problems in apps built with AI and fixes them with you, one at a time. Everything runs locally.",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "category": "security",
       "homepage": "https://vibewarden.app"
     }

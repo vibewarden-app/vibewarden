@@ -54,6 +54,16 @@ Il banco è scritto insieme al motore, quindi la 0.2.0 è stata provata anche su
 
 Apri `fix-prompts.md`, copia il prompt del problema e incollalo in Claude Code o Cursor. Ogni prompt spiega il problema con l'estratto già mascherato, elenca i passi per correggerlo, ti dice cosa fare a mano (per esempio rigenerare una chiave) e vieta all'AI di stampare segreti. I prompt sono modelli scritti a mano, **senza nessuna AI dal nostro lato**.
 
+## VS Code e Cursor
+
+L'estensione controlla il progetto mentre lo costruisci. Senza terminale e senza Node.js: lo scanner è incluso.
+
+1. Scarica [vibewarden.vsix](https://vibewarden.app/vibewarden.vsix).
+2. In VS Code o Cursor premi `Ctrl+Shift+P` (`Cmd+Shift+P` su Mac), scrivi **VSIX** e scegli il comando per installare da file, poi seleziona il file scaricato.
+3. Apri il tuo progetto: lo scudo di lato mostra il punteggio e i problemi.
+
+Ricontrolla a ogni salvataggio, sottolinea il problema nel codice e ti avvisa se hai appena aggiunto una chiave. Per ogni problema mandi il prompt di correzione alla chat AI con un clic. L'estensione segue la lingua dell'editor, italiano compreso.
+
 ## Plugin per Claude Code
 
 ```text
@@ -86,7 +96,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 21
-      - uses: vibewarden-app/vibewarden@v0.5.0
+      - uses: vibewarden-app/vibewarden@v0.6.0
         with:
           lang: it
 ```

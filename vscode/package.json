@@ -1,0 +1,86 @@
+{
+  "name": "vibewarden",
+  "displayName": "VibeWarden: security for apps built with AI",
+  "description": "Finds leaked keys, open Supabase tables, Firebase rules and vulnerable packages while you build, and gives you the prompt to fix them. Runs on your computer.",
+  "version": "0.6.0",
+  "publisher": "vibewarden",
+  "license": "SEE LICENSE IN LICENSE",
+  "homepage": "https://vibewarden.app",
+  "repository": { "type": "git", "url": "https://github.com/vibewarden-app/vibewarden.git", "directory": "vscode" },
+  "bugs": { "url": "https://github.com/vibewarden-app/vibewarden/issues" },
+  "icon": "media/icon.png",
+  "galleryBanner": { "color": "#0a0e0c", "theme": "dark" },
+  "categories": ["Linters", "AI", "Other"],
+  "keywords": ["security", "vibe coding", "supabase", "secrets", "cursor"],
+  "engines": { "vscode": "^1.90.0" },
+  "main": "./out/extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": false, "description": "%trust%" },
+    "virtualWorkspaces": { "supported": false, "description": "%virtual%" }
+  },
+  "contributes": {
+    "viewsContainers": { "activitybar": [{ "id": "vibewarden", "title": "VibeWarden", "icon": "media/shield.svg" }] },
+    "views": {
+      "vibewarden": [
+        { "type": "webview", "id": "vibewarden.overview", "name": "%view.overview%", "initialSize": 1 },
+        { "id": "vibewarden.problems", "name": "%view.problems%", "initialSize": 1 }
+      ]
+    },
+    "viewsWelcome": [
+      { "view": "vibewarden.problems", "contents": "%welcome.noFolder%", "when": "workspaceFolderCount == 0" },
+      { "view": "vibewarden.problems", "contents": "%welcome.clean%", "when": "vibewarden.state == clean" },
+      { "view": "vibewarden.problems", "contents": "%welcome.idle%", "when": "workspaceFolderCount > 0 && vibewarden.state == idle" }
+    ],
+    "commands": [
+      { "command": "vibewarden.scan", "title": "%cmd.scan%", "category": "VibeWarden", "icon": "$(refresh)" },
+      { "command": "vibewarden.scanSite", "title": "%cmd.scanSite%", "category": "VibeWarden", "icon": "$(globe)" },
+      { "command": "vibewarden.report", "title": "%cmd.report%", "category": "VibeWarden", "icon": "$(file-pdf)" },
+      { "command": "vibewarden.autoFix", "title": "%cmd.autoFix%", "category": "VibeWarden", "icon": "$(wand)" },
+      { "command": "vibewarden.installHook", "title": "%cmd.installHook%", "category": "VibeWarden" },
+      { "command": "vibewarden.activate", "title": "%cmd.activate%", "category": "VibeWarden" },
+      { "command": "vibewarden.copyPrompt", "title": "%cmd.copyPrompt%", "category": "VibeWarden", "icon": "$(copy)" },
+      { "command": "vibewarden.askAi", "title": "%cmd.askAi%", "category": "VibeWarden", "icon": "$(comment-discussion)" },
+      { "command": "vibewarden.ignore", "title": "%cmd.ignore%", "category": "VibeWarden" },
+      { "command": "vibewarden.show", "title": "%cmd.show%", "category": "VibeWarden" }
+    ],
+    "menus": {
+      "view/title": [
+        { "command": "vibewarden.scan", "when": "view == vibewarden.problems", "group": "navigation@1" },
+        { "command": "vibewarden.scanSite", "when": "view == vibewarden.problems", "group": "1_tools@1" },
+        { "command": "vibewarden.report", "when": "view == vibewarden.problems", "group": "1_tools@2" },
+        { "command": "vibewarden.autoFix", "when": "view == vibewarden.problems", "group": "1_tools@3" },
+        { "command": "vibewarden.installHook", "when": "view == vibewarden.problems", "group": "2_setup@1" },
+        { "command": "vibewarden.activate", "when": "view == vibewarden.problems", "group": "2_setup@2" }
+      ],
+      "view/item/context": [
+        { "command": "vibewarden.askAi", "when": "view == vibewarden.problems && viewItem =~ /^finding/", "group": "inline@1" },
+        { "command": "vibewarden.copyPrompt", "when": "view == vibewarden.problems && viewItem =~ /^finding/", "group": "inline@2" },
+        { "command": "vibewarden.ignore", "when": "view == vibewarden.problems && viewItem == finding.ignorable", "group": "2_more@1" }
+      ],
+      "commandPalette": [
+        { "command": "vibewarden.copyPrompt", "when": "false" },
+        { "command": "vibewarden.askAi", "when": "false" },
+        { "command": "vibewarden.ignore", "when": "false" },
+        { "command": "vibewarden.show", "when": "false" }
+      ]
+    },
+    "configuration": {
+      "title": "VibeWarden",
+      "properties": {
+        "vibewarden.scanOnOpen": { "type": "boolean", "default": true, "description": "%cfg.scanOnOpen%" },
+        "vibewarden.scanOnSave": { "type": "boolean", "default": true, "description": "%cfg.scanOnSave%" },
+        "vibewarden.warnOnNew": { "type": "boolean", "default": true, "description": "%cfg.warnOnNew%" },
+        "vibewarden.language": { "type": "string", "enum": ["auto", "en", "it"], "default": "auto", "description": "%cfg.language%" },
+        "vibewarden.offline": { "type": "boolean", "default": false, "description": "%cfg.offline%" }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "bundle": "node bundle.mjs",
+    "vscode:prepublish": "npm run build && npm run bundle",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": { "@types/vscode": "1.90.0", "@vscode/vsce": "4.1.1" }
+}

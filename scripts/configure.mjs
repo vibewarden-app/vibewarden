@@ -45,6 +45,7 @@ const DOCS = [
   'README.md',
   'README.it.md',
   'plugin/README.md',
+  'vscode/README.md',
   'docs/github-action.md',
   'docs/github-action.it.md',
   'docs/pubblicazione.md',
@@ -131,6 +132,7 @@ const version = values.version;
 if (version !== undefined) {
   if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?$/.test(version)) fail(`versione non valida: ${version}`);
   edit('package.json', (t) => t.replace(/("version": ")[^"]+(")/, `$1${version}$2`));
+  edit('vscode/package.json', (t) => t.replace(/("version": ")[^"]+(")/, `$1${version}$2`));
   edit('plugin/.claude-plugin/plugin.json', (t) => t.replace(/("version": ")[^"]+(")/, `$1${version}$2`));
   edit('.claude-plugin/marketplace.json', (t) => t.replace(/("version": ")[^"]+(")/, `$1${version}$2`));
   edit('action.yml', (t) => t.replace(/(version:\n\s+description: [^\n]+\n\s+default: ')[^']+(')/, `$1${version}$2`));

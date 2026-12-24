@@ -1,3 +1,6 @@
+import { createHash } from 'node:crypto';
+import { mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 import type { Severity } from '../../core/types.ts';
 import { asArray, isObject } from '../../core/util.ts';
 import { cvss3BaseScore, severityFromScore } from './cvss.ts';
@@ -70,7 +73,34 @@ export async function queryOsv(deps: Dependency[], userAgent: string): Promise<M
   return out;
 }
 
+/**
+ * Con VIBEWARDEN_CACHE_DIR (lo imposta l'estensione dell'editor, che analizza a ogni salvataggio) le risposte valgono
+ * 12 ore: OSV viene interrogato di nuovo solo se cambiano i pacchetti o passa il tempo.
+ */
+const CACHE_MS = 12 * 60 * 60 * 1000;
+
 async function fetchJson(url: string, userAgent: string, body?: unknown): Promise<unknown> {
+  const dir = process.env.VIBEWARDEN_CACHE_DIR;
+  if (!dir) return requestJson(url, userAgent, body);
+  const file = path.join(dir, `${createHash('sha256').update(`${url}\n${JSON.stringify(body ?? null)}`).digest('hex')}.json`);
+  try {
+    if (Date.now() - statSync(file).mtimeMs < CACHE_MS) return JSON.parse(readFileSync(file, 'utf8')) as unknown;
+  } catch {
+    // non in cache o illeggibile: si chiede a OSV
+  }
+  const data = await requestJson(url, userAgent, body);
+  try {
+    mkdirSync(dir, { recursive: true });
+    const tmp = `${file}.${process.pid}.tmp`;
+    writeFileSync(tmp, JSON.stringify(data));
+    renameSync(tmp, file);
+  } catch {
+    // la cache è un di più
+  }
+  return data;
+}
+
+async function requestJson(url: string, userAgent: string, body?: unknown): Promise<unknown> {
   const headers: Record<string, string> = { 'user-agent': userAgent };
   if (body !== undefined) headers['content-type'] = 'application/json';
   const res = await fetch(url, {

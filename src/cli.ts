@@ -26,6 +26,7 @@ import { buildSarif, writeSarif } from './pro/sarif.ts';
 import { runUrlScan, SiteVerificationError } from './pro/scan-url/index.ts';
 import { initSite, loadSiteKey, WELL_KNOWN_PATH } from './pro/scan-url/site-key.ts';
 import { renderFixPrompts, writeFixPrompts } from './report/fix-prompts.ts';
+import { buildEditorReport, currentFindings, fixId, sameAsLast } from './report/editor.ts';
 import { buildJsonReport, writeJsonReport } from './report/json.ts';
 import { renderTerminal } from './report/terminal.ts';
 import { renderBadge, writeBadge } from './report/badge.ts';
@@ -331,7 +332,7 @@ async function fixCommand(args: string[]): Promise<number> {
     args,
     allowPositionals: true,
     strict: true,
-    options: { yes: { type: 'boolean', short: 'y', default: false }, 'dry-run': { type: 'boolean', default: false } },
+    options: { yes: { type: 'boolean', short: 'y', default: false }, 'dry-run': { type: 'boolean', default: false }, only: { type: 'string' } },
   });
   if (positionals.length > 1) throw new UsageError(tr('Usage: vibewarden fix [folder] [--yes] [--dry-run]', 'Uso: vibewarden fix [cartella] [--yes] [--dry-run]'));
   const root = path.resolve(positionals[0] ?? '.');
@@ -339,7 +340,8 @@ async function fixCommand(args: string[]): Promise<number> {
 
   process.stderr.write(tr('Scanning the project…\n', 'Analisi del progetto…\n'));
   const result = await runScan({ root, history: false, offline: true, userAgent: `VibeWarden/${VERSION}` });
-  const actions = planFixes(root, result.findings);
+  const only = values.only?.split(',').map((x) => x.trim()).filter(Boolean);
+  const actions = planFixes(root, result.findings).filter((a) => !only || only.includes(fixId(a)));
   const manual = result.findings.filter((f) => !actions.some((a) => a.ruleIds.includes(f.ruleId)));
   if (actions.length === 0) {
     process.stdout.write(
@@ -461,6 +463,7 @@ async function scanUrlCommand(args: string[]): Promise<number> {
       'no-report': { type: 'boolean', default: false },
       'no-color': { type: 'boolean', default: false },
       active: { type: 'boolean', default: false },
+      editor: { type: 'boolean', default: false },
       ...BRAND_OPTIONS,
     },
   });
@@ -511,6 +514,12 @@ async function scanUrlCommand(args: string[]): Promise<number> {
     throw err;
   }
 
+  if (values.editor) {
+    const license = await getLicenseState({ offline: false });
+    process.stdout.write(`${JSON.stringify(buildEditorReport(result, VERSION, { license, fixes: [], history: [] }))}\n`);
+    return 0;
+  }
+
   const cwd = process.cwd();
   const report = buildJsonReport(result, VERSION);
   const extraOutputs: string[] = [];
@@ -555,6 +564,7 @@ async function scanCommand(args: string[]): Promise<number> {
       'no-prompts': { type: 'boolean', default: false },
       json: { type: 'boolean', default: false },
       'no-color': { type: 'boolean', default: false },
+      editor: { type: 'boolean', default: false },
       staged: { type: 'boolean', default: false },
       html: { type: 'boolean', default: false },
       'html-file': { type: 'string' },
@@ -609,14 +619,34 @@ async function scanCommand(args: string[]): Promise<number> {
   const report = buildJsonReport(result, VERSION);
 
   let reportPath: string | undefined;
-  if (!values['no-report']) {
+  if (!values['no-report'] && !values.editor) {
     reportPath = values.report ? path.resolve(values.report) : path.join(root, 'vibewarden-report.json');
     writeJsonReport(reportPath, report);
   }
   let promptsPath: string | undefined;
-  if (!values['no-prompts']) {
+  if (!values['no-prompts'] && !values.editor) {
     promptsPath = values.prompts ? path.resolve(values.prompts) : path.join(root, 'fix-prompts.md');
     writeFixPrompts(promptsPath, renderFixPrompts(result, VERSION));
+  }
+
+  // Per l'estensione di VS Code e Cursor: un solo JSON con tutto, nessun file scritto nel progetto.
+  if (values.editor) {
+    const previous = loadHistory(root);
+    const entry = entryFor(result, root);
+    if (!sameAsLast(previous.at(-1), entry)) {
+      try {
+        appendHistory(root, entry);
+      } catch {
+        // Lo storico è un di più.
+      }
+    }
+    const editorReport = buildEditorReport(result, VERSION, {
+      license: await getLicenseState({ offline: values.offline }),
+      fixes: planFixes(root, currentFindings(result.findings)),
+      history: loadHistory(root),
+    });
+    process.stdout.write(`${JSON.stringify(editorReport)}\n`);
+    return 0;
   }
 
   const extraOutputs: string[] = [];

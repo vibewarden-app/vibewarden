@@ -22,3 +22,12 @@ vibewarden-url-report.json
 vibewarden-url-report.html
 fix-prompts-url.md
 .vibewarden/
+
+# estensione per VS Code e Cursor: file generati
+vscode/out/
+vscode/scanner/
+vscode/LICENSE
+vscode/node_modules/
+*.vsix
+# questa si scarica dal sito
+!site/public/vibewarden.vsix

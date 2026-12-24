@@ -21,6 +21,7 @@ npx github:vibewarden-app/vibewarden scan
 - [What you see](#what-you-see)
 - [What it checks](#what-it-checks)
 - [Fixing with AI](#fixing-with-ai)
+- [VS Code and Cursor](#vs-code-and-cursor)
 - [Claude Code plugin](#claude-code-plugin)
 - [Block secrets before the commit](#block-secrets-before-the-commit)
 - [GitHub Action](#github-action)
@@ -121,6 +122,16 @@ Open `fix-prompts.md`, copy the prompt of the problem you want to solve and past
 
 The prompts are built from templates written by hand for each rule, **with no AI on our side**: you use your own assistant and your own tokens.
 
+## VS Code and Cursor
+
+The extension checks the project while you build it. No terminal and no Node.js: the scanner is inside.
+
+1. Download [vibewarden.vsix](https://vibewarden.app/vibewarden.vsix).
+2. In VS Code or Cursor press `Ctrl+Shift+P` (`Cmd+Shift+P` on Mac), choose **Extensions: Install from VSIX…** and pick the file.
+3. Open your project: the shield on the side shows the score and the problems.
+
+It scans again every time you save, underlines the problem in the code, and warns you when you have just added a key. For each problem you can send the fix prompt to the AI chat with one click. More in [vscode/README.md](vscode/README.md).
+
 ## Claude Code plugin
 
 ```text
@@ -160,7 +171,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 21
-      - uses: vibewarden-app/vibewarden@v0.5.0
+      - uses: vibewarden-app/vibewarden@v0.6.0
 ```
 
 The job fails if it finds serious problems. It can also upload the results to **GitHub Code Scanning** and post a **summary comment on the pull request**, for free. The comment holds only titles and locations, never excerpts or secret previews. All the details are in [docs/github-action.md](docs/github-action.md).

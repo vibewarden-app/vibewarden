@@ -14,3 +14,8 @@
 
 /.well-known/vibewarden.txt
   Content-Type: text/plain; charset=utf-8
+
+# L'estensione per VS Code e Cursor: si scarica, non si apre.
+/vibewarden.vsix
+  Content-Type: application/octet-stream
+  Content-Disposition: attachment; filename="vibewarden.vsix"

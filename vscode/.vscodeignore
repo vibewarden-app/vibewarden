@@ -1,0 +1,10 @@
+**
+!package.json
+!package.nls.json
+!package.nls.it.json
+!README.md
+!CHANGELOG.md
+!LICENSE
+!out/**
+!media/**
+!scanner/**

@@ -50,7 +50,7 @@ In qualsiasi momento `npm run check:release` ti dice cosa manca. Anche `npm publ
    git push -u origin main
    ```
 
-3. Crea il tag di versione: serve per `uses: <utente>/vibewarden@v0.5.0` nella GitHub Action.
+3. Crea il tag di versione: serve per `uses: <utente>/vibewarden@v0.6.0` nella GitHub Action.
 
    ```powershell
    git tag v0.1.0
@@ -88,7 +88,7 @@ claude plugin validate C:\dev\vibewarden\plugin
    npm publish
    ```
 
-4. Verifica da un'altra cartella: `npx github:vibewarden-app/vibewarden#v0.5.0 --version`.
+4. Verifica da un'altra cartella: `npx github:vibewarden-app/vibewarden#v0.6.0 --version`.
 
 Il nome `vibewarden` era libero al 27/11/2026. Se npm lo rifiuta perché nel frattempo è stato preso, scegli un altro nome e cambialo in `package.json`, nel README e nelle skill del plugin.
 
