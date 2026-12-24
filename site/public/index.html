@@ -29,7 +29,7 @@
       <a class="hover:text-text" href="#what-it-finds">What it finds</a>
       <a class="hover:text-text" href="#pricing">Pricing</a>
       <a class="hover:text-text" href="#faq">FAQ</a>
-      <a class="hover:text-text" href="vibewarden-guide.pdf">Guide (PDF)</a>
+      <a class="hover:text-text" href="vibewarden-guide.pdf" target="_blank" rel="noopener">Guide (PDF)</a>
       <a class="hover:text-text" href="it/index.html" hreflang="it" lang="it">Italiano</a>
       <a class="rounded-lg border border-line px-3 py-1.5 text-text hover:border-mint" href="https://github.com/vibewarden-app/vibewarden">★ Star on GitHub</a>
     </div>
@@ -55,7 +55,18 @@
         <button type="button" data-copy="install-cmd-text" class="rounded-lg bg-mint px-3 py-2 text-sm font-semibold text-ink hover:brightness-110">Copy</button>
       </div>
       <p class="mt-3 text-sm text-muted">Free for personal use, every check included · No account · Needs Node.js 22 and git</p>
-      <p class="mt-2 text-sm"><a class="font-semibold text-mint hover:brightness-110" href="vibewarden-guide.pdf">Read the complete guide (PDF, 11 pages) →</a></p>
+      <p class="mt-2 text-sm"><a class="font-semibold text-mint hover:brightness-110" href="vibewarden-guide.pdf" target="_blank" rel="noopener">Read the complete guide (PDF, 12 pages) →</a></p>
+      <p id="after-copy" class="mt-2 text-sm text-muted" hidden>Ran your first scan? A <a class="text-mint underline" href="https://github.com/vibewarden-app/vibewarden">★ on GitHub</a> helps other vibe coders find VibeWarden.</p>
+      <form data-pro="waitlist" data-waitlist-url="/api/waitlist" data-waitlist-email="barinaalessandro498@gmail.com" class="mt-6 max-w-xl rounded-xl border border-line bg-panel p-5" novalidate>
+        <p class="text-sm"><strong class="text-mint">Founding price: Pro at €39 for the first year</strong> <span class="text-muted">(then €49), for the waitlist until 31 January 2027. One email when Pro is out, nothing else.</span></p>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <label for="hero-email" class="sr-only">Your email</label>
+          <input id="hero-email" type="email" required autocomplete="email" placeholder="you@example.com" class="min-w-0 flex-1 basis-full sm:basis-auto rounded-lg border border-line bg-ink px-3 py-2 text-sm text-text placeholder:text-muted focus:border-mint focus:outline-none">
+          <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden">
+          <button type="submit" class="rounded-lg bg-mint px-4 py-2 text-sm font-semibold text-ink hover:brightness-110">Get the founding price</button>
+        </div>
+        <p data-waitlist-status class="mt-2 text-xs text-muted" role="status"></p>
+      </form>
     </div>
 
     <!-- Animated terminal -->
@@ -245,7 +256,7 @@ Do this:
         </div>
       </div>
       <p class="mx-auto mt-6 max-w-3xl text-center text-sm text-muted">Just one project? <strong class="text-text">Client report: €9 once</strong>: one branded report and the commercial licence for that project, no subscription.</p>
-      <form data-pro="waitlist" data-waitlist-url="/api/waitlist" data-waitlist-email="barinaalessandro498@gmail.com" class="mx-auto mt-10 max-w-2xl rounded-2xl border border-line bg-panel-2 p-6" novalidate>
+      <form id="waitlist" data-pro="waitlist" data-waitlist-url="/api/waitlist" data-waitlist-email="barinaalessandro498@gmail.com" class="mx-auto mt-10 max-w-2xl rounded-2xl border border-line bg-panel-2 p-6" novalidate>
         <p class="font-semibold text-mint">Pro and Agency are coming in early 2027</p>
         <p class="mt-1 text-sm text-muted"><strong class="text-text">Founding members: Pro at €39 for the first year</strong> (then €49) if you buy by 31 January 2027. Leave your email: we will write to you only once, when Pro is available.</p>
         <div class="mt-4 flex flex-wrap gap-2">

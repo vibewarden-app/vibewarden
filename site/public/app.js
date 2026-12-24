@@ -12,6 +12,8 @@ document.addEventListener('click', (event) => {
       setTimeout(() => { copy.textContent = original; }, 2000);
     };
     navigator.clipboard?.writeText(text).then(() => done(t('Copied', 'Copiato')), () => done(t('Press Ctrl+C', 'Premi Ctrl+C')));
+    const hint = document.getElementById('after-copy');
+    if (hint) hint.hidden = false;
   }
   if (event.target.closest('#replay')) {
     const terminal = document.getElementById('terminal');

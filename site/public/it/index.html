@@ -29,7 +29,7 @@
       <a class="hover:text-text" href="#cosa-trova">Cosa trova</a>
       <a class="hover:text-text" href="#prezzi">Prezzi</a>
       <a class="hover:text-text" href="#faq">FAQ</a>
-      <a class="hover:text-text" href="guida-vibewarden.pdf">Guida (PDF)</a>
+      <a class="hover:text-text" href="guida-vibewarden.pdf" target="_blank" rel="noopener">Guida (PDF)</a>
       <a class="hover:text-text" href="../index.html" hreflang="en" lang="en">English</a>
       <a class="rounded-lg border border-line px-3 py-1.5 text-text hover:border-mint" href="https://github.com/vibewarden-app/vibewarden">★ Stella su GitHub</a>
     </div>
@@ -55,7 +55,18 @@
         <button type="button" data-copy="install-cmd-text" class="rounded-lg bg-mint px-3 py-2 text-sm font-semibold text-ink hover:brightness-110">Copia</button>
       </div>
       <p class="mt-3 text-sm text-muted">Gratis per uso personale, tutti i controlli inclusi · Nessun account · Richiede Node.js 22 e git</p>
-      <p class="mt-2 text-sm"><a class="font-semibold text-mint hover:brightness-110" href="guida-vibewarden.pdf">Leggi la guida completa (PDF, 11 pagine) →</a></p>
+      <p class="mt-2 text-sm"><a class="font-semibold text-mint hover:brightness-110" href="guida-vibewarden.pdf" target="_blank" rel="noopener">Leggi la guida completa (PDF, 12 pagine) →</a></p>
+      <p id="after-copy" class="mt-2 text-sm text-muted" hidden>Hai fatto la prima scansione? Una <a class="text-mint underline" href="https://github.com/vibewarden-app/vibewarden">★ su GitHub</a> aiuta altri vibe coder a trovare VibeWarden.</p>
+      <form data-pro="waitlist" data-waitlist-url="/api/waitlist" data-waitlist-email="barinaalessandro498@gmail.com" class="mt-6 max-w-xl rounded-xl border border-line bg-panel p-5" novalidate>
+        <p class="text-sm"><strong class="text-mint">Prezzo founding: Pro a 39 € il primo anno</strong> <span class="text-muted">(poi 49 €), per chi è in lista d'attesa fino al 31 gennaio 2027. Una sola email quando esce Pro, nient'altro.</span></p>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <label for="hero-email" class="sr-only">La tua email</label>
+          <input id="hero-email" type="email" required autocomplete="email" placeholder="tu@esempio.it" class="min-w-0 flex-1 basis-full sm:basis-auto rounded-lg border border-line bg-ink px-3 py-2 text-sm text-text placeholder:text-muted focus:border-mint focus:outline-none">
+          <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden">
+          <button type="submit" class="rounded-lg bg-mint px-4 py-2 text-sm font-semibold text-ink hover:brightness-110">Voglio il prezzo founding</button>
+        </div>
+        <p data-waitlist-status class="mt-2 text-xs text-muted" role="status"></p>
+      </form>
     </div>
 
     <!-- Terminale animato -->
@@ -245,7 +256,7 @@ Fai così:
         </div>
       </div>
       <p class="mx-auto mt-6 max-w-3xl text-center text-sm text-muted">Ti serve per un solo progetto? <strong class="text-text">Report singolo: 9 € una volta sola</strong>: un report con il tuo marchio e la licenza commerciale per quel progetto, senza abbonamento.</p>
-      <form data-pro="waitlist" data-waitlist-url="/api/waitlist" data-waitlist-email="barinaalessandro498@gmail.com" class="mx-auto mt-10 max-w-2xl rounded-2xl border border-line bg-panel-2 p-6" novalidate>
+      <form id="waitlist" data-pro="waitlist" data-waitlist-url="/api/waitlist" data-waitlist-email="barinaalessandro498@gmail.com" class="mx-auto mt-10 max-w-2xl rounded-2xl border border-line bg-panel-2 p-6" novalidate>
         <p class="font-semibold text-mint">Pro e Agency arrivano all'inizio del 2027</p>
         <p class="mt-1 text-sm text-muted"><strong class="text-text">Founding member: Pro a 39 € per il primo anno</strong> (poi 49 €) se compri entro il 31 gennaio 2027. Lascia la tua email: ti scriviamo una volta sola, quando Pro sarà disponibile.</p>
         <div class="mt-4 flex flex-wrap gap-2">
