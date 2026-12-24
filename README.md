@@ -126,8 +126,8 @@ The prompts are built from templates written by hand for each rule, **with no AI
 
 The extension checks the project while you build it. No terminal and no Node.js: the scanner is inside.
 
-1. Download [vibewarden.vsix](https://vibewarden.app/vibewarden.vsix).
-2. In VS Code or Cursor press `Ctrl+Shift+P` (`Cmd+Shift+P` on Mac), choose **Extensions: Install from VSIX…** and pick the file.
+1. **VS Code:** install it from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=vibewarden.vibewarden).
+2. **Cursor:** download [vibewarden.vsix](https://vibewarden.app/vibewarden.vsix), press `Ctrl+Shift+P` (`Cmd+Shift+P` on Mac), choose **Extensions: Install from VSIX…** and pick the file.
 3. Open your project: the shield on the side shows the score and the problems.
 
 It scans again every time you save, underlines the problem in the code, and warns you when you have just added a key. For each problem you can send the fix prompt to the AI chat with one click. More in [vscode/README.md](vscode/README.md).
