@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 21 # needed to check the last 20 commits
-      - uses: vibewarden-app/vibewarden@v0.6.0
+      - uses: vibewarden-app/vibewarden@v0.6.1
 ```
 
 The job fails if it finds **high** or **critical** problems. You can change the threshold with `fail-on`.
@@ -47,7 +47,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 21
-      - uses: vibewarden-app/vibewarden@v0.6.0
+      - uses: vibewarden-app/vibewarden@v0.6.1
         with:
           upload-sarif: 'true'
           pr-comment: 'true'
@@ -64,7 +64,7 @@ jobs:
 | `lang` | `en` | Language of the comment and of the messages (`en` or `it`) |
 | `issue` | `false` | Pro: keeps one issue with the problems found up to date and notifies you of new ones (needs `issues: write`) |
 | `license` | | Pro licence key, from a secret: `${{ secrets.VIBEWARDEN_LICENSE }}` |
-| `version` | `0.6.0` | VibeWarden version to run (a tag of this repository) |
+| `version` | `0.6.1` | VibeWarden version to run (a tag of this repository) |
 
 ## Weekly monitoring (Pro)
 

@@ -1,6 +1,6 @@
 {
   "name": "vibewarden",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Finds security problems in apps built with AI. Everything runs locally: your code never leaves your computer.",
   "license": "PolyForm-Noncommercial-1.0.0",
   "homepage": "https://vibewarden.app",

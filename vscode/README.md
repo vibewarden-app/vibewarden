@@ -1,4 +1,4 @@
-# VibeWarden for VS Code and Cursor
+# VibeWarden for VS Code and Cursor (now Grok Build)
 
 **The security check for apps built with AI, while you build them.** VibeWarden finds leaked API keys, Supabase tables open to everyone, Firebase rules, `.env` files in git and vulnerable packages, explains each one in plain words and gives you the prompt to fix it.
 

@@ -243,26 +243,29 @@ class VibeWarden implements vscode.Disposable {
   /** Il prompt finisce nella chat dell'editor, ma lo invia la persona: qui non parte niente da solo. */
   private async askAi(item: Item): Promise<void> {
     await vscode.env.clipboard.writeText(item.finding.fixPrompt);
-    // Cursor: il link documentato apre la chat con il prompt già scritto e aspetta la conferma.
-    const link = vscode.env.uriScheme === 'cursor' ? cursorPromptLink(item.finding.fixPrompt) : null;
-    if (link) {
-      // Passato come testo: un Uri verrebbe ricodificato, e "&" o "#" nel prompt lo taglierebbero.
-      const opened = await vscode.env.openExternal(link as unknown as vscode.Uri).then((ok) => ok, () => false);
-      if (opened) {
-        vscode.window.setStatusBarMessage(tr('$(check) Check the prompt in the chat, then send it. It is also in the clipboard.', '$(check) Controlla il prompt nella chat, poi invialo. È anche negli appunti.'), 8000);
-        return;
-      }
-    }
+    const prompt = item.finding.fixPrompt;
     const commands = new Set(await vscode.commands.getCommands(true));
-    const cursor = ['composer.newAgentChat', 'aichat.newchataction'].find((c) => commands.has(c));
+    const inCursor = vscode.env.uriScheme === 'cursor';
+    const ready = () =>
+      vscode.window.setStatusBarMessage(tr('$(check) Check the prompt in the chat, then send it. It is also in the clipboard.', '$(check) Controlla il prompt nella chat, poi invialo. È anche negli appunti.'), 8000);
     try {
-      if (cursor) {
-        await vscode.commands.executeCommand(cursor);
-        void vscode.window.showInformationMessage(tr('Prompt copied: paste it into the chat and send it.', 'Prompt copiato: incollalo nella chat e invialo.'));
+      // Il comando standard di VS Code: c'è anche in Cursor (ora Grok Build). Scrive il testo e non lo invia.
+      if (commands.has('workbench.action.chat.open')) {
+        await vscode.commands.executeCommand('workbench.action.chat.open', { query: prompt, isPartialQuery: true });
+        ready();
         return;
       }
-      if (commands.has('workbench.action.chat.open')) {
-        await vscode.commands.executeCommand('workbench.action.chat.open', { query: item.finding.fixPrompt, isPartialQuery: true });
+      // Versioni di Cursor senza quel comando: il link documentato, se il testo è tra quelli che accetta.
+      const link = inCursor ? cursorPromptLink(prompt) : null;
+      // Passato come testo: un Uri verrebbe ricodificato, e "&" o "#" nel prompt lo taglierebbero.
+      if (link && (await vscode.env.openExternal(link as unknown as vscode.Uri))) {
+        ready();
+        return;
+      }
+      const newChat = ['composer.newAgentChat', 'aichat.newchataction'].find((c) => commands.has(c));
+      if (newChat) {
+        await vscode.commands.executeCommand(newChat);
+        void vscode.window.showInformationMessage(tr('Prompt copied: paste it into the chat and send it.', 'Prompt copiato: incollalo nella chat e invialo.'));
         return;
       }
     } catch {

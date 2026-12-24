@@ -58,8 +58,8 @@ Apri `fix-prompts.md`, copia il prompt del problema e incollalo in Claude Code o
 
 L'estensione controlla il progetto mentre lo costruisci. Senza terminale e senza Node.js: lo scanner è incluso.
 
-1. Scarica [vibewarden.vsix](https://vibewarden.app/vibewarden.vsix).
-2. In VS Code o Cursor premi `Ctrl+Shift+P` (`Cmd+Shift+P` su Mac), scrivi **VSIX** e scegli il comando per installare da file, poi seleziona il file scaricato.
+1. **VS Code:** installala dal [Marketplace di VS Code](https://marketplace.visualstudio.com/items?itemName=vibewarden.vibewarden).
+2. **Cursor (ora Grok Build):** apri l'editor di codice con il pulsante **IDE**, scarica [vibewarden.vsix](https://vibewarden.app/vibewarden.vsix), premi `Ctrl+Shift+P` (`Cmd+Shift+P` su Mac), scrivi **VSIX**, scegli il comando per installare da file e seleziona il file.
 3. Apri il tuo progetto: lo scudo di lato mostra il punteggio e i problemi.
 
 Ricontrolla a ogni salvataggio, sottolinea il problema nel codice e ti avvisa se hai appena aggiunto una chiave. Per ogni problema mandi il prompt di correzione alla chat AI con un clic. L'estensione segue la lingua dell'editor, italiano compreso.
@@ -96,7 +96,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 21
-      - uses: vibewarden-app/vibewarden@v0.6.0
+      - uses: vibewarden-app/vibewarden@v0.6.1
         with:
           lang: it
 ```

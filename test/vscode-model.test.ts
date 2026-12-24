@@ -37,6 +37,8 @@ describe('estensione: logica', () => {
     const prompt = 'Fix `a=1&b=2` # now\nè 100%';
     expect(new URL(cursorPromptLink(prompt) ?? '').searchParams.get('text')).toBe(prompt);
     expect(cursorPromptLink('è'.repeat(9000))).toBeNull();
+    // Cursor rifiuta questi testi nei link e aprirebbe una chat vuota.
+    for (const refused of ['Aggiungi `.env` a .gitignore', 'usa process.env.STRIPE_KEY', 'a leaked secret']) expect(cursorPromptLink(refused)).toBeNull();
   });
 
   it('accetta solo indirizzi https', () => {

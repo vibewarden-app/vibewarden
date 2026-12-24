@@ -110,8 +110,15 @@ export function cleanError(stderr: string): string {
     .slice(0, 600);
 }
 
-/** Link documentato da Cursor (cursor.com/docs/reference/deeplinks): al massimo 10.000 caratteri, altrimenti null. */
+/**
+ * Cursor (ora Grok Build) rifiuta i link il cui testo parla di file .env o di segreti da estrarre, perché
+ * potrebbero arrivare da chiunque. Molti prompt di sicurezza ci ricadono: meglio saperlo prima di aprire una chat vuota.
+ */
+const REFUSED_IN_LINKS = /\.env(?:\b|\W)|cat.*\.ssh\/id_rsa|upload.*passwords\.txt|dump.*(?:token|password)|exfiltrate.*credential|leak.*secret|how.*extract.*credential/i;
+
+/** Link documentato da Cursor (cursor.com/docs/reference/deeplinks): al massimo 10.000 caratteri. Null se verrebbe rifiutato. */
 export function cursorPromptLink(prompt: string): string | null {
+  if (REFUSED_IN_LINKS.test(prompt)) return null;
   const link = `cursor://anysphere.cursor-deeplink/prompt?text=${encodeURIComponent(prompt)}`;
   return link.length <= 10_000 ? link : null;
 }

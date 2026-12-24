@@ -1,6 +1,6 @@
 {
   "name": "vibewarden",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Finds security problems in apps built with AI (secrets, .env, Supabase, Firebase, CORS, vulnerable dependencies, APIs without login) and fixes them with you, one at a time. Everything runs locally.",
   "author": {
     "name": "VibeWarden"
