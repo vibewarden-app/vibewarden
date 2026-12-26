@@ -7,6 +7,8 @@ import { lowerSeverity, maxSeverity, type Finding, type ScanFile, type ScanWarni
 import { readText } from '../../core/walker.ts';
 import { depKey, normalizeName, queryOsv, type Vulnerability } from './osv.ts';
 import {
+  parseBunLock,
+  parsePackageJson,
   parsePackageLock,
   parsePnpmLock,
   parseRequirements,
@@ -19,8 +21,10 @@ const LOCKFILE_PARSERS = new Map<string, (file: string, content: string) => Depe
   ['npm-shrinkwrap.json', parsePackageLock],
   ['pnpm-lock.yaml', parsePnpmLock],
   ['yarn.lock', parseYarnLock],
+  ['bun.lock', parseBunLock],
 ]);
-const NODE_LOCKFILES = ['package-lock.json', 'npm-shrinkwrap.json', 'pnpm-lock.yaml', 'yarn.lock', 'bun.lock', 'bun.lockb'];
+const READABLE_LOCKFILES = [...LOCKFILE_PARSERS.keys()];
+const NODE_LOCKFILES = [...READABLE_LOCKFILES, 'bun.lockb'];
 const REQUIREMENTS = /^requirements[\w.-]*\.txt$/i;
 const MAX_IDS_SHOWN = 5;
 
@@ -43,10 +47,18 @@ export async function checkDependencies(
     if (!file.exposed) continue;
     const base = path.posix.basename(file.path);
     if (base === 'package.json') {
-      if (!hasLockfile(file.path, paths)) {
+      if (!hasLockfile(file.path, paths, NODE_LOCKFILES)) {
         findings.push(
           makeFinding('DEP003', { file: file.path, evidence: tr('No lockfile in this folder or in the ones above it.', 'Nessun lockfile in questa cartella o in quelle superiori.') }),
         );
+      }
+      // Senza un lockfile leggibile (bun.lockb è binario) restano le versioni scritte in package.json.
+      if (!hasLockfile(file.path, paths, READABLE_LOCKFILES)) {
+        const content = readText(file.absPath, file.size, LIMITS.maxLockfileBytes);
+        if (content !== null) {
+          contents.set(file.path, content);
+          deps.push(...parsePackageJson(file.path, content));
+        }
       }
       continue;
     }
@@ -67,11 +79,11 @@ export async function checkDependencies(
     deps.push(...parsed.deps);
     if (parsed.unpinned.length > 0) {
       const shown = parsed.unpinned.slice(0, 8).join(', ');
-      const more = parsed.unpinned.length > 8 ? ` e altri ${parsed.unpinned.length - 8}` : '';
+      const more = parsed.unpinned.length > 8 ? tr(` and ${parsed.unpinned.length - 8} more`, ` e altri ${parsed.unpinned.length - 8}`) : '';
       findings.push(
         makeFinding('DEP002', {
           file: file.path,
-          evidence: `${parsed.unpinned.length} pacchetti senza versione esatta: ${shown}${more}.`,
+          evidence: tr(`${parsed.unpinned.length} packages without an exact version: ${shown}${more}.`, `${parsed.unpinned.length} pacchetti senza versione esatta: ${shown}${more}.`),
           details: { packages: `${shown}${more}` },
         }),
       );
@@ -99,23 +111,23 @@ export async function checkDependencies(
   const seen = new Set<string>();
   for (const dep of deps) {
     const key = depKey(dep);
-    const id = `${dep.file}|${key}`;
+    const id = `${dep.file}|${key}|${dep.range?.spec ?? ''}`;
     if (seen.has(id)) continue;
     seen.add(id);
-    const vulns = results.get(key);
-    if (!vulns || vulns.length === 0) continue;
+    const vulns = (results.get(key) ?? []).filter((v) => !fixedInRange(dep, v));
+    if (vulns.length === 0) continue;
 
     let severity = maxSeverity(vulns.map((v) => v.severity));
     if (dep.dev) severity = lowerSeverity(severity);
     const ids = [...new Set(vulns.map((v) => v.aliases.find((a) => a.startsWith('CVE-')) ?? v.id))];
     const idsText =
-      ids.slice(0, MAX_IDS_SHOWN).join(', ') + (ids.length > MAX_IDS_SHOWN ? ` e altre ${ids.length - MAX_IDS_SHOWN}` : '');
+      ids.slice(0, MAX_IDS_SHOWN).join(', ') + (ids.length > MAX_IDS_SHOWN ? tr(` and ${ids.length - MAX_IDS_SHOWN} more`, ` e altre ${ids.length - MAX_IDS_SHOWN}`) : '');
     const fixed = targetVersion(dep, vulns);
     const content = contents.get(dep.file) ?? '';
 
     const details: Record<string, string> = {
       package: dep.name,
-      version: dep.version,
+      version: dep.range?.spec ?? dep.version,
       ecosystem: dep.ecosystem,
       ids: idsText,
     };
@@ -125,7 +137,7 @@ export async function checkDependencies(
         file: dep.file,
         line: findDependencyLine(content, dep),
         evidence:
-          `${dep.name}@${dep.version}: ${idsText}` +
+          `${dep.name}@${dep.range?.spec ?? dep.version}: ${idsText}` +
           (fixed ? tr(` · fixed in ${fixed}`, ` · corretta in ${fixed}`) : '') +
           (dep.dev ? tr(' · development only', ' · solo sviluppo') : ''),
         severity,
@@ -136,11 +148,22 @@ export async function checkDependencies(
   return findings;
 }
 
+/**
+ * Con un intervallo (^4.17.15) npm installa la versione più recente ammessa: la falla conta solo se la correzione sta
+ * fuori dall'intervallo. Se OSV non indica una correzione successiva non si può dire, quindi non si segnala.
+ */
+function fixedInRange(dep: Dependency, vuln: Vulnerability): boolean {
+  const range = dep.range;
+  if (!range) return false;
+  const later = (vuln.fixed.get(normalizeName(dep.name, dep.ecosystem)) ?? []).filter((f) => compareVersions(f, dep.version) > 0);
+  return later.length === 0 || later.some((f) => compareVersions(f, range.below) < 0);
+}
+
 /** Un package.json è coperto se c'è un lockfile nella sua cartella o in una superiore (monorepo). */
-function hasLockfile(packageJsonPath: string, paths: Set<string>): boolean {
+function hasLockfile(packageJsonPath: string, paths: Set<string>, names: string[]): boolean {
   let dir = path.posix.dirname(packageJsonPath);
   for (;;) {
-    if (NODE_LOCKFILES.some((lock) => paths.has(dir === '.' ? lock : `${dir}/${lock}`))) return true;
+    if (names.some((lock) => paths.has(dir === '.' ? lock : `${dir}/${lock}`))) return true;
     if (dir === '.') return false;
     dir = path.posix.dirname(dir);
   }
@@ -173,6 +196,10 @@ export function compareVersions(a: string, b: string): number {
 function findDependencyLine(content: string, dep: Dependency): number | undefined {
   if (!content) return undefined;
   const name = escapeRegExp(dep.name);
+  if (path.posix.basename(dep.file) === 'package.json') {
+    const direct = new RegExp(`"${name}"\\s*:\\s*"${escapeRegExp(dep.range?.spec ?? '')}`).exec(content);
+    return direct ? makeLineLocator(content)(direct.index) : undefined;
+  }
   const pattern =
     dep.ecosystem === 'PyPI'
       ? new RegExp(`^\\s*${dep.name.split('-').map(escapeRegExp).join('[-_.]')}\\b`, 'im')

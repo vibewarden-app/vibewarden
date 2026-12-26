@@ -9,6 +9,8 @@ export interface Dependency {
   /** Solo dipendenza di sviluppo (non finisce in produzione). */
   dev: boolean;
   file: string;
+  /** Solo da package.json: l'intervallo scritto (es. "^4.17.15") e la prima versione che non ammette più. */
+  range?: { spec: string; below: string };
 }
 
 const SEMVER_START = /^\d+\.\d+/;
@@ -49,6 +51,59 @@ export function parsePackageLock(file: string, content: string): Dependency[] {
     }
   };
   visit(data.dependencies);
+  return out;
+}
+
+// `    "lodash": ["lodash@4.17.21", "", {}, "sha512-..."],` (bun.lock testuale; le dipendenze annidate hanno chiavi "a/b")
+const BUN_PACKAGE = /^\s*"[^"]+":\s*\["((?:@[^/"]+\/)?[^@"]+)@(\d+\.\d+[^"]*)"/;
+
+export function parseBunLock(file: string, content: string): Dependency[] {
+  const out: Dependency[] = [];
+  for (const line of content.split(/\r?\n/)) {
+    const m = BUN_PACKAGE.exec(line);
+    if (m?.[1] && m[2]) out.push({ name: m[1], version: m[2], ecosystem: 'npm', dev: false, file });
+  }
+  return out;
+}
+
+const NPM_VERSION = /^=?\s*v?(\d+)\.(\d+)\.(\d+)((?:-[\w.-]+)?(?:\+[\w.-]+)?)$/;
+const NPM_RANGE = /^([\^~])\s*v?(\d+)\.(\d+)\.(\d+)((?:-[\w.-]+)?)$/;
+
+/**
+ * Le dipendenze dirette di package.json, usate quando non c'è un lockfile leggibile. Bastano le forme che npm scrive da
+ * solo (1.2.3, ^1.2.3, ~1.2.3): di "latest", "*", ">=1" o di un indirizzo git non si può sapere la versione.
+ */
+export function parsePackageJson(file: string, content: string): Dependency[] {
+  let data: unknown;
+  try {
+    data = JSON.parse(content);
+  } catch {
+    return [];
+  }
+  if (!isObject(data)) return [];
+  const out: Dependency[] = [];
+  for (const [key, dev] of [['dependencies', false], ['optionalDependencies', false], ['devDependencies', true]] as const) {
+    const group = data[key];
+    if (!isObject(group)) continue;
+    for (const [name, value] of Object.entries(group)) {
+      if (typeof value !== 'string') continue;
+      const spec = value.trim();
+      const exact = NPM_VERSION.exec(spec);
+      if (exact) {
+        out.push({ name, version: `${exact[1]}.${exact[2]}.${exact[3]}${exact[4]}`, ecosystem: 'npm', dev, file });
+        continue;
+      }
+      const m = NPM_RANGE.exec(spec);
+      if (!m) continue;
+      const [major, minor, patch] = [Number(m[2]), Number(m[3]), Number(m[4])];
+      const below =
+        m[1] === '~' ? `${major}.${minor + 1}.0`
+        : major > 0 ? `${major + 1}.0.0`
+        : minor > 0 ? `0.${minor + 1}.0`
+        : `0.0.${patch + 1}`;
+      out.push({ name, version: `${major}.${minor}.${patch}${m[5]}`, ecosystem: 'npm', dev, file, range: { spec, below } });
+    }
+  }
   return out;
 }
 

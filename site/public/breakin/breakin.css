@@ -1,0 +1,52 @@
+/* The Break-in card and the light motion of the page. */
+@font-face{font-family:Vw;src:url(font.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+.hero-grid{display:grid;gap:2rem}
+.bi{overflow:hidden;border:1px solid var(--color-line);border-radius:1rem;background:var(--color-panel);box-shadow:0 25px 50px -12px #0006}
+.bi-stage{position:relative;aspect-ratio:4/3;overflow:hidden;background:#1b2c55}
+.bi-view{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.bi-play{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;cursor:pointer;color:#fff;text-align:center;overflow:hidden}
+.bi-play img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bi-play::after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(#0a0e0c00,#0a0e0ccc 55%,#0a0e0c)}
+.bi-in{position:absolute;z-index:1;left:1rem;right:1rem;bottom:1.25rem;display:grid;gap:.75rem;justify-items:center}
+.bi-line{font-weight:800;font-size:clamp(1.05rem,2.2vw,1.35rem);line-height:1.25;text-wrap:balance}
+.bi-btn{display:inline-flex;align-items:center;gap:.6rem;border-radius:.6rem;background:#e2304a;padding:.8rem 1.4rem;font-weight:800;font-size:1.05rem}
+.bi-play:hover .bi-btn{filter:brightness(1.12)}
+.bi :focus-visible{outline:3px solid #7fb4ff;outline-offset:2px}
+.bi-play:focus-visible{outline-offset:-4px}
+.bi-cap{position:absolute;left:.75rem;right:.75rem;bottom:.8rem;margin:0;text-align:center;font:900 clamp(1.1rem,2.6vw,1.6rem)/1.15 Vw,var(--font-sans);color:#fff;-webkit-text-stroke:6px #000;paint-order:stroke fill;pointer-events:none;text-wrap:balance}
+.bi-tools{position:absolute;right:.6rem;top:.6rem;display:flex;gap:.5rem}
+.bi-b{min-height:44px;border:1px solid var(--color-line);border-radius:.6rem;background:var(--color-ink);color:var(--color-text);padding:.4rem .9rem;font-weight:700;font-size:.9rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.bi-b:hover{border-color:var(--color-mint)}.bi-b:disabled{opacity:.45;cursor:default}
+.bi-panel{padding:1rem;display:grid;gap:.75rem}
+.bi-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.9rem;align-items:center}
+.bi-score{font-size:2.75rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:#ff7a8a}.bi-score small{font-size:.9rem;font-weight:600;color:var(--color-muted)}
+.bi-name{font-weight:700;line-height:1.2;overflow-wrap:anywhere}.bi-soft{color:var(--color-muted);font-size:.875rem}
+.bi-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.75rem;align-items:center;padding:.5rem 0;border-top:1px solid var(--color-line)}
+.bi-list b{display:block;font-weight:700;line-height:1.25}.bi-list span{display:block;color:var(--color-muted);font-size:.8rem;overflow-wrap:anywhere}
+.bi-list li.ok b{color:var(--color-mint)}.bi-list li.no b{color:#ff7a8a}
+.bi-list button{min-height:44px;min-width:5.5rem;border:1px solid var(--color-line);border-radius:.6rem;background:var(--color-ink);font-weight:700;font-size:.9rem;cursor:pointer}
+.bi-list button:hover{border-color:var(--color-mint)}.bi-list button:disabled{opacity:.45;cursor:default}
+.bi-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.6rem}
+.bi-go,.bi-own{min-height:50px;border-radius:.6rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;text-align:center;padding:.5rem 1rem}
+.bi-go{background:#e2304a;color:#fff;cursor:pointer}.bi-go:disabled{opacity:.5;cursor:default}.bi-go.safe{background:var(--color-panel-2);border:1px solid var(--color-mint);color:var(--color-text)}
+.bi-own{background:var(--color-mint);color:var(--color-ink)}.bi-go:hover:enabled,.bi-own:hover{filter:brightness(1.1)}
+.bi-file{position:absolute;opacity:0;width:1px;height:1px}.bi-file:focus-visible+label{outline:3px solid #7fb4ff}
+.bi [hidden]{display:none!important}
+@media(min-width:64rem){.hero-grid{grid-template-columns:5fr 6fr;grid-template-rows:auto 1fr;column-gap:3rem;row-gap:0}.hero-a{grid-row:1}.hero-b{grid-row:2}.hero-card{grid-column:2;grid-row:1/span 2;align-self:start}}
+/* Motion */
+@media(prefers-reduced-motion:no-preference){
+.rv{opacity:0;transform:translateY(18px)}
+.rv.in{opacity:1;transform:none;transition:opacity .6s ease-out,transform .6s cubic-bezier(.2,.7,.3,1)}
+.lift{transition:transform .2s ease-out,border-color .2s}.lift:hover{transform:translateY(-4px);border-color:var(--color-mint)}
+.bi-play img{animation:bi-zoom 14s ease-in-out infinite alternate}
+.bi-btn{animation:bi-beat 2.6s ease-in-out infinite}
+.dot{animation:bi-dot 2.4s ease-in-out infinite}
+.hero-a,.hero-b,.hero-card{animation:bi-up .7s cubic-bezier(.2,.7,.3,1) both}.hero-b{animation-delay:.1s}.hero-card{animation-delay:.18s}
+.wig.in{animation:bi-wig .7s ease-out .3s}
+main a[class*="bg-mint"],main button[class*="bg-mint"]{transition:transform .15s}main a[class*="bg-mint"]:active,main button[class*="bg-mint"]:active{transform:scale(.97)}
+}
+@keyframes bi-zoom{to{transform:scale(1.07)}}
+@keyframes bi-beat{0%,70%,100%{transform:none}80%{transform:scale(1.05)}90%{transform:scale(.99)}}
+@keyframes bi-dot{50%{box-shadow:0 0 0 5px #3ee6a333}}
+@keyframes bi-up{from{opacity:0;transform:translateY(14px)}}
+@keyframes bi-wig{25%{transform:rotate(-12deg)}55%{transform:rotate(9deg)}80%{transform:rotate(-4deg)}}

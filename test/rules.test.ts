@@ -182,6 +182,59 @@ describe('Supabase (migrazioni)', () => {
   });
 });
 
+describe('Supabase: conta lo stato finale delle migrazioni', () => {
+  const scan = async (...migrations: string[]) => {
+    const p = tempProject(Object.fromEntries(migrations.map((sql, i) => [`supabase/migrations/00${i + 1}.sql`, sql])));
+    const r = await runScan({ root: p.dir, history: false, offline: true, userAgent: 't', pro: true });
+    p.cleanup();
+    return r.findings.map((f) => `${f.ruleId} ${f.file.slice(-7)}`);
+  };
+  const T = 'create table t (id int, note text);\nalter table t enable row level security;\n';
+
+  it('una policy sbagliata, poi eliminata o corretta, non si segnala più', async () => {
+    const bad = `${T}create policy "Tutti Scrivono" on public.t for update using (true);`;
+    expect(await scan(bad)).toEqual(['SUP002 001.sql']);
+    expect(await scan(bad, 'drop policy if exists "Tutti Scrivono" on t;')).toEqual([]);
+    expect(await scan(bad, 'drop policy "Altra" on t;')).toEqual(['SUP002 001.sql']);
+    expect(await scan(bad, 'alter policy "Tutti Scrivono" on t using (auth.uid() = owner) with check (auth.uid() = owner);')).toEqual([]);
+    expect(await scan(bad, 'alter policy "Tutti Scrivono" on t to authenticated;')).toEqual(['SUP002 002.sql']);
+    expect(await scan(bad, 'drop policy "Tutti Scrivono" on t;\ncreate policy "Tutti Scrivono" on t for delete using (true);')).toEqual(['SUP002 002.sql']);
+  });
+  it('tabella eliminata: non conta; eliminata e ricreata senza RLS: conta', async () => {
+    expect(await scan('create table a (id int);\ncreate table b (id int);', 'drop table if exists a, public.b cascade;')).toEqual([]);
+    expect(await scan(`${T}`, 'drop table t;\ncreate table t (id int);')).toEqual(['SUP001 002.sql']);
+  });
+  it('vista e funzione corrette dopo', async () => {
+    const view = 'create view v as select 1;';
+    expect(await scan(view)).toEqual(['SUP104 001.sql']);
+    expect(await scan(view, 'alter view public.v set (security_invoker = on);')).toEqual([]);
+    expect(await scan(view, 'alter view v owner to postgres;')).toEqual(['SUP104 001.sql']);
+    expect(await scan(view, 'create or replace view v with (security_invoker = true) as select 1;')).toEqual([]);
+    const fn = 'create function f(a int) returns int language sql security definer as $$ select 1 $$;';
+    expect(await scan(`${view.replace('v as', 'v with (security_invoker = on) as')}${fn}`)).toEqual(['SUP103 001.sql']);
+    expect(await scan(`${T}${fn}`, "alter function public.f(int) set search_path = '';")).toEqual([]);
+    expect(await scan(`${T}${fn}`, "create or replace function f(a int) returns int language sql security definer set search_path = '' as $$ select 1 $$;")).toEqual([]);
+  });
+  it('SUP105: user_metadata nelle policy sì, app_metadata no', async () => {
+    expect(await scan(`${T}create policy p on t for select using ((auth.jwt() -> 'user_metadata' ->> 'role') = 'admin');`)).toEqual(['SUP105 001.sql']);
+    expect(await scan(`${T}create policy p on t for select using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');`)).toEqual([]);
+  });
+  it('SUP106: basta aver fatto l\'accesso per modificare le righe di tutti', async () => {
+    for (const expr of ['auth.uid() is not null', '(select auth.uid()) IS NOT NULL', "auth.role() = 'authenticated'", "((auth.role() = 'authenticated'::text))", '( SELECT auth.uid() AS uid) is not null']) {
+      expect(await scan(`${T}create policy p on t for update using (${expr});`), expr).toEqual(['SUP106 001.sql']);
+    }
+    // Lettura e inserimento da utenti registrati sono normali; con un controllo in più la policy non è "solo accesso".
+    expect(await scan(`${T}create policy p on t for select using (auth.uid() is not null);\ncreate policy q on t for insert with check (auth.uid() is not null);`)).toEqual([]);
+    expect(await scan(`${T}create policy p on t for update using (auth.uid() is not null and auth.uid() = owner);`)).toEqual([]);
+    expect(await scan(`${T}create policy p on t for all using (auth.uid() = owner);`)).toEqual([]);
+  });
+  it('colonna proprietario e sola verifica dell\'accesso: una segnalazione, non due', async () => {
+    const owner = 'create table t (id int, user_id uuid);\nalter table t enable row level security;\n';
+    expect(await scan(`${owner}create policy p on t for all using (auth.uid() is not null);`)).toEqual(['SUP106 001.sql']);
+    expect(await scan(`${owner}create policy p on t for select using (auth.uid() is not null);`)).toEqual(['SUP101 001.sql']);
+  });
+});
+
 describe('commenti vibewarden-ignore', () => {
   it('stessa riga, riga sopra, solo le regole indicate; il conteggio resta visibile', async () => {
     const p = tempProject({

@@ -2,7 +2,7 @@
 
 <!-- File generato da `npm run docs:rules`: non modificarlo a mano. English version: [rules.md](rules.md). -->
 
-VibeWarden controlla 53 problemi, tutti inclusi nella versione gratuita.
+VibeWarden controlla 55 problemi, tutti inclusi nella versione gratuita.
 Le regole "da verificare" sono euristiche: il prompt di correzione chiede prima all'AI di confermare che il problema esista davvero.
 
 Gravità: **critica** (da correggere subito), **alta**, **media**, **bassa**. Il punteggio è spiegato in [scoring.it.md](scoring.it.md).
@@ -67,6 +67,8 @@ Gravità: **critica** (da correggere subito), **alta**, **media**, **bassa**. Il
 | SUP102 | Bucket Supabase Storage pubblico | media | Tutti i file di questo bucket sono scaricabili da chiunque abbia il link, senza login. Va bene per immagini pubbliche, non per documenti, avatar privati o allegati degli utenti. |
 | SUP103 | Funzione security definer senza search_path | media | La funzione gira con i permessi di chi l'ha creata, di solito l'amministratore. Senza un search_path fisso, un utente può farle usare oggetti del database creati da lui, con privilegi che non dovrebbe avere. |
 | SUP104 | Vista Supabase che aggira la Row Level Security | alta | Una vista nello schema public senza security_invoker legge le tabelle con i permessi del proprietario e ignora la RLS. Chiunque abbia la chiave pubblica può leggere dalla vista anche i dati che le policy dovrebbero nascondere. |
+| SUP105 | Policy Supabase che si fida di dati modificabili dall'utente | alta | La policy decide in base a user_metadata, ma ogni utente può cambiare da solo quei dati con una riga di codice nel browser. Chiunque può assegnarsi, per esempio, il ruolo di amministratore. |
+| SUP106 | Policy Supabase che controlla solo l'accesso _(da verificare)_ | media | La policy controlla che l'utente abbia fatto l'accesso, non che la riga sia sua. Basta registrarsi per modificare o cancellare i dati di tutti gli altri. |
 | ACT001 | Tabella Supabase leggibile da chiunque (verificato) | critica | Non è un sospetto: VibeWarden ha letto davvero questa tabella usando solo la chiave pubblica del tuo sito, senza login. Chiunque può fare lo stesso dal browser e scaricarla tutta. Se è pubblica di proposito (per esempio gli articoli di un blog) puoi ignorarlo. |
 
 ## Firebase

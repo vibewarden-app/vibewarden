@@ -12,7 +12,7 @@ npx github:vibewarden-app/vibewarden scan --lang it
 
 > **Il tuo codice non lascia mai il tuo computer.** Niente server, niente account, niente telemetria. L'unica chiamata di rete va a [OSV.dev](https://osv.dev), con solo nomi e versioni dei pacchetti, e si spegne con `--offline`.
 
-**Ogni funzione è gratuita per uso personale e non commerciale**: i 50 controlli, i report HTML e SARIF, i commenti sulle pull request, il controllo del sito pubblicato. Per usarlo al lavoro, in un'azienda o per dei clienti serve [Pro](#free-e-pro).
+**Ogni funzione è gratuita per uso personale e non commerciale**: i 52 controlli, i report HTML e SARIF, i commenti sulle pull request, il controllo del sito pubblicato. Per usarlo al lavoro, in un'azienda o per dei clienti serve [Pro](#free-e-pro).
 
 I messaggi seguono la lingua del computer: se è in italiano VibeWarden parla italiano da solo, altrimenti usa `--lang it`.
 
@@ -29,7 +29,7 @@ I messaggi seguono la lingua del computer: se è in italiano VibeWarden parla it
 | **File `.env`** | `.env` salvato nel repository o non escluso da `.gitignore` | ENV001-002 |
 | **Supabase** | Tabelle senza RLS, policy `using (true)`, `service_role` nel browser, policy che non controllano il proprietario, bucket pubblici, funzioni `security definer` insicure, viste che aggirano la RLS | SUP001-003, SUP101-104 |
 | **Firebase** | Regole aperte a tutti, "modalità test", scrittura ovunque, regole che si fidano di qualsiasi utente loggato | FIR001, FIR101-103 |
-| **Dipendenze** | Pacchetti con vulnerabilità note (npm, pnpm, yarn, pip) tramite OSV.dev | DEP001-003 |
+| **Dipendenze** | Pacchetti con vulnerabilità note (npm, pnpm, yarn, bun, pip) tramite OSV.dev | DEP001-003 |
 | **API** | Route Next.js ed Express senza controllo di login visibile *(da verificare)* | API001-002 |
 | **CORS** | Qualsiasi origine accettata insieme ai cookie | COR001-003 |
 | **File di debug** | Dump del database, log, source map pubbliche | DBG001-003 |
@@ -96,7 +96,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 21
-      - uses: vibewarden-app/vibewarden@v0.6.1
+      - uses: vibewarden-app/vibewarden@v0.6.2
         with:
           lang: it
 ```
@@ -115,11 +115,11 @@ Solo siti tuoi (verificati con un file che solo il tuo computer può generare), 
 
 ## Free e Pro
 
-Tutti i 50 controlli e tutti i report sono gratuiti per uso personale e non commerciale, senza limiti. Pro è la licenza per l'**uso commerciale** (al lavoro, in azienda, per i clienti) e aggiunge gli strumenti che fanno risparmiare tempo: la prova che i dati sono davvero esposti, la sorveglianza settimanale, le correzioni automatiche, lo storico e il report per i clienti.
+Tutti i 52 controlli e tutti i report sono gratuiti per uso personale e non commerciale, senza limiti. Pro è la licenza per l'**uso commerciale** (al lavoro, in azienda, per i clienti) e aggiunge gli strumenti che fanno risparmiare tempo: la prova che i dati sono davvero esposti, la sorveglianza settimanale, le correzioni automatiche, lo storico e il report per i clienti.
 
 | | Free | Pro | Agency |
 |---|:---:|:---:|:---:|
-| Tutti i 50 controlli (codice, Supabase, Firebase, dipendenze, sito pubblicato) | ✅ | ✅ | ✅ |
+| Tutti i 52 controlli (codice, Supabase, Firebase, dipendenze, sito pubblicato) | ✅ | ✅ | ✅ |
 | Report nel terminale, JSON, HTML e SARIF, `fix-prompts.md`, badge del punteggio | ✅ | ✅ | ✅ |
 | Plugin per Claude Code, hook pre-commit, GitHub Action, commenti sulle PR | ✅ | ✅ | ✅ |
 | Progetti personali, studio, hobby, associazioni no profit, scuole | ✅ | ✅ | ✅ |

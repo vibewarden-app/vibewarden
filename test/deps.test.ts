@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cvss3BaseScore, severityFromScore } from '../src/rules/deps/cvss.ts';
 import { compareVersions } from '../src/rules/deps/index.ts';
-import { parsePackageLock, parsePnpmLock, parseRequirements, parseYarnLock } from '../src/rules/deps/parsers.ts';
+import { parseBunLock, parsePackageJson, parsePackageLock, parsePnpmLock, parseRequirements, parseYarnLock } from '../src/rules/deps/parsers.ts';
 import { runScan } from '../src/scan.ts';
 import { tempProject } from './helpers.ts';
 
@@ -37,6 +37,21 @@ describe('parser dei lockfile', () => {
     const berry = '__metadata:\n  version: 6\n\n"lodash@npm:^4.17.21":\n  version: 4.17.21\n';
     expect(nv(parseYarnLock('yarn.lock', v1))).toEqual(['@babel/core@7.1.0', 'lodash@4.17.21']);
     expect(nv(parseYarnLock('yarn.lock', berry))).toEqual(['lodash@4.17.21']);
+  });
+  it('bun.lock testuale, con pacchetti annidati e senza git o workspace', () => {
+    const lock = '{\n  "lockfileVersion": 1,\n  "workspaces": {\n    "": { "name": "app", "dependencies": { "lodash": "^4.17.15", }, },\n  },\n  "packages": {\n    "lodash": ["lodash@4.17.15", "", {}, "sha512-x"],\n    "@scope/b": ["@scope/b@1.0.0", "", {}, "sha512-x"],\n    "a/ms": ["ms@2.0.0", "", {}, "sha512-x"],\n    "g": ["g@github:x/y#abc", {}, "x"],\n    "w": ["w@workspace:packages/w"],\n  }\n}\n';
+    expect(nv(parseBunLock('bun.lock', lock))).toEqual(['@scope/b@1.0.0', 'lodash@4.17.15', 'ms@2.0.0']);
+  });
+  it('package.json: versioni esatte e intervalli scritti da npm, il resto si ignora', () => {
+    const deps = parsePackageJson('package.json', JSON.stringify({
+      dependencies: { a: '1.2.3', b: '^1.2.3', c: '~1.2.3', d: '^0.2.3', e: '^0.0.3', f: 'latest', g: '*', h: '>=1.0.0', i: 'github:x/y', j: 'workspace:*', k: '1.x', l: 'npm:real@1.0.0' },
+      devDependencies: { m: '2.0.0' },
+      peerDependencies: { n: '1.0.0' },
+    }));
+    expect(deps.map((d) => [d.name, d.version, d.range?.below ?? null, d.dev])).toEqual([
+      ['a', '1.2.3', null, false], ['b', '1.2.3', '2.0.0', false], ['c', '1.2.3', '1.3.0', false],
+      ['d', '0.2.3', '0.3.0', false], ['e', '0.0.3', '0.0.4', false], ['m', '2.0.0', null, true],
+    ]);
   });
   it('requirements.txt: solo == è una versione fissa', () => {
     const r = parseRequirements('requirements.txt', 'Django==3.2.0\nrequests\nflask>=2.0  # commento\n-r base.txt\ngit+https://x/y.git\nmy_pkg[extra]==1.0 ; python_version > "3.8"\n');
@@ -121,6 +136,50 @@ describe('checkDependencies con OSV simulato', () => {
     expect(deps).toHaveLength(2);
     // A OSV arrivano solo nomi e versioni.
     expect(Object.keys(JSON.parse(sent[0] ?? '{}').queries[0])).toEqual(['package', 'version']);
+  });
+
+  describe('senza un lockfile leggibile', () => {
+    const osv = (fixed: Record<string, string[]>) =>
+      vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+        if (url.endsWith('/querybatch')) {
+          const body = JSON.parse(String(init?.body)) as { queries: Array<{ package: { name: string } }> };
+          return Response.json({ results: body.queries.map((q) => ({ vulns: fixed[q.package.name] ? [{ id: q.package.name }] : [] })) });
+        }
+        const name = decodeURIComponent(url.split('/').pop() ?? '');
+        return Response.json({ affected: [{ package: { name, ecosystem: 'npm' }, ranges: [{ events: (fixed[name] ?? []).map((f) => ({ fixed: f })) }] }] });
+      });
+    const scan = async (files: Record<string, string>) => {
+      const p = tempProject(files);
+      const r = await runScan({ root: p.dir, history: false, offline: false, userAgent: 't', pro: false });
+      p.cleanup();
+      return r.findings.filter((f) => f.category === 'deps');
+    };
+
+    it('una versione esatta vulnerabile in package.json viene segnalata, con la riga', async () => {
+      osv({ lodash: ['4.17.21'] });
+      const found = await scan({ 'package.json': '{\n  "dependencies": {\n    "lodash": "4.17.15"\n  }\n}\n' });
+      expect(found.map((f) => f.ruleId).sort()).toEqual(['DEP001', 'DEP003']);
+      const dep = found.find((f) => f.ruleId === 'DEP001');
+      expect(dep).toMatchObject({ file: 'package.json', line: 3, details: { version: '4.17.15', fixed: '4.17.21' } });
+    });
+    it('un intervallo si segnala solo se la correzione ne resta fuori', async () => {
+      osv({ inside: ['1.2.9'], outside: ['2.0.0'], both: ['1.5.0', '2.1.0'], unknown: [] });
+      const found = await scan({ 'package.json': JSON.stringify({ dependencies: { inside: '^1.2.3', outside: '^1.2.3', both: '^1.2.3', unknown: '^1.2.3' } }) });
+      const deps = found.filter((f) => f.ruleId === 'DEP001');
+      expect(deps.map((f) => f.details?.package)).toEqual(['outside']);
+      expect(deps[0]?.details).toMatchObject({ version: '^1.2.3', fixed: '2.0.0' });
+    });
+    it('con bun.lockb, che è binario, si legge package.json; con bun.lock si leggono le versioni installate', async () => {
+      osv({ lodash: ['4.17.21'] });
+      const pkg = '{"dependencies":{"lodash":"4.17.15"}}';
+      expect((await scan({ 'package.json': pkg, 'bun.lockb': 'x' })).map((f) => [f.ruleId, f.file])).toEqual([['DEP001', 'package.json']]);
+      expect((await scan({ 'package.json': pkg, 'bun.lock': '{\n  "packages": {\n    "lodash": ["lodash@4.17.15", "", {}, "x"],\n  }\n}\n' })).map((f) => [f.ruleId, f.file])).toEqual([['DEP001', 'bun.lock']]);
+    });
+    it('un lockfile leggibile vale più di package.json', async () => {
+      osv({ lodash: ['4.17.21'] });
+      const found = await scan({ 'package.json': '{"dependencies":{"lodash":"4.17.15"}}', 'package-lock.json': '{"packages":{"node_modules/lodash":{"version":"4.17.15"}}}' });
+      expect(found.map((f) => f.file)).toEqual(['package-lock.json']);
+    });
   });
 
   it('OSV irraggiungibile: avviso, la scansione continua', async () => {

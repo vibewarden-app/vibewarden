@@ -1,0 +1,1 @@
+esbuild app.js --bundle --minify --format=esm --define:DEBUG=false --outfile=../../public/breakin/breakin.js   (three 0.170.0, esbuild 0.24.0)

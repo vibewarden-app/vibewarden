@@ -138,6 +138,14 @@ export const RULES_EN: Record<string, { title: string; risk: string }> = {
     title: 'Supabase view that bypasses Row Level Security',
     risk: 'A view in the public schema without security_invoker reads tables with the owner\'s permissions and ignores RLS. Anyone with the public key can read through the view data the policies should hide.',
   },
+  SUP105: {
+    title: 'Supabase policy that trusts data the user can edit',
+    risk: 'The policy decides from user_metadata, but every user can change that data with one line of code in the browser. Anyone can give themselves, for example, the admin role.',
+  },
+  SUP106: {
+    title: 'Supabase policy that only checks the login',
+    risk: 'The policy checks that the user is logged in, not that the row is theirs. Signing up is enough to change or delete everyone else\'s data.',
+  },
   FIR101: {
     title: 'Firebase rules in "test mode"',
     risk: 'The rules let anyone read and write until a certain date: it is the trial setup Firebase creates. Until it expires the database is open to everyone; after that, the app stops working.',

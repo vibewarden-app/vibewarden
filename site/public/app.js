@@ -1,4 +1,4 @@
-// Unico script del sito: copia del comando, riavvio della demo, anno nel footer. Nessun tracciamento.
+// Script del sito: copia del comando, anno nel footer, movimento leggero. La casa in 3D (breakin/breakin.js) si scarica solo premendo play. Nessun tracciamento: si contano solo totali anonimi del giorno (worker/count.js).
 // I testi seguono la lingua della pagina (<html lang="en"> o "it").
 const IT = document.documentElement.lang === 'it';
 const t = (en, it) => (IT ? it : en);
@@ -89,4 +89,82 @@ document.querySelectorAll('[data-year]').forEach((el) => {
 // Il prezzo founding vale fino al 31 gennaio 2027: dopo sparisce da solo.
 if (Date.now() >= Date.parse('2027-02-01T00:00:00+01:00')) {
   document.querySelectorAll('[data-founding]').forEach((el) => el.remove());
+}
+
+// Totali anonimi di The Break-in: si manda solo il nome dell'evento e la lingua, una volta per pagina aperta. Niente cookie né identificativi.
+const counted = new Set();
+const count = (event) => {
+  if (counted.has(event) || navigator.webdriver) return;
+  counted.add(event);
+  navigator.sendBeacon?.('/api/count', `${event} ${IT ? 'it' : 'en'}`);
+};
+document.addEventListener('breakin', (event) => count(event.detail));
+document.querySelector('.bi-own')?.addEventListener('click', () => count('install'));
+
+// The Break-in: la scena 3D si carica solo quando uno preme play.
+document.querySelector('[data-breakin]')?.addEventListener('click', async (event) => {
+  const play = event.currentTarget;
+  if (play.disabled) return;
+  play.disabled = true;
+  count('play');
+  const label = play.querySelector('[data-breakin-label]');
+  const before = label.textContent;
+  label.textContent = t('Building the house…', 'Costruisco la casa…');
+  const byId = (id) => document.getElementById(`bi-${id}`);
+  let audio = null;
+  // iPhone fa partire l'audio solo se nasce dentro il tocco.
+  try { audio = new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch { audio = null; }
+  try {
+    await document.fonts.load('900 40px Vw').catch(() => {});
+    byId('view').hidden = false;
+    const { open3d } = await import('/breakin/breakin.js?v=6');
+    byId('panel').hidden = false;
+    byId('tools').hidden = false;
+    open3d(audio);
+    play.remove();
+    byId('go').focus({ preventScroll: true });
+    byId('stage').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  } catch (error) {
+    console.error(error);
+    byId('view').hidden = true;
+    byId('panel').hidden = true;
+    byId('tools').hidden = true;
+    play.disabled = false;
+    label.textContent = before;
+    play.querySelector('[data-breakin-line]').textContent = t('The 3D house could not load on this device. Try again, or scroll down.', 'La casa in 3D non si è caricata su questo dispositivo. Riprova, oppure scorri in basso.');
+  }
+});
+
+// Movimento leggero: ciò che sta sotto lo schermo entra mentre si scorre. Chi ha chiesto meno animazioni non vede nulla di tutto questo.
+if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+  const countUp = (el) => {
+    const end = Number(el.textContent);
+    if (!Number.isInteger(end)) return;
+    const start = performance.now();
+    const step = (now) => {
+      const p = Math.min(1, (now - start) / 1100);
+      el.textContent = String(Math.round(end * (1 - (1 - p) ** 3)));
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  const seen = new IntersectionObserver((entries) => {
+    for (const { isIntersecting, target, boundingClientRect } of entries) {
+      if (!isIntersecting && boundingClientRect.top > 0) continue;
+      seen.unobserve(target);
+      target.classList.add('in');
+      target.querySelectorAll('.text-emerald-700.text-5xl').forEach(countUp);
+      setTimeout(() => { target.classList.remove('rv'); target.style.transitionDelay = ''; }, 1200);
+    }
+  }, { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('main section h2, main section .grid > div, main section img[loading="lazy"], main pre').forEach((el) => {
+    if (el.closest('.hero-grid') || el.parentElement.closest('.rv')) return;
+    if (el.getBoundingClientRect().top < innerHeight) return;
+    el.classList.add('rv');
+    const place = [...el.parentElement.children].indexOf(el);
+    if (el.parentElement.classList.contains('grid')) el.style.transitionDelay = `${(place % 3) * 90}ms`;
+    seen.observe(el);
+  });
+  document.querySelectorAll('main section .grid > .border.rounded-2xl, main section .grid > .border.rounded-xl').forEach((el) => el.classList.add('lift'));
+  document.querySelectorAll('main [aria-hidden="true"].text-5xl').forEach((el) => { el.classList.add('wig'); seen.observe(el); });
 }

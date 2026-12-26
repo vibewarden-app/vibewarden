@@ -12,7 +12,7 @@ npx github:vibewarden-app/vibewarden scan
 
 > **Your code never leaves your computer.** No servers, no account, no telemetry. The only network call goes to [OSV.dev](https://osv.dev), with just package names and versions, and `--offline` turns it off.
 
-**Every feature is free for personal and non-commercial use**: all 50 checks, HTML and SARIF reports, pull request comments, the check of your published site. Using it at work, in a company or for clients needs [Pro](#free-and-pro).
+**Every feature is free for personal and non-commercial use**: all 52 checks, HTML and SARIF reports, pull request comments, the check of your published site. Using it at work, in a company or for clients needs [Pro](#free-and-pro).
 
 ---
 
@@ -86,7 +86,7 @@ Add them to your `.gitignore`.
 | **`.env` files** | `.env` committed to the repository or not excluded by `.gitignore` | ENV001-002 |
 | **Supabase** | Tables without RLS, `using (true)` policies, `service_role` in browser code, policies that do not check the owner, public buckets, unsafe `security definer` functions, views that bypass RLS | SUP001-003, SUP101-104 |
 | **Firebase** | Firestore/Storage/Realtime DB rules open to everyone, "test mode", writes allowed everywhere, rules that trust any logged-in user | FIR001, FIR101-103 |
-| **Dependencies** | Packages with known vulnerabilities (npm, pnpm, yarn, pip) via OSV.dev | DEP001-003 |
+| **Dependencies** | Packages with known vulnerabilities (npm, pnpm, yarn, bun, pip) via OSV.dev | DEP001-003 |
 | **APIs** | Next.js and Express routes without a visible login check *(to verify)* | API001-002 |
 | **CORS** | Any origin accepted together with cookies | COR001-003 |
 | **Debug files** | Database dumps, logs, public source maps | DBG001-003 |
@@ -171,7 +171,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 21
-      - uses: vibewarden-app/vibewarden@v0.6.1
+      - uses: vibewarden-app/vibewarden@v0.6.2
 ```
 
 The job fails if it finds serious problems. It can also upload the results to **GitHub Code Scanning** and post a **summary comment on the pull request**, for free. The comment holds only titles and locations, never excerpts or secret previews. All the details are in [docs/github-action.md](docs/github-action.md).
@@ -194,11 +194,11 @@ The rules, written in the code and impossible to switch off:
 
 ## Free and Pro
 
-All 50 checks and every report are free for personal and non-commercial use, with no limits. Pro is the licence for **commercial use** (at work, in a company, for clients) and adds the tools that save time: proof that data is really exposed, weekly monitoring, automatic fixes, history and a client report.
+All 52 checks and every report are free for personal and non-commercial use, with no limits. Pro is the licence for **commercial use** (at work, in a company, for clients) and adds the tools that save time: proof that data is really exposed, weekly monitoring, automatic fixes, history and a client report.
 
 | | Free | Pro | Agency |
 |---|:---:|:---:|:---:|
-| All 50 checks (code, Supabase, Firebase, dependencies, published site) | ✅ | ✅ | ✅ |
+| All 52 checks (code, Supabase, Firebase, dependencies, published site) | ✅ | ✅ | ✅ |
 | Terminal, JSON, HTML and SARIF reports, `fix-prompts.md`, score badge | ✅ | ✅ | ✅ |
 | Claude Code plugin, pre-commit hook, GitHub Action, PR comments | ✅ | ✅ | ✅ |
 | Personal projects, study, hobby, non-profits, schools | ✅ | ✅ | ✅ |

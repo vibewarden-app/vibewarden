@@ -247,6 +247,21 @@ const RULES: RuleMeta[] = [
     risk: 'Una vista nello schema public senza security_invoker legge le tabelle con i permessi del proprietario e ignora la RLS. Chiunque abbia la chiave pubblica può leggere dalla vista anche i dati che le policy dovrebbero nascondere.',
   },
   {
+    id: 'SUP105',
+    title: 'Policy Supabase che si fida di dati modificabili dall\'utente',
+    severity: 'high',
+    category: 'supabase',
+    risk: 'La policy decide in base a user_metadata, ma ogni utente può cambiare da solo quei dati con una riga di codice nel browser. Chiunque può assegnarsi, per esempio, il ruolo di amministratore.',
+  },
+  {
+    id: 'SUP106',
+    title: 'Policy Supabase che controlla solo l\'accesso',
+    severity: 'medium',
+    needsReview: true,
+    category: 'supabase',
+    risk: 'La policy controlla che l\'utente abbia fatto l\'accesso, non che la riga sia sua. Basta registrarsi per modificare o cancellare i dati di tutti gli altri.',
+  },
+  {
     id: 'FIR101',
     title: 'Regole Firebase in "modalità test"',
     severity: 'high',

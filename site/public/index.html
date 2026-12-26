@@ -14,6 +14,7 @@
 <meta name="theme-color" content="#0a0e0c">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="/breakin/breakin.css">
 <script src="app.js" defer></script>
 </head>
 <body class="bg-ink text-text font-sans antialiased">
@@ -38,15 +39,34 @@
 
 <main>
   <!-- Hero -->
-  <section class="mx-auto grid max-w-6xl items-center gap-12 px-5 pt-14 pb-16 lg:grid-cols-[5fr_6fr] lg:pt-20">
-    <div>
+  <section class="hero-grid mx-auto max-w-6xl px-5 pt-14 pb-16 lg:pt-20">
+    <div class="hero-a">
       <p class="mb-4 inline-flex items-center gap-2 rounded-full border border-line bg-panel px-3 py-1 text-xs text-muted">
-        <span class="h-2 w-2 rounded-full bg-mint"></span> For freelancers and small agencies building with AI
+        <span class="dot h-2 w-2 rounded-full bg-mint"></span> For freelancers and small agencies building with AI
       </p>
       <h1 class="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
         AI wrote the app.<br><span class="text-mint">Check it before your client gets it.</span>
       </h1>
-      <p class="mt-6 max-w-xl text-lg text-muted">
+    </div>
+    <div class="hero-card bi">
+      <div id="bi-stage" class="bi-stage">
+        <canvas id="bi-view" class="bi-view" hidden></canvas>
+        <button type="button" class="bi-play" data-breakin>
+          <img src="/breakin/poster.webp" width="1200" height="900" alt="A house at night with a big lock on the front and no back wall. A thief is looking at the customers inside, the key is out in the garden." fetchpriority="high">
+          <span class="bi-in"><span class="bi-line" data-breakin-line>This house is an app with 3 security problems.</span><span class="bi-btn"><span aria-hidden="true">▶</span> <span data-breakin-label>Send the thief</span></span></span>
+        </button>
+        <div id="bi-tools" class="bi-tools" hidden><button type="button" id="bi-skip" class="bi-b" hidden>Skip</button><button type="button" id="bi-snd" class="bi-b" aria-pressed="true">Sound on</button></div>
+        <p id="bi-cap" class="bi-cap" aria-live="polite"></p>
+      </div>
+      <div id="bi-panel" class="bi-panel" hidden>
+        <div class="bi-head"><div id="bi-score" class="bi-score">28<small>/100</small></div><div><p id="bi-name" class="bi-name"></p><p id="bi-verdict" class="bi-soft"></p></div></div>
+        <ul id="bi-list" class="bi-list"></ul>
+        <div class="bi-acts"><button type="button" id="bi-go" class="bi-go"></button><a href="#install" class="bi-own">Check my own app</a></div>
+        <div class="bi-soft"><p id="bi-info"></p><div class="mt-3 flex flex-wrap gap-2"><input type="file" id="bi-f" class="bi-file" accept=".json,application/json"><label class="bi-b" for="bi-f">Open my report</label><button type="button" id="bi-ex" class="bi-b" hidden>Back to the example</button></div></div>
+      </div>
+    </div>
+    <div class="hero-b">
+      <p class="lg:mt-6 max-w-xl text-lg text-muted">
         VibeWarden finds leaked API keys, Supabase tables open to everyone, Firebase rules, <code class="font-mono text-text">.env</code> files in git and vulnerable packages while you build. It explains each problem in plain words and sends the <strong class="text-text">prompt to fix it</strong> to your AI chat.
       </p>
       <div class="mt-8 flex flex-wrap gap-3">
@@ -55,7 +75,6 @@
       </div>
       <p class="mt-4 text-sm text-muted">Free for personal projects. Client work needs Pro<span data-pro="waitlist">, out in January 2027</span>.</p>
     </div>
-    <img src="editor.webp" width="1800" height="1400" alt="VibeWarden in VS Code: a Stripe secret key is underlined in the code, and the side panel explains the risk and offers “Fix with AI chat”." class="h-auto w-full rounded-2xl border border-line shadow-2xl shadow-black/40" fetchpriority="high">
   </section>
 
   <!-- Founding price -->
@@ -76,7 +95,7 @@
   <section id="install" class="scroll-mt-6 border-t border-line">
     <div class="mx-auto max-w-6xl px-5 py-20">
       <h2 class="text-3xl font-bold">Two ways to start</h2>
-      <p class="mt-3 text-muted">The same 50 checks. Pick where you work.</p>
+      <p class="mt-3 text-muted">The same 52 checks. Pick where you work.</p>
       <div class="mt-10 grid gap-6 lg:grid-cols-2">
         <div class="rounded-2xl border border-mint bg-panel p-6">
           <h3 class="text-xl font-bold">In VS Code and Cursor (now Grok Build)</h3>
@@ -106,6 +125,7 @@
       <p class="mt-5 text-sm"><a class="font-semibold text-mint hover:brightness-110" href="vibewarden-guide.pdf" target="_blank" rel="noopener">Read the complete guide (PDF, 17 pages) →</a></p>
         </div>
       </div>
+      <img src="editor.webp" width="1800" height="1400" alt="VibeWarden in VS Code: a Stripe secret key is underlined in the code, and the side panel explains the risk and offers “Fix with AI chat”." class="mx-auto mt-10 h-auto w-full max-w-4xl rounded-2xl border border-line shadow-2xl shadow-black/40" loading="lazy">
     </div>
   </section>
 
@@ -174,7 +194,7 @@ Do this:
   <section id="what-it-finds" class="border-t border-line bg-panel">
     <div class="mx-auto max-w-6xl px-5 py-20">
       <h2 class="text-3xl font-bold">What it finds</h2>
-      <p class="mt-3 max-w-2xl text-muted">50 checks, all free, chosen among the most frequent mistakes of apps built in a hurry, with few false alarms: the Supabase anon key and placeholders like <code class="font-mono text-text">your-key-here</code> are not flagged.</p>
+      <p class="mt-3 max-w-2xl text-muted">52 checks, all free, chosen among the most frequent mistakes of apps built in a hurry, with few false alarms: the Supabase anon key and placeholders like <code class="font-mono text-text">your-key-here</code> are not flagged.</p>
       <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <div class="rounded-xl border border-line bg-panel-2 p-5"><h3 class="font-semibold">🔑 Secrets in the code</h3><p class="mt-2 text-sm text-muted">Keys of over 30 services: Anthropic, OpenAI, Gemini, Groq, Stripe, Supabase, AWS, GitHub, Resend, Slack, Discord, Telegram and more. Database passwords and the git history too.</p></div>
         <div class="rounded-xl border border-line bg-panel-2 p-5"><h3 class="font-semibold">🌐 Secrets in the browser</h3><p class="mt-2 text-sm text-muted">Keys in <code class="font-mono">NEXT_PUBLIC_</code>, <code class="font-mono">VITE_</code>, <code class="font-mono">EXPO_PUBLIC_</code> variables that end up in your visitors' JavaScript.</p></div>
@@ -204,7 +224,7 @@ Do this:
       <div class="rounded-2xl border border-line bg-panel p-6">
         <h3 class="font-semibold">GitHub Action</h3>
         <p class="mt-2 text-sm text-muted">On every push and pull request, with Code Scanning upload and a PR comment included.</p>
-        <pre class="mt-4 overflow-x-auto rounded-lg bg-ink p-3 font-mono text-xs text-muted">- uses: vibewarden-app/vibewarden@v0.6.1</pre>
+        <pre class="mt-4 overflow-x-auto rounded-lg bg-ink p-3 font-mono text-xs text-muted">- uses: vibewarden-app/vibewarden@v0.6.2</pre>
       </div>
     </div>
   </section>
@@ -214,7 +234,7 @@ Do this:
     <div class="mx-auto max-w-6xl px-5 py-20">
       <h2 class="text-3xl font-bold">Pricing</h2>
       <p class="mt-3 max-w-3xl text-lg"><strong>Free for your personal projects. If you build for clients, or your SaaS makes money, you need Pro.</strong></p>
-      <p class="mt-2 max-w-3xl text-muted">All 50 checks and every report are free for personal and non-commercial use, with no limits. Pro is the licence for work and clients, and it adds what a free scanner can't give you: proof that your data is really exposed, a report for your client, continuous monitoring and automatic fixes.</p>
+      <p class="mt-2 max-w-3xl text-muted">All 52 checks and every report are free for personal and non-commercial use, with no limits. Pro is the licence for work and clients, and it adds what a free scanner can't give you: proof that your data is really exposed, a report for your client, continuous monitoring and automatic fixes.</p>
       <div class="mt-10 grid items-center gap-8 rounded-2xl border border-line bg-panel-2 p-8 lg:grid-cols-2">
         <div>
           <p class="text-sm font-semibold uppercase tracking-wide text-mint">For freelancers and agencies</p>
@@ -241,7 +261,7 @@ Do this:
           <p class="mt-2"><span class="text-4xl font-extrabold">€0</span></p>
           <p class="mt-1 text-sm text-muted">forever · personal and non-commercial use</p>
           <ul class="mt-6 space-y-3 text-sm">
-            <li>✓ All 50 checks: secrets, .env, Supabase, Firebase, dependencies, APIs, CORS</li>
+            <li>✓ All 52 checks: secrets, .env, Supabase, Firebase, dependencies, APIs, CORS</li>
             <li>✓ Passive check of your published site</li>
             <li>✓ Terminal, JSON, HTML and SARIF reports, plus a score badge for your README</li>
             <li>✓ A fix prompt for every problem</li>
@@ -320,7 +340,7 @@ Do this:
       <details class="group py-5"><summary class="cursor-pointer list-none font-semibold">I removed the key from the code: am I safe?</summary><p class="mt-3 text-muted">Not yet. A key that ended up in a commit or a published build must be considered compromised: rotate it from the service's dashboard. VibeWarden reminds you in every prompt.</p></details>
       <details class="group py-5"><summary class="cursor-pointer list-none font-semibold">What if it is a false alarm?</summary><p class="mt-3 text-muted">Add a <code class="font-mono">vibewarden-ignore</code> comment on the line. The number of excluded problems always stays visible in the summary.</p></details>
       <details class="group py-5"><summary class="cursor-pointer list-none font-semibold">How does the site check work?</summary><p class="mt-3 text-muted">Only on your own sites: you have to publish a verification file generated on your computer. Then VibeWarden makes at most 50 normal requests, one per second, with no attack attempts. <a class="text-mint underline" href="bot.html">Details about our bot</a>.</p></details>
-      <details class="group py-5"><summary class="cursor-pointer list-none font-semibold">What is the difference between Free and Pro?</summary><p class="mt-3 text-muted">The 50 checks are the same and stay free for personal and non-commercial use: your own projects, study, hobbies, non-profits and schools. Pro is needed to use VibeWarden at work, in a company or for clients, and also for your own SaaS once it makes money. It adds what saves time: the active check that proves which data anyone can read, weekly monitoring with a GitHub issue, automatic fixes, scan history, the client report with your brand and the OWASP Top 10 map, and priority support.</p></details>
+      <details class="group py-5"><summary class="cursor-pointer list-none font-semibold">What is the difference between Free and Pro?</summary><p class="mt-3 text-muted">The 52 checks are the same and stay free for personal and non-commercial use: your own projects, study, hobbies, non-profits and schools. Pro is needed to use VibeWarden at work, in a company or for clients, and also for your own SaaS once it makes money. It adds what saves time: the active check that proves which data anyone can read, weekly monitoring with a GitHub issue, automatic fixes, scan history, the client report with your brand and the OWASP Top 10 map, and priority support.</p></details>
       <details data-pro="buy" class="group py-5" hidden><summary class="cursor-pointer list-none font-semibold">Can I cancel or get a refund?</summary><p class="mt-3 text-muted">Cancel whenever you want: Pro stays active until the end of the period you have paid for, then you go back to the free version. If it is not for you, we refund you within 14 days of purchase, no questions asked.</p></details>
       <details class="group py-5"><summary class="cursor-pointer list-none font-semibold">Does it replace a penetration test?</summary><p class="mt-3 text-muted">No. It finds the most common mistakes of apps built in a hurry. A good score is a good sign, not a certification.</p></details>
     </div>

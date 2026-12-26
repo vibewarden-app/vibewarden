@@ -2,7 +2,7 @@
   "name": "vibewarden",
   "displayName": "VibeWarden: security for apps built with AI",
   "description": "Finds leaked keys, open Supabase tables, Firebase rules and vulnerable packages while you build, and gives you the prompt to fix them. Runs on your computer.",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "publisher": "vibewarden",
   "license": "SEE LICENSE IN LICENSE",
   "homepage": "https://vibewarden.app",

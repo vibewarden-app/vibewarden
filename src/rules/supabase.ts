@@ -16,10 +16,11 @@ const RLS_TOGGLE = new RegExp(
   String.raw`\balter\s+table\s+(?:if\s+exists\s+)?(?:only\s+)?(${QUALIFIED})\s+(enable|disable)\s+row\s+level\s+security`,
   'gi',
 );
-const CREATE_POLICY = new RegExp(
-  String.raw`\bcreate\s+policy\s+(?:"[^"\n]{1,200}"|[\w$]{1,63})\s+on\s+(${QUALIFIED})([^;]{0,4000})`,
-  'gi',
-);
+const DROP_TABLE = new RegExp(String.raw`\bdrop\s+table\s+(?:if\s+exists\s+)?(${QUALIFIED}(?:\s*,\s*${QUALIFIED}){0,50})`, 'gi');
+const POLICY_NAME = String.raw`("[^"\n]{1,200}"|[\w$]{1,63})`;
+const CREATE_POLICY = new RegExp(String.raw`\bcreate\s+policy\s+${POLICY_NAME}\s+on\s+(${QUALIFIED})([^;]{0,4000})`, 'gi');
+const DROP_POLICY = new RegExp(String.raw`\bdrop\s+policy\s+(?:if\s+exists\s+)?${POLICY_NAME}\s+on\s+(${QUALIFIED})`, 'gi');
+const ALTER_POLICY = new RegExp(String.raw`\balter\s+policy\s+${POLICY_NAME}\s+on\s+(${QUALIFIED})([^;]{0,4000})`, 'gi');
 const POLICY_COMMAND = /\bfor\s+(all|select|insert|update|delete)\b/i;
 const USING_TRUE = /\busing\s*\(\s*true\s*\)/i;
 const CHECK_TRUE = /\bwith\s+check\s*\(\s*true\s*\)/i;
@@ -43,6 +44,7 @@ export interface SupabaseTable {
 }
 
 export interface SupabasePolicy {
+  name: string;
   table: string;
   command: string;
   body: string;
@@ -67,12 +69,13 @@ export interface SupabaseModel {
 
 /**
  * Analizza una sola volta tutte le migrazioni, in ordine di nome file (le migrazioni Supabase
- * iniziano con un timestamp), seguendo creazione delle tabelle, stato RLS e policy.
+ * iniziano con un timestamp), seguendo tabelle, stato RLS e policy: conta lo stato finale, quindi una policy eliminata o
+ * corretta da una migrazione successiva non viene più segnalata.
  */
 export function buildSupabaseModel(files: ScanFile[], ctx: ProjectContext): SupabaseModel | null {
   if (!ctx.usesSupabase) return null;
   const tables = new Map<string, SupabaseTable>();
-  const policies: SupabasePolicy[] = [];
+  let policies: SupabasePolicy[] = [];
   const sources: SqlSource[] = [];
   const sqlFiles = files.filter((f) => f.exposed && SQL_FILE.test(f.path)).sort((a, b) => a.path.localeCompare(b.path));
 
@@ -112,16 +115,54 @@ export function buildSupabaseModel(files: ScanFile[], ctx: ProjectContext): Supa
         },
       });
     }
+    for (const m of sql.matchAll(DROP_TABLE)) {
+      const names = (m[1] ?? '').split(',').map(normalizeTable);
+      events.push({
+        index: m.index ?? 0,
+        apply: () => {
+          names.forEach((name) => tables.delete(name));
+          policies = policies.filter((p) => !names.includes(p.table));
+        },
+      });
+    }
     for (const m of sql.matchAll(CREATE_POLICY)) {
-      const body = m[2] ?? '';
+      const body = m[3] ?? '';
       const line = lineOf(m.index ?? 0);
-      policies.push({
-        table: normalizeTable(m[1] ?? ''),
+      const policy: SupabasePolicy = {
+        name: normalizeIdent(m[1] ?? ''),
+        table: normalizeTable(m[2] ?? ''),
         command: (POLICY_COMMAND.exec(body)?.[1] ?? 'all').toLowerCase(),
         body,
         file: file.path,
         line,
         evidence: evidenceAt(line),
+      };
+      events.push({ index: m.index ?? 0, apply: () => policies.push(policy) });
+    }
+    for (const m of sql.matchAll(DROP_POLICY)) {
+      const [name, table] = [normalizeIdent(m[1] ?? ''), normalizeTable(m[2] ?? '')];
+      events.push({
+        index: m.index ?? 0,
+        apply: () => {
+          policies = policies.filter((p) => p.name !== name || p.table !== table);
+        },
+      });
+    }
+    for (const m of sql.matchAll(ALTER_POLICY)) {
+      const [name, table, body] = [normalizeIdent(m[1] ?? ''), normalizeTable(m[2] ?? ''), m[3] ?? ''];
+      const line = lineOf(m.index ?? 0);
+      // "alter policy" cambia solo le parti che nomina; il comando (for ...) resta quello di partenza.
+      events.push({
+        index: m.index ?? 0,
+        apply: () => {
+          policies = policies.map((p) => {
+            if (p.name !== name || p.table !== table) return p;
+            const using = policyClause(body, 'using') ?? policyClause(p.body, 'using');
+            const check = policyClause(body, 'check') ?? policyClause(p.body, 'check');
+            const merged = `${using === null ? '' : ` using (${using})`}${check === null ? '' : ` with check (${check})`}`;
+            return { ...p, body: merged, file: file.path, line, evidence: evidenceAt(line) };
+          });
+        },
       });
     }
     events.sort((a, b) => a.index - b.index).forEach((e) => e.apply());
@@ -151,6 +192,19 @@ export function checkSupabaseMigrations(model: SupabaseModel | null): Finding[] 
   return findings;
 }
 
+/** L'espressione tra parentesi di "using (...)" o "with check (...)", oppure null se manca. */
+export function policyClause(body: string, clause: 'using' | 'check'): string | null {
+  const m = (clause === 'using' ? /\busing\s*\(/i : /\bwith\s+check\s*\(/i).exec(body);
+  if (!m) return null;
+  const start = m.index + m[0].length;
+  let depth = 1;
+  for (let i = start; i < body.length; i++) {
+    if (body[i] === '(') depth++;
+    else if (body[i] === ')' && --depth === 0) return body.slice(start, i);
+  }
+  return body.slice(start);
+}
+
 export function isPublic(qualifiedName: string): boolean {
   return qualifiedName.startsWith('public.');
 }
@@ -177,11 +231,13 @@ export function checkSupabaseClient(file: ScanFile, lines: string[], content: st
   return [makeFinding('SUP003', { file: file.path, line: index + 1, evidence: evidenceFor(lines[index] ?? '', false) })];
 }
 
+function normalizeIdent(raw: string): string {
+  const t = raw.trim();
+  return t.startsWith('"') ? t.slice(1, -1) : t.toLowerCase();
+}
+
 export function normalizeTable(raw: string): string {
-  const parts = raw.split('.').map((p) => {
-    const t = p.trim();
-    return t.startsWith('"') ? t.slice(1, -1) : t.toLowerCase();
-  });
+  const parts = raw.split('.').map(normalizeIdent);
   return parts.length === 1 ? `public.${parts[0]}` : parts.join('.');
 }
 

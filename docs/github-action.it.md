@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 21 # serve al controllo degli ultimi 20 commit
-      - uses: vibewarden-app/vibewarden@v0.6.1
+      - uses: vibewarden-app/vibewarden@v0.6.2
         with:
           lang: it
 ```
@@ -49,7 +49,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 21
-      - uses: vibewarden-app/vibewarden@v0.6.1
+      - uses: vibewarden-app/vibewarden@v0.6.2
         with:
           lang: it
           upload-sarif: 'true'
@@ -67,7 +67,7 @@ jobs:
 | `lang` | `en` | Lingua del commento e dei messaggi (`en` o `it`) |
 | `issue` | `false` | Pro: tiene aggiornata una issue con i problemi trovati e ti avvisa di quelli nuovi (serve `issues: write`) |
 | `license` | | Chiave della licenza Pro, da un secret: `${{ secrets.VIBEWARDEN_LICENSE }}` |
-| `version` | `0.6.1` | Versione di VibeWarden da eseguire (un tag di questo repository) |
+| `version` | `0.6.2` | Versione di VibeWarden da eseguire (un tag di questo repository) |
 
 ## Sorveglianza settimanale (Pro)
 
