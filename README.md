@@ -92,7 +92,7 @@ Add them to your `.gitignore`.
 | **Debug files** | Database dumps, logs, public source maps | DBG001-003 |
 | **Published site** | Downloadable `.env` or `.git`, secrets in the JavaScript, security headers, session cookies, HTTPS certificate | WEB001-031 |
 
-The full list of the 50 rules, with severity and explanation, is in **[docs/rules.md](docs/rules.md)**. The 0-100 score is explained in **[docs/scoring.md](docs/scoring.md)**.
+The full list of the 52 rules, with severity and explanation, is in **[docs/rules.md](docs/rules.md)**. The 0-100 score is explained in **[docs/scoring.md](docs/scoring.md)**.
 
 VibeWarden is designed to raise **few false alarms**:
 - the Supabase anon key, the Firebase `apiKey` and publishable keys (Stripe `pk_`, PostHog `phc_`, Mapbox `pk.`) are public by design and are not flagged;

@@ -7,7 +7,14 @@
 <meta name="description" content="Building client apps with Claude Code, Cursor, Lovable or Bolt? VibeWarden finds leaked keys, open Supabase tables and vulnerable packages while you build, on your computer, and gives you the prompt to fix them.">
 <meta property="og:title" content="VibeWarden: security check for apps built with AI, in VS Code and Cursor">
 <meta property="og:description" content="Finds security problems while you build and gives you the prompt to fix them. Your code stays on your computer.">
-<meta property="og:image" content="https://vibewarden.app/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="VibeWarden">
+<meta property="og:image" content="https://vibewarden.app/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="VibeWarden: AI wrote the app. Check it before your client gets it.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://vibewarden.app/">
 <meta property="og:url" content="https://vibewarden.app/">
 <link rel="alternate" hreflang="en" href="https://vibewarden.app/">
 <link rel="alternate" hreflang="it" href="https://vibewarden.app/it/">
@@ -32,7 +39,7 @@
       <a class="hover:text-text" href="#faq">FAQ</a>
       <a class="hover:text-text" href="vibewarden-guide.pdf" target="_blank" rel="noopener">Guide (PDF)</a>
       <a class="hover:text-text" href="it/index.html" hreflang="it" lang="it">Italiano</a>
-      <a class="rounded-lg border border-line px-3 py-1.5 text-text hover:border-mint" href="https://github.com/vibewarden-app/vibewarden">★ Star on GitHub</a>
+      <a class="rounded-lg bg-mint px-4 py-2 font-semibold text-ink hover:brightness-110" href="#install">Get it free</a>
     </div>
   </nav>
 </header>
@@ -91,6 +98,15 @@
       </form>
   </section>
 
+  <!-- Product -->
+  <section class="border-t border-line">
+    <div class="mx-auto max-w-6xl px-5 py-16">
+      <h2 class="text-center text-3xl font-bold">What you see in VS Code</h2>
+      <p class="mx-auto mt-3 max-w-2xl text-center text-muted">The risk in plain words, and one button that sends the fix to your AI chat.</p>
+      <img src="editor.webp" width="1800" height="1400" alt="VibeWarden in VS Code: a Stripe secret key is underlined in the code, and the side panel explains the risk and offers “Fix with AI chat”." class="mx-auto mt-8 h-auto w-full max-w-4xl rounded-2xl border border-line shadow-2xl shadow-black/40" loading="lazy">
+    </div>
+  </section>
+
   <!-- Install -->
   <section id="install" class="scroll-mt-6 border-t border-line">
     <div class="mx-auto max-w-6xl px-5 py-20">
@@ -125,7 +141,6 @@
       <p class="mt-5 text-sm"><a class="font-semibold text-mint hover:brightness-110" href="vibewarden-guide.pdf" target="_blank" rel="noopener">Read the complete guide (PDF, 17 pages) →</a></p>
         </div>
       </div>
-      <img src="editor.webp" width="1800" height="1400" alt="VibeWarden in VS Code: a Stripe secret key is underlined in the code, and the side panel explains the risk and offers “Fix with AI chat”." class="mx-auto mt-10 h-auto w-full max-w-4xl rounded-2xl border border-line shadow-2xl shadow-black/40" loading="lazy">
     </div>
   </section>
 
@@ -138,7 +153,7 @@
       <div class="rounded-2xl border border-line bg-panel-2 p-6"><h3 class="font-semibold text-text">Client code stays private</h3><p class="mt-2 text-muted">Nothing to upload and no repository to make public. The scan runs on your computer, so you can use it on work you are not allowed to share.</p></div>
       <div class="rounded-2xl border border-line bg-panel-2 p-6"><h3 class="font-semibold text-text">It stops problems before they go online</h3><p class="mt-2 text-muted">It warns you when you save, blocks the commit that contains a secret, and checks every push on GitHub. A leaked key costs much less if it never leaves.</p></div>
       <div class="rounded-2xl border border-line bg-panel-2 p-6"><h3 class="font-semibold text-text">Any AI tool, the whole project</h3><p class="mt-2 text-muted">Claude Code, Cursor, Lovable, Bolt or your own code: it reads files, git history, database rules, packages and the published site.</p></div>
-      <div class="rounded-2xl border border-line bg-panel-2 p-6"><h3 class="font-semibold text-text">Something to show the client</h3><p class="mt-2 text-muted">A report with the score and every problem found, ready to print to PDF. With Pro it has your brand and the OWASP Top 10 map.</p></div>
+      <div class="rounded-2xl border border-line bg-panel-2 p-6"><h3 class="font-semibold text-text">Something to show the client</h3><p class="mt-2 text-muted">A report with the score and every problem found, ready to print to PDF. With Pro it has your brand and the OWASP Top 10 map. <a class="font-semibold text-mint hover:brightness-110" href="sample-report.html">Open a sample report →</a></p></div>
       </div>
     </div>
   </section>
@@ -239,7 +254,8 @@ Do this:
         <div>
           <p class="text-sm font-semibold uppercase tracking-wide text-mint">For freelancers and agencies</p>
           <h3 class="mt-2 text-2xl font-bold">Your client asks: “Is my app secure?”</h3>
-          <p class="mt-3 text-muted">Send them a report with your brand: the score, what was found, what you fixed and the OWASP Top 10 map. It turns your security work into something the client can see, and something you can bill.</p>
+          <p class="mt-3 text-muted">Send them a report with your brand: the score, every problem found, why it matters and the OWASP Top 10 map. It turns your security work into something the client can see, and something you can bill.</p>
+          <p class="mt-4"><a class="font-semibold text-mint hover:brightness-110" href="sample-report.html">Open a sample report →</a></p>
           <ul class="mt-5 space-y-2 text-sm"><li>✓ Your name and logo, your client's name</li><li>✓ Print it to PDF straight from the browser</li><li>✓ Included in Pro, or €9 once for a single project</li></ul>
         </div>
         <div class="rounded-xl bg-white p-6 text-ink shadow-2xl" aria-label="Example of a client report">
@@ -247,7 +263,7 @@ Do this:
           <p class="mt-3 text-sm text-gray-600">Prepared for Mario's Pizzeria · booking app</p>
           <div class="mt-4 flex items-end gap-3"><span class="text-5xl font-extrabold text-emerald-700">96</span><span class="pb-2 text-gray-500">/100</span></div>
           <div class="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
-            <div class="rounded-lg bg-gray-100 p-2"><div class="text-lg font-bold">3</div>fixed</div>
+            <div class="rounded-lg bg-gray-100 p-2"><div class="text-lg font-bold">0</div>high</div>
             <div class="rounded-lg bg-gray-100 p-2"><div class="text-lg font-bold">0</div>critical</div>
             <div class="rounded-lg bg-gray-100 p-2"><div class="text-lg font-bold">1</div>low</div>
           </div>
@@ -266,7 +282,7 @@ Do this:
             <li>✓ Terminal, JSON, HTML and SARIF reports, plus a score badge for your README</li>
             <li>✓ A fix prompt for every problem</li>
             <li>✓ Claude Code plugin, pre-commit hook, GitHub Action and pull request comments</li>
-            <li>✓ Tested on a 65-case benchmark: no false alarms</li>
+            <li>✓ Tested on 65 cases with no false alarms (<a class="underline" href="https://github.com/vibewarden-app/vibewarden#how-accurate-it-is">method and results</a>). In a real project one can still happen</li>
           </ul>
           <a href="#install-cmd" class="mt-8 inline-block rounded-lg border border-line px-4 py-2 font-semibold hover:border-mint">Get started</a>
         </div>

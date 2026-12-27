@@ -117,7 +117,7 @@ function clean(value: string | undefined): string | undefined {
 
 export function renderHtmlReport(result: ScanResult, version: string, brand?: ReportBrand, options: { owasp?: boolean } = {}): string {
   const counts = countBySeverity(result.findings);
-  const owasp = options.owasp ? renderOwasp(result.findings) : '';
+  const owasp = options.owasp ? renderOwasp(result) : '';
   const date = new Date().toLocaleString(getLang() === 'it' ? 'it-IT' : 'en-GB');
   const findings = result.findings.map((f, i) => renderFinding(f, i)).join('\n');
   // Con il marchio il report è di chi lo consegna: VibeWarden resta solo nei metadati tecnici, non in evidenza.
@@ -180,11 +180,14 @@ ${findings}`
 }
 
 /** Pro: dove cadono i problemi nelle categorie OWASP Top 10 (2021), il riferimento che i clienti conoscono. */
-function renderOwasp(findings: Finding[]): string {
+function renderOwasp({ findings, warnings }: ScanResult): string {
+  // Senza rete, o con OSV.dev irraggiungibile, i pacchetti non sono stati controllati: non si può dire che vadano bene.
+  const depsSkipped = warnings.some((w) => w.code === 'offline' || w.code === 'osv-unavailable');
   const rows = OWASP_CATEGORIES.map((c) => {
     const n = findings.filter((f) => owaspFor(f.ruleId) === c.code).length;
-    const status = n === 0 ? tr('✓ no problems found', '✓ nessun problema trovato') : tr(`✗ ${n} to fix`, `✗ ${n} da correggere`);
-    return `<tr><td><strong>${c.code}</strong> ${esc(owaspName(c.code))}</td><td class="n">${n}</td><td>${esc(status)}</td></tr>`;
+    const skipped = n === 0 && c.code === 'A06' && depsSkipped;
+    const status = skipped ? tr('not checked in this scan', 'non controllata in questa scansione') : n === 0 ? tr('✓ no problems found', '✓ nessun problema trovato') : tr(`✗ ${n} to fix`, `✗ ${n} da correggere`);
+    return `<tr><td><strong>${c.code}</strong> ${esc(owaspName(c.code))}</td><td class="n">${skipped ? '–' : n}</td><td>${esc(status)}</td></tr>`;
   }).join('\n');
   return `<section aria-label="OWASP Top 10">
 <h2>${esc(tr('OWASP Top 10 (2021): categories covered by the checks', 'OWASP Top 10 (2021): categorie coperte dai controlli'))}</h2>

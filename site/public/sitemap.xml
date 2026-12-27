@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url><loc>https://vibewarden.app/</loc><xhtml:link rel="alternate" hreflang="en" href="https://vibewarden.app/"/><xhtml:link rel="alternate" hreflang="it" href="https://vibewarden.app/it/"/></url>
+  <url><loc>https://vibewarden.app/it/</loc><xhtml:link rel="alternate" hreflang="en" href="https://vibewarden.app/"/><xhtml:link rel="alternate" hreflang="it" href="https://vibewarden.app/it/"/></url>
+  <url><loc>https://vibewarden.app/sample-report</loc><xhtml:link rel="alternate" hreflang="en" href="https://vibewarden.app/sample-report"/><xhtml:link rel="alternate" hreflang="it" href="https://vibewarden.app/it/report-esempio"/></url>
+  <url><loc>https://vibewarden.app/it/report-esempio</loc><xhtml:link rel="alternate" hreflang="en" href="https://vibewarden.app/sample-report"/><xhtml:link rel="alternate" hreflang="it" href="https://vibewarden.app/it/report-esempio"/></url>
+  <url><loc>https://vibewarden.app/privacy</loc><xhtml:link rel="alternate" hreflang="en" href="https://vibewarden.app/privacy"/><xhtml:link rel="alternate" hreflang="it" href="https://vibewarden.app/it/privacy"/></url>
+  <url><loc>https://vibewarden.app/it/privacy</loc><xhtml:link rel="alternate" hreflang="en" href="https://vibewarden.app/privacy"/><xhtml:link rel="alternate" hreflang="it" href="https://vibewarden.app/it/privacy"/></url>
+  <url><loc>https://vibewarden.app/bot</loc><xhtml:link rel="alternate" hreflang="en" href="https://vibewarden.app/bot"/><xhtml:link rel="alternate" hreflang="it" href="https://vibewarden.app/it/bot"/></url>
+  <url><loc>https://vibewarden.app/it/bot</loc><xhtml:link rel="alternate" hreflang="en" href="https://vibewarden.app/bot"/><xhtml:link rel="alternate" hreflang="it" href="https://vibewarden.app/it/bot"/></url>
+</urlset>

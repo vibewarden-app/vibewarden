@@ -35,7 +35,7 @@ I messaggi seguono la lingua del computer: se è in italiano VibeWarden parla it
 | **File di debug** | Dump del database, log, source map pubbliche | DBG001-003 |
 | **Sito pubblicato** | `.env` o `.git` scaricabili, segreti nel JavaScript, intestazioni di sicurezza, cookie di sessione, certificato HTTPS | WEB001-031 |
 
-L'elenco completo delle 50 regole è in **[docs/rules.it.md](docs/rules.it.md)**; il punteggio da 0 a 100 è spiegato in **[docs/scoring.it.md](docs/scoring.it.md)**.
+L'elenco completo delle 52 regole è in **[docs/rules.it.md](docs/rules.it.md)**; il punteggio da 0 a 100 è spiegato in **[docs/scoring.it.md](docs/scoring.it.md)**.
 
 VibeWarden è pensato per dare **pochi falsi allarmi**: la anon key di Supabase, la `apiKey` di Firebase e le chiavi pubblicabili non vengono segnalate, e nemmeno i database locali, gli indirizzi con variabili, i segnaposto e le chiavi nel tuo `.env.local` ignorato da git.
 

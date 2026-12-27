@@ -12,6 +12,12 @@
 /*.pdf
   ! Content-Security-Policy
 
+# Il report di esempio è il file che crea il programma: ha la sua CSP nel <meta>, più stretta sugli script.
+/sample-report*
+  ! Content-Security-Policy
+/it/report-esempio*
+  ! Content-Security-Policy
+
 /.well-known/vibewarden.txt
   Content-Type: text/plain; charset=utf-8
 

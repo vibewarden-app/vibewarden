@@ -33,6 +33,13 @@ describe('OWASP Top 10', () => {
     expect(html).toContain('OWASP A06');
   });
 
+  it('se i pacchetti non sono stati controllati la categoria A06 non risulta a posto', () => {
+    const offline = { ...result, findings: [], warnings: [{ code: 'offline' as const, message: 'offline' }] };
+    const row = (r: typeof result) => /<tr><td><strong>A06.*<\/tr>/.exec(renderHtmlReport(r, '0.5.0', undefined, { owasp: true }))?.[0];
+    expect(row(offline)).toContain('non controllata in questa scansione');
+    expect(row({ ...offline, warnings: [] })).toContain('nessun problema trovato');
+  });
+
   it('il report gratuito non ha la tabella', () => {
     expect(renderHtmlReport(result, '0.5.0')).not.toContain('<table class="owasp-map"');
   });
