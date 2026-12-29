@@ -81,21 +81,18 @@
         <a href="#terminal-start" class="rounded-lg border border-line px-5 py-3 font-semibold text-text hover:border-mint">Use it in the terminal</a>
       </div>
       <p class="mt-4 text-sm text-muted">Free for personal projects. Client work needs Pro<span data-pro="waitlist">, out in January 2027</span>.</p>
-    </div>
-  </section>
-
-  <!-- Founding price -->
-  <section class="px-5 pb-16">
-      <form data-pro="waitlist" data-waitlist-url="/api/waitlist" data-waitlist-email="barinaalessandro498@gmail.com" class="mx-auto max-w-3xl rounded-xl border border-line bg-panel p-5" novalidate>
-        <p class="text-sm"><strong class="text-mint">Founding price: Pro at €39 for the first year</strong> <span class="text-muted">(then €49), for the waitlist until 31 January 2027. One email when Pro is out, nothing else.</span></p>
+      <p class="mt-4 flex flex-wrap items-center gap-2 text-sm text-muted sm:hidden">On your phone? VibeWarden runs on your computer. <button type="button" data-share class="rounded-lg border border-line px-3 py-2 font-semibold text-text hover:border-mint">Send yourself the link</button></p>
+      <form data-pro="waitlist" data-waitlist-url="/api/waitlist" data-waitlist-email="barinaalessandro498@gmail.com" class="mt-6 max-w-xl rounded-xl border border-mint bg-panel p-5" novalidate>
+        <p class="text-sm"><strong class="block text-base text-text">Pro is out in January. Leave your email and pay €39 instead of €49 for the first year.</strong> <span class="mt-1 block text-muted">For everyone who joins by 31 January 2027. You get one email, when it is out. Nothing to pay now.</span></p>
         <div class="mt-3 flex flex-wrap gap-2">
           <label for="hero-email" class="sr-only">Your email</label>
-          <input id="hero-email" type="email" required autocomplete="email" placeholder="you@example.com" class="min-w-0 flex-1 basis-full sm:basis-auto rounded-lg border border-line bg-ink px-3 py-2 text-sm text-text placeholder:text-muted focus:border-mint focus:outline-none">
+          <input id="hero-email" type="email" required autocomplete="email" placeholder="you@example.com" class="min-w-0 flex-1 basis-full sm:basis-auto rounded-lg border border-line bg-ink px-3 py-3 text-base sm:text-sm text-text placeholder:text-muted focus:border-mint focus:outline-none">
           <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden">
-          <button type="submit" class="rounded-lg bg-mint px-4 py-2 text-sm font-semibold text-ink hover:brightness-110">Get the founding price</button>
+          <button type="submit" class="rounded-lg bg-mint px-4 py-3 text-sm font-semibold text-ink basis-full sm:basis-auto hover:brightness-110">Tell me when it is out</button>
         </div>
         <p data-waitlist-status class="mt-2 text-xs text-muted" role="status"></p>
       </form>
+    </div>
   </section>
 
   <!-- Product -->
@@ -351,6 +348,7 @@ Do this:
   <section id="faq" class="mx-auto max-w-3xl px-5 py-20">
     <h2 class="text-3xl font-bold">Frequently asked questions</h2>
     <div class="mt-8 divide-y divide-line border-y border-line">
+      <details class="group py-5"><summary class="cursor-pointer list-none font-semibold">I use Lovable, which already has a security check. Do I need VibeWarden?</summary><p class="mt-3 text-muted">If you only work inside Lovable, start with its own check: it already covers a lot. VibeWarden is for when the code leaves it: you download it from GitHub, continue with Cursor or Claude Code, or look after projects made with different tools. It runs the same 52 checks on all of them, reads the git history too, stops you before you commit a key and creates a report to show your client.</p></details>
       <details class="group py-5"><summary class="cursor-pointer list-none font-semibold">Is my code sent anywhere?</summary><p class="mt-3 text-muted">No. The scan runs on your computer or in your repository's runner. OSV.dev only receives package names and versions, and you can turn that off with <code class="font-mono">--offline</code>. There is no VibeWarden server.</p></details>
       <details class="group py-5"><summary class="cursor-pointer list-none font-semibold">Do I need to know how to code?</summary><p class="mt-3 text-muted">No. Each problem is explained in plain words and the fix prompts are designed to be pasted as they are into Claude Code or Cursor, which make the changes for you after asking for confirmation.</p></details>
       <details class="group py-5"><summary class="cursor-pointer list-none font-semibold">I removed the key from the code: am I safe?</summary><p class="mt-3 text-muted">Not yet. A key that ended up in a commit or a published build must be considered compromised: rotate it from the service's dashboard. VibeWarden reminds you in every prompt.</p></details>
@@ -359,6 +357,23 @@ Do this:
       <details class="group py-5"><summary class="cursor-pointer list-none font-semibold">What is the difference between Free and Pro?</summary><p class="mt-3 text-muted">The 52 checks are the same and stay free for personal and non-commercial use: your own projects, study, hobbies, non-profits and schools. Pro is needed to use VibeWarden at work, in a company or for clients, and also for your own SaaS once it makes money. It adds what saves time: the active check that proves which data anyone can read, weekly monitoring with a GitHub issue, automatic fixes, scan history, the client report with your brand and the OWASP Top 10 map, and priority support.</p></details>
       <details data-pro="buy" class="group py-5" hidden><summary class="cursor-pointer list-none font-semibold">Can I cancel or get a refund?</summary><p class="mt-3 text-muted">Cancel whenever you want: Pro stays active until the end of the period you have paid for, then you go back to the free version. If it is not for you, we refund you within 14 days of purchase, no questions asked.</p></details>
       <details class="group py-5"><summary class="cursor-pointer list-none font-semibold">Does it replace a penetration test?</summary><p class="mt-3 text-muted">No. It finds the most common mistakes of apps built in a hurry. A good score is a good sign, not a certification.</p></details>
+    </div>
+  </section>
+
+  <!-- Waitlist -->
+  <section data-pro="waitlist" class="border-t border-line bg-panel">
+    <div class="mx-auto max-w-xl px-5 py-16">
+      <h2 class="mb-6 text-center text-3xl font-bold">Handing over an app to a client?</h2>
+      <form data-pro="waitlist" data-waitlist-url="/api/waitlist" data-waitlist-email="barinaalessandro498@gmail.com" class="max-w-xl rounded-xl border border-mint bg-ink p-5" novalidate>
+        <p class="text-sm"><strong class="block text-base text-text">Pro is out in January. Leave your email and pay €39 instead of €49 for the first year.</strong> <span class="mt-1 block text-muted">For everyone who joins by 31 January 2027. You get one email, when it is out. Nothing to pay now.</span></p>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <label for="end-email" class="sr-only">Your email</label>
+          <input id="end-email" type="email" required autocomplete="email" placeholder="you@example.com" class="min-w-0 flex-1 basis-full sm:basis-auto rounded-lg border border-line bg-ink px-3 py-3 text-base sm:text-sm text-text placeholder:text-muted focus:border-mint focus:outline-none">
+          <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden">
+          <button type="submit" class="rounded-lg bg-mint px-4 py-3 text-sm font-semibold text-ink basis-full sm:basis-auto hover:brightness-110">Tell me when it is out</button>
+        </div>
+        <p data-waitlist-status class="mt-2 text-xs text-muted" role="status"></p>
+      </form>
     </div>
   </section>
 </main>

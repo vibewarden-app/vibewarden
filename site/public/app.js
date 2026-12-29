@@ -23,6 +23,22 @@ document.addEventListener('click', (event) => {
   }
 });
 
+// Dal telefono: ci si manda il link per aprirlo al computer (menu di condivisione, oppure copia).
+document.addEventListener('click', async (event) => {
+  const share = event.target.closest('[data-share]');
+  if (!share) return;
+  const url = `https://vibewarden.app/${IT ? 'it/' : ''}`;
+  try {
+    if (navigator.share) await navigator.share({ title: 'VibeWarden', url });
+    else {
+      await navigator.clipboard.writeText(url);
+      share.textContent = t('Link copied', 'Link copiato');
+    }
+  } catch {
+    // condivisione annullata: non serve fare nulla
+  }
+});
+
 // Lista d'attesa di Pro: l'email va al nostro servizio su /api/waitlist (Cloudflare Worker); se non risponde,
 // si apre un'email precompilata come riserva.
 document.addEventListener('submit', async (event) => {
