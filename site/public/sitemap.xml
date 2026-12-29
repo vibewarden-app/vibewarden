@@ -8,4 +8,6 @@
   <url><loc>https://vibewarden.app/it/privacy</loc><xhtml:link rel="alternate" hreflang="en" href="https://vibewarden.app/privacy"/><xhtml:link rel="alternate" hreflang="it" href="https://vibewarden.app/it/privacy"/></url>
   <url><loc>https://vibewarden.app/bot</loc><xhtml:link rel="alternate" hreflang="en" href="https://vibewarden.app/bot"/><xhtml:link rel="alternate" hreflang="it" href="https://vibewarden.app/it/bot"/></url>
   <url><loc>https://vibewarden.app/it/bot</loc><xhtml:link rel="alternate" hreflang="en" href="https://vibewarden.app/bot"/><xhtml:link rel="alternate" hreflang="it" href="https://vibewarden.app/it/bot"/></url>
+  <url><loc>https://vibewarden.app/free-check</loc><xhtml:link rel="alternate" hreflang="en" href="https://vibewarden.app/free-check"/><xhtml:link rel="alternate" hreflang="it" href="https://vibewarden.app/it/controllo-gratis"/></url>
+  <url><loc>https://vibewarden.app/it/controllo-gratis</loc><xhtml:link rel="alternate" hreflang="en" href="https://vibewarden.app/free-check"/><xhtml:link rel="alternate" hreflang="it" href="https://vibewarden.app/it/controllo-gratis"/></url>
 </urlset>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free security check for your AI-built app | VibeWarden</title>
+<meta name="description" content="Built an app with Lovable, Cursor, Bolt or Claude Code? Run one command, send us the result and we help you understand what to fix first. Free for the first 10 apps.">
+<link rel="canonical" href="https://vibewarden.app/free-check">
+<link rel="alternate" hreflang="en" href="https://vibewarden.app/free-check">
+<link rel="alternate" hreflang="it" href="https://vibewarden.app/it/controllo-gratis">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://vibewarden.app/free-check">
+<meta property="og:title" content="Built an app with AI? We help you check it, free.">
+<meta property="og:description" content="Built an app with Lovable, Cursor, Bolt or Claude Code? Run one command, send us the result and we help you understand what to fix first. Free for the first 10 apps.">
+<meta property="og:image" content="https://vibewarden.app/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-ink text-text font-sans antialiased">
+<main class="mx-auto max-w-3xl px-5 py-16">
+  <a href="index.html" class="text-sm text-muted hover:text-text">← VibeWarden</a>
+  <h1 class="mt-6 text-3xl font-bold">Built an app with AI? We help you check it, free.</h1>
+  <p class="mt-2 text-sm text-muted"><a class="underline" href="it/controllo-gratis.html" hreflang="it" lang="it">Italiano</a></p>
+  <p class="mt-4 text-lg text-muted">Run one command on your computer. If something is not clear, send us the result: we tell you in plain words what to fix first. Free for the first 10 apps.</p>
+
+  <h2 class="mt-10 text-xl font-semibold">1. Run the check</h2>
+  <p class="mt-3 text-muted">Open a terminal in your project folder and run this command. It needs Node.js 22 and git. Your code stays on your computer.</p>
+  <div class="mt-3 flex items-center gap-2 rounded-xl border border-line bg-panel p-2 pl-4 font-mono">
+    <span class="text-mint" aria-hidden="true">$</span>
+    <code id="check-cmd" class="flex-1 overflow-x-auto whitespace-nowrap text-sm">npx github:vibewarden-app/vibewarden scan</code>
+    <button type="button" data-copy="check-cmd" class="rounded-lg bg-mint px-3 py-2 text-sm font-semibold text-ink hover:brightness-110">Copy</button>
+  </div>
+  <p class="mt-3 text-muted">Prefer not to use the terminal? <a class="font-semibold text-mint underline" href="index.html#install">Install it in VS Code or Cursor</a>.</p>
+
+  <h2 class="mt-10 text-xl font-semibold">2. Send us the result</h2>
+  <p class="mt-3 text-muted">Write us an email with four things:</p>
+  <ul class="mt-3 list-disc space-y-2 pl-6 text-muted">
+    <li>The score, from 0 to 100</li>
+    <li>The list of problems, for example “SUP001 Supabase table without Row Level Security”</li>
+    <li>The tool you built the app with</li>
+    <li>What you do not understand, or where you got stuck</li>
+  </ul>
+  <a href="mailto:barinaalessandro498@gmail.com?subject=Free%20check%20of%20my%20app&amp;body=Score%3A%20%0AProblems%20found%3A%20%0ABuilt%20with%3A%20%0AWhat%20I%20need%20help%20with%3A%20%0A%0A%28No%20code%2C%20keys%20or%20user%20data%2C%20please.%29" class="mt-6 inline-block rounded-lg bg-mint px-5 py-3 font-semibold text-ink hover:brightness-110">Write the email</a>
+  <p class="mt-4 text-sm text-muted">The button does not work? Write to <span data-email>barinaalessandro498@gmail.com</span></p>
+  <p class="mt-4 rounded-xl border border-mint bg-panel p-5 text-text">Do not send code, keys, passwords or data about your users. We do not need them. Do not post your problems in public before you fix them.</p>
+
+  <h2 class="mt-10 text-xl font-semibold">3. Fix the most serious one first</h2>
+  <p class="mt-3 text-muted">We answer by email with what to fix first, why it matters and the prompt to paste into your AI assistant. Then you run the check again and watch the score go up. <a class="font-semibold text-mint underline" href="sample-report.html">See a sample report</a>.</p>
+
+  <h2 class="mt-10 text-xl font-semibold">What we ask in return</h2>
+  <p class="mt-3 text-muted">An honest opinion, good or bad. If you are happy with it, we may ask if we can quote you, and you can say no.</p>
+
+  <h2 class="mt-10 text-xl font-semibold">Good to know</h2>
+  <ul class="mt-3 list-disc space-y-2 pl-6 text-muted">
+    <li>Only check apps that are yours, or that you have permission to check.</li>
+    <li>The check finds many common mistakes, not all of them. A high score does not mean that an app is perfectly safe.</li>
+    <li>We use your email only to answer you, and we delete it when you ask.</li>
+  </ul>
+  <p class="mt-12 text-sm text-muted"><a class="underline" href="privacy.html">Privacy policy</a></p>
+</main>
+<script src="/app.js" defer></script>
+</body>
+</html>

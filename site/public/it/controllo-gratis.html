@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controllo di sicurezza gratis per la tua app fatta con l'AI | VibeWarden</title>
+<meta name="description" content="Hai creato un'app con Lovable, Cursor, Bolt o Claude Code? Lancia un comando, mandaci il risultato e ti aiutiamo a capire cosa correggere per primo. Gratis per le prime 10 app.">
+<link rel="canonical" href="https://vibewarden.app/it/controllo-gratis">
+<link rel="alternate" hreflang="en" href="https://vibewarden.app/free-check">
+<link rel="alternate" hreflang="it" href="https://vibewarden.app/it/controllo-gratis">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://vibewarden.app/it/controllo-gratis">
+<meta property="og:title" content="Hai creato un'app con l'AI? Ti aiutiamo a controllarla, gratis.">
+<meta property="og:description" content="Hai creato un'app con Lovable, Cursor, Bolt o Claude Code? Lancia un comando, mandaci il risultato e ti aiutiamo a capire cosa correggere per primo. Gratis per le prime 10 app.">
+<meta property="og:image" content="https://vibewarden.app/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body class="bg-ink text-text font-sans antialiased">
+<main class="mx-auto max-w-3xl px-5 py-16">
+  <a href="index.html" class="text-sm text-muted hover:text-text">← VibeWarden</a>
+  <h1 class="mt-6 text-3xl font-bold">Hai creato un'app con l'AI? Ti aiutiamo a controllarla, gratis.</h1>
+  <p class="mt-2 text-sm text-muted"><a class="underline" href="../free-check.html" hreflang="en" lang="en">English</a></p>
+  <p class="mt-4 text-lg text-muted">Lancia un comando sul tuo computer. Se qualcosa non è chiaro, mandaci il risultato: ti diciamo in parole semplici cosa correggere per primo. Gratis per le prime 10 app.</p>
+
+  <h2 class="mt-10 text-xl font-semibold">1. Fai il controllo</h2>
+  <p class="mt-3 text-muted">Apri un terminale nella cartella del progetto e lancia questo comando. Servono Node.js 22 e git. Il codice resta sul tuo computer.</p>
+  <div class="mt-3 flex items-center gap-2 rounded-xl border border-line bg-panel p-2 pl-4 font-mono">
+    <span class="text-mint" aria-hidden="true">$</span>
+    <code id="check-cmd" class="flex-1 overflow-x-auto whitespace-nowrap text-sm">npx github:vibewarden-app/vibewarden scan</code>
+    <button type="button" data-copy="check-cmd" class="rounded-lg bg-mint px-3 py-2 text-sm font-semibold text-ink hover:brightness-110">Copia</button>
+  </div>
+  <p class="mt-3 text-muted">Non vuoi usare il terminale? <a class="font-semibold text-mint underline" href="index.html#install">Installalo in VS Code o Cursor</a>.</p>
+
+  <h2 class="mt-10 text-xl font-semibold">2. Mandaci il risultato</h2>
+  <p class="mt-3 text-muted">Scrivici un'email con quattro cose:</p>
+  <ul class="mt-3 list-disc space-y-2 pl-6 text-muted">
+    <li>Il punteggio, da 0 a 100</li>
+    <li>L'elenco dei problemi, per esempio “SUP001 Tabella Supabase senza Row Level Security”</li>
+    <li>Lo strumento con cui hai creato l'app</li>
+    <li>Cosa non capisci, o dove ti sei bloccato</li>
+  </ul>
+  <a href="mailto:barinaalessandro498@gmail.com?subject=Controllo%20gratis%20della%20mia%20app&amp;body=Punteggio%3A%20%0AProblemi%20trovati%3A%20%0ACreata%20con%3A%20%0ADove%20mi%20serve%20aiuto%3A%20%0A%0A%28Niente%20codice%2C%20chiavi%20o%20dati%20degli%20utenti%2C%20per%20favore.%29" class="mt-6 inline-block rounded-lg bg-mint px-5 py-3 font-semibold text-ink hover:brightness-110">Scrivi l'email</a>
+  <p class="mt-4 text-sm text-muted">Il pulsante non funziona? Scrivi a <span data-email>barinaalessandro498@gmail.com</span></p>
+  <p class="mt-4 rounded-xl border border-mint bg-panel p-5 text-text">Non mandare codice, chiavi, password o dati dei tuoi utenti: non ci servono. Non pubblicare i problemi della tua app prima di averli corretti.</p>
+
+  <h2 class="mt-10 text-xl font-semibold">3. Correggi prima il più grave</h2>
+  <p class="mt-3 text-muted">Ti rispondiamo per email con cosa correggere per primo, perché è importante e il prompt da incollare nel tuo assistente AI. Poi rifai il controllo e guardi il punteggio salire. <a class="font-semibold text-mint underline" href="report-esempio.html">Guarda un report di esempio</a>.</p>
+
+  <h2 class="mt-10 text-xl font-semibold">Cosa ti chiediamo in cambio</h2>
+  <p class="mt-3 text-muted">Un parere sincero, bello o brutto. Se ti sei trovato bene, potremmo chiederti di citarti, e puoi dire di no.</p>
+
+  <h2 class="mt-10 text-xl font-semibold">Da sapere</h2>
+  <ul class="mt-3 list-disc space-y-2 pl-6 text-muted">
+    <li>Controlla solo app tue, o che hai il permesso di controllare.</li>
+    <li>Il controllo trova molti errori comuni, non tutti. Un punteggio alto non vuol dire che un'app sia perfettamente sicura.</li>
+    <li>Usiamo la tua email solo per risponderti, e la cancelliamo quando lo chiedi.</li>
+  </ul>
+  <p class="mt-12 text-sm text-muted"><a class="underline" href="privacy.html">Informativa privacy</a></p>
+</main>
+<script src="/app.js" defer></script>
+</body>
+</html>
