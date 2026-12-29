@@ -102,11 +102,6 @@ document.querySelectorAll('[data-year]').forEach((el) => {
   el.textContent = String(new Date().getFullYear());
 });
 
-// Il prezzo founding vale fino al 31 gennaio 2027: dopo sparisce da solo.
-if (Date.now() >= Date.parse('2027-02-01T00:00:00+01:00')) {
-  document.querySelectorAll('[data-founding]').forEach((el) => el.remove());
-}
-
 // Totali anonimi di The Break-in: si manda solo il nome dell'evento e la lingua, una volta per pagina aperta. Niente cookie né identificativi.
 const counted = new Set();
 const count = (event) => {
