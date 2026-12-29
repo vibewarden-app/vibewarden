@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "tool": {
+    "name": "vibewarden",
+    "version": "0.6.2"
+  },
+  "target": "repo",
+  "generatedAt": "2026-12-29T10:58:43.553Z",
+  "project": "newsletter",
+  "score": 97,
+  "summary": {
+    "critical": 0,
+    "high": 0,
+    "medium": 2,
+    "low": 0
+  },
+  "stats": {
+    "filesScanned": 21,
+    "filesSkipped": 0,
+    "ignored": 0,
+    "gitHistoryScanned": false,
+    "durationMs": 77
+  },
+  "warnings": [
+    {
+      "code": "no-git",
+      "message": "The folder is not a git repository: .env and history checks are limited."
+    },
+    {
+      "code": "osv-unavailable",
+      "message": "Could not reach OSV.dev (fetch failed): dependency vulnerabilities not checked."
+    }
+  ],
+  "findings": [
+    {
+      "ruleId": "API001",
+      "severity": "medium",
+      "title": "API that changes data with no visible login check",
+      "category": "api",
+      "risk": "We found no authentication check in this API that changes data. If it is really missing, anyone who knows the address can create, change or delete data on behalf of your users.",
+      "needsReview": true,
+      "file": "app/api/subscribe/route.ts",
+      "line": 12,
+      "evidence": "export async function POST(request: Request) {",
+      "details": {
+        "method": "POST",
+        "route": "/api/subscribe"
+      }
+    },
+    {
+      "ruleId": "API001",
+      "severity": "medium",
+      "title": "API that changes data with no visible login check",
+      "category": "api",
+      "risk": "We found no authentication check in this API that changes data. If it is really missing, anyone who knows the address can create, change or delete data on behalf of your users.",
+      "needsReview": true,
+      "file": "app/api/unsubscribe/route.ts",
+      "line": 4,
+      "evidence": "export async function POST(request: Request) {",
+      "details": {
+        "method": "POST",
+        "route": "/api/unsubscribe"
+      }
+    }
+  ]
+}

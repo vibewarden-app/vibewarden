@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "tool": {
+    "name": "vibewarden",
+    "version": "0.6.2"
+  },
+  "target": "repo",
+  "generatedAt": "2026-12-29T10:58:43.811Z",
+  "project": "chat",
+  "score": 96,
+  "summary": {
+    "critical": 0,
+    "high": 0,
+    "medium": 1,
+    "low": 0
+  },
+  "stats": {
+    "filesScanned": 25,
+    "filesSkipped": 0,
+    "ignored": 0,
+    "gitHistoryScanned": false,
+    "durationMs": 159
+  },
+  "warnings": [
+    {
+      "code": "no-git",
+      "message": "The folder is not a git repository: .env and history checks are limited."
+    },
+    {
+      "code": "osv-unavailable",
+      "message": "Could not reach OSV.dev (fetch failed): dependency vulnerabilities not checked."
+    }
+  ],
+  "findings": [
+    {
+      "ruleId": "ENV002",
+      "severity": "medium",
+      "title": ".env file not protected by .gitignore",
+      "category": "config",
+      "risk": "The .env file is not excluded from git: the next \"git add .\" will commit it together with the keys inside. One moment of distraction is enough to publish them.",
+      "needsReview": false,
+      "file": ".env.emulator",
+      "evidence": "No rule in .gitignore excludes this file."
+    }
+  ]
+}

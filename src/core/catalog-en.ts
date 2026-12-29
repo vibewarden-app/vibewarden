@@ -112,7 +112,7 @@ export const RULES_EN: Record<string, { title: string; risk: string }> = {
   },
   FIR001: {
     title: 'Firebase rules open to everyone',
-    risk: 'The rules let anyone, even without logging in, read or write the data. An attacker can download your whole database or flood it with fake data in minutes.',
+    risk: 'The rules let anyone, even without logging in, read or write this data. An attacker can download all of it, or flood it with fake data, in minutes. Public reading is fine only for content that everyone is meant to see, such as public posts.',
   },
   API001: {
     title: 'API that changes data with no visible login check',

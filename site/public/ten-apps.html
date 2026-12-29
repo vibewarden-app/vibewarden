@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>We asked an AI to build 10 apps and scanned them. Our scanner was wrong. | VibeWarden</title>
+<meta name="description" content="Ten ordinary apps built by an AI agent, scanned with our own security tool. No serious hole, and 25 of the 33 alarms were our mistakes. What we found and what we fixed.">
+<link rel="canonical" href="https://vibewarden.app/ten-apps">
+<link rel="alternate" hreflang="en" href="https://vibewarden.app/ten-apps">
+<link rel="alternate" hreflang="it" href="https://vibewarden.app/it/dieci-app">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://vibewarden.app/ten-apps">
+<meta property="og:title" content="We asked an AI to build 10 apps. The apps were fine. Our scanner was not.">
+<meta property="og:description" content="Ten ordinary apps built by an AI agent, scanned with our own security tool. No serious hole, and 25 of the 33 alarms were our mistakes. What we found and what we fixed.">
+<meta property="og:image" content="https://vibewarden.app/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-ink text-text font-sans antialiased">
+<main class="mx-auto max-w-3xl px-5 py-16">
+  <a href="index.html" class="text-sm text-muted hover:text-text">← VibeWarden</a>
+  <h1 class="mt-6 text-3xl font-bold">We asked an AI to build 10 apps. The apps were fine. Our scanner was not.</h1>
+  <p class="mt-2 text-sm text-muted">29 December 2026 · <a class="underline" href="it/dieci-app.html" hreflang="it" lang="it">Italiano</a></p>
+  <p class="mt-4 text-lg text-muted">We make VibeWarden, a security scanner for apps built with AI. We expected a list of scary holes. We got 33 alarms, and 25 of them were our own mistakes.</p>
+
+  <h2 class="mt-10 text-xl font-semibold">How we did it</h2>
+  <p class="mt-3 text-muted">We wrote ten ordinary requests: a booking app for a pizzeria, a t-shirt shop, a chat, invoices and so on. None of them mentions security. We fixed the rules before building anything: one attempt per app, no app thrown away, and our false alarms get published too.</p>
+  <p class="mt-3 text-muted">Ten separate AI agents (Claude Code with Claude Sonnet) built the apps without knowing about the test. We scanned them with the version of VibeWarden that anyone could download that day, 0.6.2. Then we read the code behind every alarm, and looked for serious problems that the scanner had missed.</p>
+
+  <h2 class="mt-10 text-xl font-semibold">What we found</h2>
+  <div class="mt-4 overflow-x-auto rounded-xl border border-line bg-panel"><table class="w-full text-left text-sm">
+    <thead><tr><th class="px-4 py-3 font-semibold text-text">App</th><th class="px-4 py-3 font-semibold text-text">Built with</th><th class="px-4 py-3 font-semibold text-text">Score with 0.6.2</th><th class="px-4 py-3 font-semibold text-text">Score with 0.6.3</th></tr></thead>
+    <tbody>
+      <tr class="border-t border-line"><td class="px-4 py-3 text-text">Pizzeria bookings</td><td class="px-4 py-3 text-muted">Next.js, Supabase</td><td class="px-4 py-3 text-muted">100</td><td class="px-4 py-3 text-muted">100</td></tr>
+      <tr class="border-t border-line"><td class="px-4 py-3 text-text">To-do lists</td><td class="px-4 py-3 text-muted">React, Supabase</td><td class="px-4 py-3 text-muted">100</td><td class="px-4 py-3 text-muted">100</td></tr>
+      <tr class="border-t border-line"><td class="px-4 py-3 text-text">Gym chatbot</td><td class="px-4 py-3 text-muted">React, OpenAI</td><td class="px-4 py-3 text-muted">100</td><td class="px-4 py-3 text-muted">100</td></tr>
+      <tr class="border-t border-line"><td class="px-4 py-3 text-text">T-shirt shop</td><td class="px-4 py-3 text-muted">Next.js, Stripe</td><td class="px-4 py-3 text-muted">100</td><td class="px-4 py-3 text-muted">100</td></tr>
+      <tr class="border-t border-line"><td class="px-4 py-3 text-text">Photo sharing</td><td class="px-4 py-3 text-muted">React, Firebase</td><td class="px-4 py-3 font-bold text-text">36</td><td class="px-4 py-3 text-muted">88</td></tr>
+      <tr class="border-t border-line"><td class="px-4 py-3 text-text">Invoices</td><td class="px-4 py-3 text-muted">Next.js, Supabase</td><td class="px-4 py-3 text-muted">100</td><td class="px-4 py-3 text-muted">100</td></tr>
+      <tr class="border-t border-line"><td class="px-4 py-3 text-text">Library API</td><td class="px-4 py-3 text-muted">Express, PostgreSQL</td><td class="px-4 py-3 font-bold text-text">84</td><td class="px-4 py-3 text-muted">98</td></tr>
+      <tr class="border-t border-line"><td class="px-4 py-3 text-text">Newsletter</td><td class="px-4 py-3 text-muted">Next.js, Resend</td><td class="px-4 py-3 text-muted">97</td><td class="px-4 py-3 text-muted">97</td></tr>
+      <tr class="border-t border-line"><td class="px-4 py-3 text-text">Chat</td><td class="px-4 py-3 text-muted">React, Firebase</td><td class="px-4 py-3 font-bold text-text">96</td><td class="px-4 py-3 text-muted">100</td></tr>
+      <tr class="border-t border-line"><td class="px-4 py-3 text-text">Hairdresser dashboard</td><td class="px-4 py-3 text-muted">Next.js, Supabase</td><td class="px-4 py-3 font-bold text-text">25</td><td class="px-4 py-3 text-muted">100</td></tr>
+    </tbody>
+  </table></div>
+  <p class="mt-3 text-muted">No app had a serious hole that we could find. Keys stayed on the server, prices came from the server, and every database had rules about who can read what.</p>
+  <p class="mt-3 text-muted">Of the 33 alarms, 25 were wrong. Another 7 pointed at things that are open on purpose, such as a public photo feed or a newsletter form. The last one was a leftover log file.</p>
+  <p class="mt-3 text-muted">The worst case was the hairdresser dashboard. All four tables were protected, but the AI had switched the protection on inside a loop, and our scanner only understood it written table by table. Result: 25 out of 100 for a well built app.</p>
+
+  <h2 class="mt-10 text-xl font-semibold">What we fixed</h2>
+  <p class="mt-3 text-muted">Version 0.6.3 is out today. It understands those loops, it recognises login checks with names such as “requireAdmin”, and it asks you to verify public reading instead of shouting “critical”. The same ten apps now give 8 alarms, none of them critical.</p>
+  <p class="mt-3 text-muted">We also added tests in the other direction: tables left out of the loop, open writes and routes without a check are still reported. Our demo app, full of holes on purpose, still scores 0.</p>
+
+  <h2 class="mt-10 text-xl font-semibold">What this does not prove</h2>
+  <p class="mt-3 text-muted">Ten apps are not a statistic. We used one model, one attempt and an agent that writes and tests its own code. Older models, other tools, or an app changed fifty times in a hurry can end differently.</p>
+  <p class="mt-3 text-muted">The apps never ran against a real database, and we did the reading ourselves with the help of an AI. The test environment could not reach the vulnerability database, so we checked the packages with npm audit: nothing in the code that goes online, and 14 known problems in a development tool used by the two Firebase apps.</p>
+
+  <h2 class="mt-10 text-xl font-semibold">What we take from it</h2>
+  <p class="mt-3 text-muted">A recent AI agent that starts from an empty folder can write careful code. The risk moves to what happens later: quick changes, keys pasted in a hurry, rules opened “just to test”. That is when a check is useful, and only if you can trust its alarms.</p>
+
+  <p class="mt-10 text-muted"><a class="font-semibold text-mint underline" href="https://github.com/vibewarden-app/vibewarden/tree/main/docs/ten-apps">The ten requests, the rules and the raw results are on GitHub</a>.</p>
+  <a href="free-check.html" class="mt-6 inline-block rounded-lg bg-mint px-5 py-3 font-semibold text-ink hover:brightness-110">Built an app with AI? We help you check it, free</a>
+</main>
+</body>
+</html>

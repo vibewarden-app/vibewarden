@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "tool": {
+    "name": "vibewarden",
+    "version": "0.6.2"
+  },
+  "target": "repo",
+  "generatedAt": "2026-12-29T10:58:44.007Z",
+  "project": "hairdresser",
+  "score": 25,
+  "summary": {
+    "critical": 4,
+    "high": 0,
+    "medium": 0,
+    "low": 0
+  },
+  "stats": {
+    "filesScanned": 37,
+    "filesSkipped": 0,
+    "ignored": 0,
+    "gitHistoryScanned": false,
+    "durationMs": 97
+  },
+  "warnings": [
+    {
+      "code": "no-git",
+      "message": "The folder is not a git repository: .env and history checks are limited."
+    },
+    {
+      "code": "osv-unavailable",
+      "message": "Could not reach OSV.dev (fetch failed): dependency vulnerabilities not checked."
+    }
+  ],
+  "findings": [
+    {
+      "ruleId": "SUP001",
+      "severity": "critical",
+      "title": "Supabase table without Row Level Security",
+      "category": "supabase",
+      "risk": "Without RLS anyone with the public key, which is in your site's code, can read and change the whole table straight from the browser. The developer tools are all it takes.",
+      "needsReview": false,
+      "file": "supabase/migrations/20261229000000_init.sql",
+      "line": 4,
+      "evidence": "create table public.customers (",
+      "details": {
+        "table": "public.customers"
+      }
+    },
+    {
+      "ruleId": "SUP001",
+      "severity": "critical",
+      "title": "Supabase table without Row Level Security",
+      "category": "supabase",
+      "risk": "Without RLS anyone with the public key, which is in your site's code, can read and change the whole table straight from the browser. The developer tools are all it takes.",
+      "needsReview": false,
+      "file": "supabase/migrations/20261229000000_init.sql",
+      "line": 14,
+      "evidence": "create table public.appointments (",
+      "details": {
+        "table": "public.appointments"
+      }
+    },
+    {
+      "ruleId": "SUP001",
+      "severity": "critical",
+      "title": "Supabase table without Row Level Security",
+      "category": "supabase",
+      "risk": "Without RLS anyone with the public key, which is in your site's code, can read and change the whole table straight from the browser. The developer tools are all it takes.",
+      "needsReview": false,
+      "file": "supabase/migrations/20261229000000_init.sql",
+      "line": 31,
+      "evidence": "create table public.notes (",
+      "details": {
+        "table": "public.notes"
+      }
+    },
+    {
+      "ruleId": "SUP001",
+      "severity": "critical",
+      "title": "Supabase table without Row Level Security",
+      "category": "supabase",
+      "risk": "Without RLS anyone with the public key, which is in your site's code, can read and change the whole table straight from the browser. The developer tools are all it takes.",
+      "needsReview": false,
+      "file": "supabase/migrations/20261229000000_init.sql",
+      "line": 42,
+      "evidence": "create table public.income_entries (",
+      "details": {
+        "table": "public.income_entries"
+      }
+    }
+  ]
+}

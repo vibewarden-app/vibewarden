@@ -198,7 +198,7 @@ const RULES: RuleMeta[] = [
     title: 'Regole Firebase aperte a tutti',
     severity: 'critical',
     category: 'firebase',
-    risk: 'Le regole permettono a chiunque, anche senza login, di leggere o scrivere i dati. Un malintenzionato può scaricare l\'intero database o riempirlo di dati falsi in pochi minuti.',
+    risk: 'Le regole permettono a chiunque, anche senza login, di leggere o scrivere questi dati. Un malintenzionato può scaricarli tutti, o riempirli di dati falsi, in pochi minuti. La lettura pubblica va bene solo per contenuti che tutti devono vedere, come i post pubblici.',
   },
   {
     id: 'API001',

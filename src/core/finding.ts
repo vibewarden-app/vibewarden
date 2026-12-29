@@ -12,6 +12,8 @@ export interface FindingInput {
   details?: Record<string, string>;
   /** Sostituisce la gravità di default della regola. */
   severity?: Severity;
+  /** Sostituisce il "da verificare" di default della regola. */
+  needsReview?: boolean;
 }
 
 export function makeFinding(ruleId: string, input: FindingInput): Finding {
@@ -22,7 +24,7 @@ export function makeFinding(ruleId: string, input: FindingInput): Finding {
     title: rule.title,
     category: rule.category,
     risk: rule.risk,
-    needsReview: rule.needsReview ?? false,
+    needsReview: input.needsReview ?? rule.needsReview ?? false,
     file: input.file,
     line: input.line,
     commit: input.commit,

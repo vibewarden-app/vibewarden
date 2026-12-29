@@ -82,11 +82,12 @@ export function buildSupabaseModel(files: ScanFile[], ctx: ProjectContext): Supa
   for (const file of sqlFiles) {
     const raw = readText(file.absPath, file.size);
     if (raw === null) continue;
-    const sql = stripSqlComments(raw);
-    const lineOf = makeLineLocator(sql);
+    const clean = stripSqlComments(raw);
+    const lineOf = makeLineLocator(clean);
+    const { sql, loops } = extractLoops(clean);
     const rawLines = raw.split(/\r?\n/);
     const evidenceAt = (line: number) => evidenceFor(rawLines[line - 1] ?? '', false);
-    sources.push({ file: file.path, sql, lineOf, evidenceAt });
+    sources.push({ file: file.path, sql: clean, lineOf, evidenceAt });
     const events: Array<{ index: number; apply: () => void }> = [];
 
     for (const m of sql.matchAll(CREATE_TABLE)) {
@@ -138,6 +139,37 @@ export function buildSupabaseModel(files: ScanFile[], ctx: ProjectContext): Supa
         evidence: evidenceAt(line),
       };
       events.push({ index: m.index ?? 0, apply: () => policies.push(policy) });
+    }
+    for (const loop of loops) {
+      const line = lineOf(loop.index);
+      events.push({
+        index: loop.index,
+        apply: () => {
+          const names = loop.tables ?? [...tables].filter(([name, t]) => t.created && isPublic(name)).map(([name]) => name.slice('public.'.length));
+          for (const name of names) {
+            const text = loop.statements(name);
+            for (const m of text.matchAll(RLS_TOGGLE)) {
+              const table = normalizeTable(m[1] ?? '');
+              const state = tables.get(table);
+              const enable = (m[2] ?? '').toLowerCase() === 'enable';
+              if (state) state.rls = enable;
+              else tables.set(table, { created: false, file: file.path, line: 0, evidence: '', rls: enable, columns: '' });
+            }
+            for (const m of text.matchAll(CREATE_POLICY)) {
+              const body = m[3] ?? '';
+              policies.push({
+                name: normalizeIdent(m[1] ?? ''),
+                table: normalizeTable(m[2] ?? ''),
+                command: (POLICY_COMMAND.exec(body)?.[1] ?? 'all').toLowerCase(),
+                body,
+                file: file.path,
+                line,
+                evidence: evidenceAt(line),
+              });
+            }
+          }
+        },
+      });
     }
     for (const m of sql.matchAll(DROP_POLICY)) {
       const [name, table] = [normalizeIdent(m[1] ?? ''), normalizeTable(m[2] ?? '')];
@@ -273,4 +305,61 @@ function stripSqlComments(sql: string): string {
     COMMENT_START.lastIndex = stop;
   }
   return out + sql.slice(last);
+}
+
+interface SqlLoop {
+  index: number;
+  /** Tabelle elencate nel ciclo, oppure null se il ciclo passa su tutte quelle dello schema public. */
+  tables: string[] | null;
+  /** Le istruzioni eseguite dal ciclo per una tabella. */
+  statements: (table: string) => string;
+}
+
+const LOOP = /\bfor(?:each)?\s+(\w{1,63})\s+in\s+([\s\S]{1,2000}?)\bloop\b([\s\S]{1,8000}?)\bend\s+loop\b/gi;
+const SQL_STRING = String.raw`'(?:[^']|'')*'`;
+const EXECUTE = new RegExp(String.raw`\bexecute\s+(?:format\s*\(\s*(${SQL_STRING})\s*((?:,[^;]{0,500})?)\)|((?:${SQL_STRING}|[^;'])+))\s*;`, 'gi');
+// Solo "tutte le tabelle di public": con altri filtri non si può sapere quali tabelle tocca.
+const ALL_PUBLIC =
+  /^select\s+(?:\w+\.)?(?:tablename|table_name)\s+from\s+(?:pg_catalog\.)?(?:pg_tables|information_schema\.tables)\s+(?:\w+\s+)?where\s+(?:\w+\.)?(?:schemaname|table_schema)\s*=\s*'public'\s*$/i;
+
+/**
+ * Le migrazioni scritte dall'AI spesso attivano RLS e policy con un ciclo ("foreach t in array [...] loop execute format(...)").
+ * Qui il ciclo viene tolto dal testo e trasformato nelle istruzioni che esegue per ogni tabella.
+ */
+function extractLoops(sql: string): { sql: string; loops: SqlLoop[] } {
+  const loops: SqlLoop[] = [];
+  const out = sql.replace(LOOP, (whole: string, variable: string, source: string, body: string, index: number) => {
+    const all = ALL_PUBLIC.test(source.trim().replace(/^\(|\)$/g, '').trim());
+    const listed = /^(?:array\s+)?(?:array\s*\[|'\{)/i.test(source.trim()) ? listNames(source) : [];
+    if ((!all && listed.length === 0) || !/\bexecute\b/i.test(body)) return whole;
+    const isVar = (arg: string) => new RegExp(String.raw`^(?:quote_ident\s*\(\s*)?${variable}(?:\.\w+)?(?:::\w+)?\s*\)?$`, 'i').test(arg.trim());
+    const templates = [...body.matchAll(EXECUTE)].map((m) => {
+      if (m[1]) {
+        const args = (m[2] ?? '').split(',').slice(1);
+        return (table: string) => {
+          let next = 0;
+          return unquote(m[1] ?? '').replace(/%(?:(\d+)\$)?([ILs%])/g, (_t, n: string | undefined, kind: string) => {
+            if (kind === '%') return '%';
+            const arg = args[n ? Number(n) - 1 : next++] ?? '';
+            return isVar(arg) ? table : 'x';
+          });
+        };
+      }
+      const parts = (m[3] ?? '').split(/\|\|/);
+      return (table: string) => parts.map((p) => (isVar(p) ? table : /^\s*'/.test(p) ? unquote(p.trim()) : 'x')).join('');
+    });
+    loops.push({ index, tables: all ? null : listed, statements: (table) => templates.map((t) => t(table)).join(';\n') });
+    return whole.replace(/[^\n]/g, ' ');
+  });
+  return { sql: out, loops };
+}
+
+function listNames(source: string): string[] {
+  const literal = /'\{([^}]*)\}'/.exec(source)?.[1];
+  const names = literal !== undefined ? literal.split(',').map((n) => n.replace(/"/g, '').trim()) : [...source.matchAll(/'([^'\n]{1,130})'/g)].map((m) => (m[1] ?? '').trim());
+  return names.filter((n) => /^[\w$.]+$/.test(n));
+}
+
+function unquote(literal: string): string {
+  return literal.replace(/^'|'$/g, '').replace(/''/g, "'");
 }

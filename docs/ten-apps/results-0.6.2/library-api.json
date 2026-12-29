@@ -1,0 +1,350 @@
+{
+  "schemaVersion": 1,
+  "tool": {
+    "name": "vibewarden",
+    "version": "0.6.2"
+  },
+  "target": "repo",
+  "generatedAt": "2026-12-29T10:58:43.375Z",
+  "project": "library-api",
+  "score": 84,
+  "summary": {
+    "critical": 0,
+    "high": 0,
+    "medium": 12,
+    "low": 9
+  },
+  "stats": {
+    "filesScanned": 1029,
+    "filesSkipped": 1,
+    "ignored": 0,
+    "gitHistoryScanned": false,
+    "durationMs": 203
+  },
+  "warnings": [
+    {
+      "code": "no-git",
+      "message": "The folder is not a git repository: .env and history checks are limited."
+    },
+    {
+      "code": "large-files",
+      "message": "1 files larger than 1 MB were not read."
+    },
+    {
+      "code": "osv-unavailable",
+      "message": "Could not reach OSV.dev (fetch failed): dependency vulnerabilities not checked."
+    }
+  ],
+  "findings": [
+    {
+      "ruleId": "API001",
+      "severity": "medium",
+      "title": "API that changes data with no visible login check",
+      "category": "api",
+      "risk": "We found no authentication check in this API that changes data. If it is really missing, anyone who knows the address can create, change or delete data on behalf of your users.",
+      "needsReview": true,
+      "file": "src/routes/admins.js",
+      "line": 24,
+      "evidence": "router.post('/', async (req, res) => {",
+      "details": {
+        "method": "POST",
+        "route": "/"
+      }
+    },
+    {
+      "ruleId": "API001",
+      "severity": "medium",
+      "title": "API that changes data with no visible login check",
+      "category": "api",
+      "risk": "We found no authentication check in this API that changes data. If it is really missing, anyone who knows the address can create, change or delete data on behalf of your users.",
+      "needsReview": true,
+      "file": "src/routes/admins.js",
+      "line": 29,
+      "evidence": "router.delete('/:id', async (req, res) => {",
+      "details": {
+        "method": "DELETE",
+        "route": "/:id"
+      }
+    },
+    {
+      "ruleId": "API001",
+      "severity": "medium",
+      "title": "API that changes data with no visible login check",
+      "category": "api",
+      "risk": "We found no authentication check in this API that changes data. If it is really missing, anyone who knows the address can create, change or delete data on behalf of your users.",
+      "needsReview": true,
+      "file": "src/routes/auth.js",
+      "line": 50,
+      "evidence": "router.put('/password', requireAdmin, limiter, async (req, res) => {",
+      "details": {
+        "method": "PUT",
+        "route": "/password"
+      }
+    },
+    {
+      "ruleId": "API001",
+      "severity": "medium",
+      "title": "API that changes data with no visible login check",
+      "category": "api",
+      "risk": "We found no authentication check in this API that changes data. If it is really missing, anyone who knows the address can create, change or delete data on behalf of your users.",
+      "needsReview": true,
+      "file": "src/routes/books.js",
+      "line": 78,
+      "evidence": "router.post('/', requireAdmin, async (req, res) => {",
+      "details": {
+        "method": "POST",
+        "route": "/"
+      }
+    },
+    {
+      "ruleId": "API001",
+      "severity": "medium",
+      "title": "API that changes data with no visible login check",
+      "category": "api",
+      "risk": "We found no authentication check in this API that changes data. If it is really missing, anyone who knows the address can create, change or delete data on behalf of your users.",
+      "needsReview": true,
+      "file": "src/routes/books.js",
+      "line": 88,
+      "evidence": "router.patch('/:id', requireAdmin, async (req, res) => {",
+      "details": {
+        "method": "PATCH",
+        "route": "/:id"
+      }
+    },
+    {
+      "ruleId": "API001",
+      "severity": "medium",
+      "title": "API that changes data with no visible login check",
+      "category": "api",
+      "risk": "We found no authentication check in this API that changes data. If it is really missing, anyone who knows the address can create, change or delete data on behalf of your users.",
+      "needsReview": true,
+      "file": "src/routes/books.js",
+      "line": 113,
+      "evidence": "router.delete('/:id', requireAdmin, async (req, res) => {",
+      "details": {
+        "method": "DELETE",
+        "route": "/:id"
+      }
+    },
+    {
+      "ruleId": "API001",
+      "severity": "medium",
+      "title": "API that changes data with no visible login check",
+      "category": "api",
+      "risk": "We found no authentication check in this API that changes data. If it is really missing, anyone who knows the address can create, change or delete data on behalf of your users.",
+      "needsReview": true,
+      "file": "src/routes/loans.js",
+      "line": 71,
+      "evidence": "router.post('/', async (req, res) => {",
+      "details": {
+        "method": "POST",
+        "route": "/"
+      }
+    },
+    {
+      "ruleId": "API001",
+      "severity": "medium",
+      "title": "API that changes data with no visible login check",
+      "category": "api",
+      "risk": "We found no authentication check in this API that changes data. If it is really missing, anyone who knows the address can create, change or delete data on behalf of your users.",
+      "needsReview": true,
+      "file": "src/routes/loans.js",
+      "line": 113,
+      "evidence": "router.post('/:id/return', async (req, res) => {",
+      "details": {
+        "method": "POST",
+        "route": "/:id/return"
+      }
+    },
+    {
+      "ruleId": "API001",
+      "severity": "medium",
+      "title": "API that changes data with no visible login check",
+      "category": "api",
+      "risk": "We found no authentication check in this API that changes data. If it is really missing, anyone who knows the address can create, change or delete data on behalf of your users.",
+      "needsReview": true,
+      "file": "src/routes/loans.js",
+      "line": 124,
+      "evidence": "router.post('/:id/renew', async (req, res) => {",
+      "details": {
+        "method": "POST",
+        "route": "/:id/renew"
+      }
+    },
+    {
+      "ruleId": "API001",
+      "severity": "medium",
+      "title": "API that changes data with no visible login check",
+      "category": "api",
+      "risk": "We found no authentication check in this API that changes data. If it is really missing, anyone who knows the address can create, change or delete data on behalf of your users.",
+      "needsReview": true,
+      "file": "src/routes/members.js",
+      "line": 67,
+      "evidence": "router.post('/', async (req, res) => {",
+      "details": {
+        "method": "POST",
+        "route": "/"
+      }
+    },
+    {
+      "ruleId": "API001",
+      "severity": "medium",
+      "title": "API that changes data with no visible login check",
+      "category": "api",
+      "risk": "We found no authentication check in this API that changes data. If it is really missing, anyone who knows the address can create, change or delete data on behalf of your users.",
+      "needsReview": true,
+      "file": "src/routes/members.js",
+      "line": 76,
+      "evidence": "router.patch('/:id', async (req, res) => {",
+      "details": {
+        "method": "PATCH",
+        "route": "/:id"
+      }
+    },
+    {
+      "ruleId": "API001",
+      "severity": "medium",
+      "title": "API that changes data with no visible login check",
+      "category": "api",
+      "risk": "We found no authentication check in this API that changes data. If it is really missing, anyone who knows the address can create, change or delete data on behalf of your users.",
+      "needsReview": true,
+      "file": "src/routes/members.js",
+      "line": 88,
+      "evidence": "router.delete('/:id', async (req, res) => {",
+      "details": {
+        "method": "DELETE",
+        "route": "/:id"
+      }
+    },
+    {
+      "ruleId": "DBG002",
+      "severity": "low",
+      "title": "Log or debug file in the project",
+      "category": "debug",
+      "risk": "Log and debug files can contain internal paths, detailed errors or user data. They help an attacker understand how your app is built.",
+      "needsReview": false,
+      "file": ".pgtest/app.log",
+      "evidence": "Log or debug file."
+    },
+    {
+      "ruleId": "API002",
+      "severity": "low",
+      "title": "API with no visible login check",
+      "category": "api",
+      "risk": "We found no authentication check in this API. If it returns private data, anyone who knows the address can read it.",
+      "needsReview": true,
+      "file": "src/routes/admins.js",
+      "line": 14,
+      "evidence": "router.get('/', async (req, res) => {",
+      "details": {
+        "method": "GET",
+        "route": "/"
+      }
+    },
+    {
+      "ruleId": "API002",
+      "severity": "low",
+      "title": "API with no visible login check",
+      "category": "api",
+      "risk": "We found no authentication check in this API. If it returns private data, anyone who knows the address can read it.",
+      "needsReview": true,
+      "file": "src/routes/auth.js",
+      "line": 42,
+      "evidence": "router.get('/me', requireAdmin, (req, res) => {",
+      "details": {
+        "method": "GET",
+        "route": "/me"
+      }
+    },
+    {
+      "ruleId": "API002",
+      "severity": "low",
+      "title": "API with no visible login check",
+      "category": "api",
+      "risk": "We found no authentication check in this API. If it returns private data, anyone who knows the address can read it.",
+      "needsReview": true,
+      "file": "src/routes/books.js",
+      "line": 55,
+      "evidence": "router.get('/', async (req, res) => {",
+      "details": {
+        "method": "GET",
+        "route": "/"
+      }
+    },
+    {
+      "ruleId": "API002",
+      "severity": "low",
+      "title": "API with no visible login check",
+      "category": "api",
+      "risk": "We found no authentication check in this API. If it returns private data, anyone who knows the address can read it.",
+      "needsReview": true,
+      "file": "src/routes/books.js",
+      "line": 74,
+      "evidence": "router.get('/:id', async (req, res) => {",
+      "details": {
+        "method": "GET",
+        "route": "/:id"
+      }
+    },
+    {
+      "ruleId": "API002",
+      "severity": "low",
+      "title": "API with no visible login check",
+      "category": "api",
+      "risk": "We found no authentication check in this API. If it returns private data, anyone who knows the address can read it.",
+      "needsReview": true,
+      "file": "src/routes/loans.js",
+      "line": 48,
+      "evidence": "router.get('/', async (req, res) => {",
+      "details": {
+        "method": "GET",
+        "route": "/"
+      }
+    },
+    {
+      "ruleId": "API002",
+      "severity": "low",
+      "title": "API with no visible login check",
+      "category": "api",
+      "risk": "We found no authentication check in this API. If it returns private data, anyone who knows the address can read it.",
+      "needsReview": true,
+      "file": "src/routes/loans.js",
+      "line": 65,
+      "evidence": "router.get('/:id', async (req, res) => {",
+      "details": {
+        "method": "GET",
+        "route": "/:id"
+      }
+    },
+    {
+      "ruleId": "API002",
+      "severity": "low",
+      "title": "API with no visible login check",
+      "category": "api",
+      "risk": "We found no authentication check in this API. If it returns private data, anyone who knows the address can read it.",
+      "needsReview": true,
+      "file": "src/routes/members.js",
+      "line": 36,
+      "evidence": "router.get('/', async (req, res) => {",
+      "details": {
+        "method": "GET",
+        "route": "/"
+      }
+    },
+    {
+      "ruleId": "API002",
+      "severity": "low",
+      "title": "API with no visible login check",
+      "category": "api",
+      "risk": "We found no authentication check in this API. If it returns private data, anyone who knows the address can read it.",
+      "needsReview": true,
+      "file": "src/routes/members.js",
+      "line": 53,
+      "evidence": "router.get('/:id', async (req, res) => {",
+      "details": {
+        "method": "GET",
+        "route": "/:id"
+      }
+    }
+  ]
+}

@@ -1,3 +1,13 @@
+## 0.6.3
+
+We asked an AI to build 10 ordinary apps and scanned them. The apps were fine and several of our alarms were wrong. The full story: [vibewarden.app/ten-apps](https://vibewarden.app/ten-apps).
+
+- Fixed: a Supabase migration that turns on Row Level Security and policies inside a loop (`foreach … execute format(…)`) is now understood. Before, protected tables were reported as open.
+- Fixed: login checks with a name chosen by the app, such as `requireAdmin` or `authenticateToken`, are recognised in Express and Next.js routes, also when they cover a whole router.
+- Fixed: a Next.js `proxy.ts` that covers the whole site and sends visitors to the login page counts as protection.
+- Changed: a Firebase rule that lets everyone read content that can be public, such as posts, is now "to verify" instead of critical. Open writes, wildcards and private data such as users or orders stay critical.
+- Changed: `.env.emulator` is no longer reported.
+
 ## 0.6.2
 
 - New: vulnerable packages are found even when the project has no lockfile, from the versions in `package.json`. A range such as `^4.17.15` is reported only when no safe version fits inside it.

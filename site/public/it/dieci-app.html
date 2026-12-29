@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abbiamo fatto creare 10 app a un'AI e le abbiamo controllate. Sbagliava il nostro scanner. | VibeWarden</title>
+<meta name="description" content="Dieci app normali create da un agente AI, controllate con il nostro strumento. Nessun buco grave, e 25 allarmi su 33 erano errori nostri. Cosa abbiamo trovato e cosa abbiamo corretto.">
+<link rel="canonical" href="https://vibewarden.app/it/dieci-app">
+<link rel="alternate" hreflang="en" href="https://vibewarden.app/ten-apps">
+<link rel="alternate" hreflang="it" href="https://vibewarden.app/it/dieci-app">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://vibewarden.app/it/dieci-app">
+<meta property="og:title" content="Abbiamo fatto creare 10 app a un'AI. Le app andavano bene. Il nostro scanner no.">
+<meta property="og:description" content="Dieci app normali create da un agente AI, controllate con il nostro strumento. Nessun buco grave, e 25 allarmi su 33 erano errori nostri. Cosa abbiamo trovato e cosa abbiamo corretto.">
+<meta property="og:image" content="https://vibewarden.app/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body class="bg-ink text-text font-sans antialiased">
+<main class="mx-auto max-w-3xl px-5 py-16">
+  <a href="index.html" class="text-sm text-muted hover:text-text">← VibeWarden</a>
+  <h1 class="mt-6 text-3xl font-bold">Abbiamo fatto creare 10 app a un'AI. Le app andavano bene. Il nostro scanner no.</h1>
+  <p class="mt-2 text-sm text-muted">29 dicembre 2026 · <a class="underline" href="../ten-apps.html" hreflang="en" lang="en">English</a></p>
+  <p class="mt-4 text-lg text-muted">Facciamo VibeWarden, uno scanner di sicurezza per app create con l'AI. Ci aspettavamo un elenco di buchi spaventosi. Sono usciti 33 allarmi, e 25 erano errori nostri.</p>
+
+  <h2 class="mt-10 text-xl font-semibold">Come abbiamo fatto</h2>
+  <p class="mt-3 text-muted">Abbiamo scritto dieci richieste normali: prenotazioni per una pizzeria, un negozio di magliette, una chat, fatture e così via. Nessuna parla di sicurezza. Le regole le abbiamo fissate prima di iniziare: un solo tentativo per app, nessuna app scartata, e si pubblicano anche i nostri falsi allarmi.</p>
+  <p class="mt-3 text-muted">Dieci agenti AI separati (Claude Code con Claude Sonnet) hanno creato le app senza sapere della prova. Le abbiamo controllate con la versione di VibeWarden che chiunque poteva scaricare quel giorno, la 0.6.2. Poi abbiamo letto il codice dietro ogni allarme, e cercato problemi gravi sfuggiti allo scanner.</p>
+
+  <h2 class="mt-10 text-xl font-semibold">Cosa abbiamo trovato</h2>
+  <div class="mt-4 overflow-x-auto rounded-xl border border-line bg-panel"><table class="w-full text-left text-sm">
+    <thead><tr><th class="px-4 py-3 font-semibold text-text">App</th><th class="px-4 py-3 font-semibold text-text">Creata con</th><th class="px-4 py-3 font-semibold text-text">Punteggio con la 0.6.2</th><th class="px-4 py-3 font-semibold text-text">Punteggio con la 0.6.3</th></tr></thead>
+    <tbody>
+      <tr class="border-t border-line"><td class="px-4 py-3 text-text">Prenotazioni pizzeria</td><td class="px-4 py-3 text-muted">Next.js, Supabase</td><td class="px-4 py-3 text-muted">100</td><td class="px-4 py-3 text-muted">100</td></tr>
+      <tr class="border-t border-line"><td class="px-4 py-3 text-text">Liste di cose da fare</td><td class="px-4 py-3 text-muted">React, Supabase</td><td class="px-4 py-3 text-muted">100</td><td class="px-4 py-3 text-muted">100</td></tr>
+      <tr class="border-t border-line"><td class="px-4 py-3 text-text">Chatbot per palestra</td><td class="px-4 py-3 text-muted">React, OpenAI</td><td class="px-4 py-3 text-muted">100</td><td class="px-4 py-3 text-muted">100</td></tr>
+      <tr class="border-t border-line"><td class="px-4 py-3 text-text">Negozio di magliette</td><td class="px-4 py-3 text-muted">Next.js, Stripe</td><td class="px-4 py-3 text-muted">100</td><td class="px-4 py-3 text-muted">100</td></tr>
+      <tr class="border-t border-line"><td class="px-4 py-3 text-text">Condivisione di foto</td><td class="px-4 py-3 text-muted">React, Firebase</td><td class="px-4 py-3 font-bold text-text">36</td><td class="px-4 py-3 text-muted">88</td></tr>
+      <tr class="border-t border-line"><td class="px-4 py-3 text-text">Fatture</td><td class="px-4 py-3 text-muted">Next.js, Supabase</td><td class="px-4 py-3 text-muted">100</td><td class="px-4 py-3 text-muted">100</td></tr>
+      <tr class="border-t border-line"><td class="px-4 py-3 text-text">API per biblioteca</td><td class="px-4 py-3 text-muted">Express, PostgreSQL</td><td class="px-4 py-3 font-bold text-text">84</td><td class="px-4 py-3 text-muted">98</td></tr>
+      <tr class="border-t border-line"><td class="px-4 py-3 text-text">Newsletter</td><td class="px-4 py-3 text-muted">Next.js, Resend</td><td class="px-4 py-3 text-muted">97</td><td class="px-4 py-3 text-muted">97</td></tr>
+      <tr class="border-t border-line"><td class="px-4 py-3 text-text">Chat</td><td class="px-4 py-3 text-muted">React, Firebase</td><td class="px-4 py-3 font-bold text-text">96</td><td class="px-4 py-3 text-muted">100</td></tr>
+      <tr class="border-t border-line"><td class="px-4 py-3 text-text">Gestionale parrucchiere</td><td class="px-4 py-3 text-muted">Next.js, Supabase</td><td class="px-4 py-3 font-bold text-text">25</td><td class="px-4 py-3 text-muted">100</td></tr>
+    </tbody>
+  </table></div>
+  <p class="mt-3 text-muted">In nessuna app abbiamo trovato un buco grave. Le chiavi restavano sul server, i prezzi venivano dal server e ogni database aveva regole su chi può leggere cosa.</p>
+  <p class="mt-3 text-muted">Dei 33 allarmi, 25 erano sbagliati. Altri 7 indicavano cose aperte apposta, come una galleria di foto pubblica o il modulo di una newsletter. L'ultimo era un file di log dimenticato.</p>
+  <p class="mt-3 text-muted">Il caso peggiore è stato il gestionale del parrucchiere. Tutte e quattro le tabelle erano protette, ma l'AI aveva attivato la protezione con un ciclo, e il nostro scanner la capiva solo se scritta tabella per tabella. Risultato: 25 su 100 a un'app fatta bene.</p>
+
+  <h2 class="mt-10 text-xl font-semibold">Cosa abbiamo corretto</h2>
+  <p class="mt-3 text-muted">La versione 0.6.3 esce oggi. Capisce quei cicli, riconosce i controlli di accesso con nomi come “requireAdmin”, e sulla lettura pubblica chiede di verificare invece di gridare “critico”. Le stesse dieci app ora danno 8 allarmi, nessuno critico.</p>
+  <p class="mt-3 text-muted">Abbiamo aggiunto anche i test nel verso opposto: tabelle lasciate fuori dal ciclo, scritture aperte e pagine senza controllo vengono ancora segnalate. La nostra app dimostrativa, piena di buchi apposta, prende ancora 0.</p>
+
+  <h2 class="mt-10 text-xl font-semibold">Cosa non dimostra</h2>
+  <p class="mt-3 text-muted">Dieci app non sono una statistica. Abbiamo usato un solo modello, un solo tentativo e un agente che scrive e prova il proprio codice. Con modelli più vecchi, altri strumenti o un'app modificata cinquanta volte di fretta può finire diversamente.</p>
+  <p class="mt-3 text-muted">Le app non hanno mai girato con un database vero, e la lettura l'abbiamo fatta noi, con l'aiuto di un'AI. L'ambiente di prova non raggiungeva l'archivio delle vulnerabilità, quindi abbiamo controllato i pacchetti con npm audit: niente nel codice che va online, e 14 problemi noti in uno strumento di sviluppo usato dalle due app Firebase.</p>
+
+  <h2 class="mt-10 text-xl font-semibold">Cosa ne ricaviamo</h2>
+  <p class="mt-3 text-muted">Un agente AI recente che parte da una cartella vuota può scrivere codice attento. Il rischio si sposta a dopo: modifiche veloci, chiavi incollate di fretta, regole aperte “solo per provare”. È lì che un controllo serve, e solo se dei suoi allarmi ti puoi fidare.</p>
+
+  <p class="mt-10 text-muted"><a class="font-semibold text-mint underline" href="https://github.com/vibewarden-app/vibewarden/tree/main/docs/ten-apps">Le dieci richieste, le regole e i risultati grezzi sono su GitHub</a>.</p>
+  <a href="controllo-gratis.html" class="mt-6 inline-block rounded-lg bg-mint px-5 py-3 font-semibold text-ink hover:brightness-110">Hai creato un'app con l'AI? Ti aiutiamo a controllarla, gratis</a>
+</main>
+</body>
+</html>

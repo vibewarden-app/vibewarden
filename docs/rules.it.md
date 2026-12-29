@@ -75,7 +75,7 @@ Gravità: **critica** (da correggere subito), **alta**, **media**, **bassa**. Il
 
 | ID | Problema | Gravità | Cosa può fare un malintenzionato |
 |---|---|---|---|
-| FIR001 | Regole Firebase aperte a tutti | critica | Le regole permettono a chiunque, anche senza login, di leggere o scrivere i dati. Un malintenzionato può scaricare l'intero database o riempirlo di dati falsi in pochi minuti. |
+| FIR001 | Regole Firebase aperte a tutti | critica | Le regole permettono a chiunque, anche senza login, di leggere o scrivere questi dati. Un malintenzionato può scaricarli tutti, o riempirli di dati falsi, in pochi minuti. La lettura pubblica va bene solo per contenuti che tutti devono vedere, come i post pubblici. |
 | FIR101 | Regole Firebase in "modalità test" | alta | Le regole permettono a chiunque di leggere e scrivere fino a una certa data: è la configurazione di prova creata da Firebase. Fino alla scadenza il database è aperto a tutti, dopo l'app smette di funzionare. |
 | FIR102 | Regola Firebase che permette di scrivere ovunque | alta | La regola con {document=**} vale per tutti i documenti di tutte le collezioni. Permettere la scrittura lì rende inutili le condizioni scritte per le singole collezioni, perché in Firebase basta una regola che dice sì. |
 | FIR103 | Regola Firebase che si fida di qualsiasi utente loggato _(da verificare)_ | media | La regola controlla solo che l'utente abbia fatto login, non chi è. Chiunque crei un account sulla tua app (spesso basta un'email) può leggere o modificare i dati di tutti. |

@@ -5,9 +5,9 @@ import { makeFinding } from '../core/finding.ts';
 import type { Finding, ScanFile } from '../core/types.ts';
 
 const ENV_NAME = /^(?:\.env(?:\.[\w.-]+)?|[\w.-]+\.env)$/;
-const ENV_TEMPLATE = /\.(?:example|sample|template|dist|defaults?)$/i;
+const ENV_TEMPLATE = /\.(?:example|sample|template|dist|defaults?|emulator)$/i;
 
-/** .env, .env.local, production.env… ma non .env.example e simili, che sono modelli da committare. */
+/** .env, .env.local, production.env… ma non .env.example e simili (modelli da committare) né .env.emulator (valori finti per l'emulatore Firebase). */
 export function isEnvFileName(basename: string): boolean {
   return ENV_NAME.test(basename) && !ENV_TEMPLATE.test(basename);
 }

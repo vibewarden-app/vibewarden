@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "tool": {
+    "name": "vibewarden",
+    "version": "0.6.2"
+  },
+  "target": "repo",
+  "generatedAt": "2026-12-29T11:00:12.751Z",
+  "project": "invoices",
+  "score": 100,
+  "summary": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 1
+  },
+  "stats": {
+    "filesScanned": 46,
+    "filesSkipped": 0,
+    "ignored": 0,
+    "gitHistoryScanned": false,
+    "durationMs": 93
+  },
+  "warnings": [
+    {
+      "code": "no-git",
+      "message": "The folder is not a git repository: .env and history checks are limited."
+    },
+    {
+      "code": "osv-unavailable",
+      "message": "Could not reach OSV.dev (fetch failed): dependency vulnerabilities not checked."
+    }
+  ],
+  "findings": [
+    {
+      "ruleId": "API002",
+      "severity": "low",
+      "title": "API with no visible login check",
+      "category": "api",
+      "risk": "We found no authentication check in this API. If it returns private data, anyone who knows the address can read it.",
+      "needsReview": true,
+      "file": "src/app/(app)/invoices/[id]/pdf/route.ts",
+      "line": 4,
+      "evidence": "export async function GET(_: Request, { params }: RouteContext<\"/invoices/[id]/pdf\">) {",
+      "details": {
+        "method": "GET",
+        "route": "/invoices/[id]/pdf"
+      }
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ProjectContext } from '../src/core/types.ts';
 import { checkFirebaseAdvanced } from '../src/pro/rules/firebase-advanced.ts';
-import { checkApiRoutes } from '../src/rules/api.ts';
+import { checkApiRoutes, middlewareProtectsApi } from '../src/rules/api.ts';
 import { checkCors } from '../src/rules/cors.ts';
 import { checkDebugByName, checkDebugContent } from '../src/rules/debug.ts';
 import { isEnvFileName } from '../src/rules/env.ts';
@@ -63,6 +63,20 @@ describe('Firebase', () => {
     expect(rules('allow read: if request.auth.uid == userId;\nallow write: if false;\n// allow write: if true;').free).toEqual([]);
     expect(rules('allow read: if true && request.auth != null;').free).toEqual([]);
   });
+  it('lettura pubblica: da verificare se il contenuto può essere pubblico, critica per dati privati, wildcard e scrittura', () => {
+    const level = (text: string) => {
+      const content = `rules_version = '2';\nservice cloud.firestore {\n match /databases/{database}/documents {\n${text}\n }\n}`;
+      return checkFirebaseRules(scanFile('firestore.rules'), lines(content), content).map((f) => `${f.severity}${f.needsReview ? ' ?' : ''}`);
+    };
+    expect(level('match /posts/{id} {\n  allow read: if true;\n}')).toEqual(['high ?']);
+    expect(level('match /posts/{id} {\n  allow read: if true;\n  match /comments/{c} {\n    allow read: if true;\n  }\n}')).toEqual(['high ?', 'high ?']);
+    expect(level('match /posts/{id} {\n  allow read, write: if true;\n}')).toEqual(['critical']);
+    expect(level('match /posts/{id} {\n  allow create: if true;\n}')).toEqual(['critical']);
+    expect(level('match /users/{id} {\n  allow read: if true;\n}')).toEqual(['critical']);
+    expect(level('match /posts/{id} {\n  allow write: if false;\n}\nmatch /orders/{id} { allow read: if true; }')).toEqual(['critical']);
+    expect(level('match /{document=**} {\n  allow read: if true;\n}')).toEqual(['critical']);
+    expect(level('allow read: if true;')).toEqual(['critical']);
+  });
   it('Realtime Database aperto = FIR001', () => {
     const json = '{ "rules": { ".read": true, ".write": "auth != null" } }';
     expect(ids(checkFirebaseRules(scanFile('database.rules.json'), [json], json))).toEqual(['FIR001']);
@@ -123,6 +137,24 @@ describe('API senza autenticazione (euristica)', () => {
     const code = "app.post('/api/a', (req, res) => {});\napp.post('/api/b', requireAuth, (req, res) => {});";
     expect(api('server.js', code).map((f) => f.details?.route)).toEqual(['/api/a']);
   });
+  it('controlli con il nome scelto dall\'app: middleware nella route o router.use senza percorso', () => {
+    expect(api('routes/books.js', "router.post('/', requireAdmin, async (req, res) => {});\nrouter.delete('/:id', authenticateToken, (req, res) => {});\nrouter.put('/:id', isAdmin, (req, res) => {});")).toEqual([]);
+    expect(api('routes/admins.js', "router.use(requireAdmin);\nrouter.post('/', async (req, res) => {});")).toEqual([]);
+    expect(api('app/api/orders/route.ts', "import { requireAdmin } from '@/lib/guard';\nexport async function POST() { await requireAdmin(); }")).toEqual([]);
+  });
+  it('proxy.ts di Next.js che copre tutto il sito protegge anche le route, se non esclude api e se respinge', () => {
+    const proxy = (matcher: string, end = "return NextResponse.redirect(new URL('/login', request.url));") => `const { data } = await supabase.auth.getClaims();\n${end}\nexport const config = { matcher: ["${matcher}"] };`;
+    expect(middlewareProtectsApi(proxy('/((?!_next/static|favicon.ico).*)'))).toBe(true);
+    expect(middlewareProtectsApi(proxy('/((?!api|_next/static).*)'))).toBe(false);
+    expect(middlewareProtectsApi(proxy('/((?!_next/static).*)', 'return response;'))).toBe(false);
+    expect(middlewareProtectsApi(proxy('/dashboard/:path*'))).toBe(false);
+  });
+  it('restano segnalate: route prima di router.use, router.use con percorso, funzioni che non controllano chi è', () => {
+    expect(ids(api('a.js', "router.post('/open', (req, res) => {});\nrouter.use(requireAdmin);\nrouter.post('/closed', (req, res) => {});"))).toEqual(['API001']);
+    expect(ids(api('a.js', "router.use('/admin', requireAdmin);\nrouter.post('/items', (req, res) => {});"))).toEqual(['API001']);
+    expect(ids(api('a.js', "router.post('/users', (req, res) => {\n  validateUserInput(req.body);\n  db.insert({ isAdmin: false });\n});"))).toEqual(['API001']);
+    expect(ids(api('app/api/orders/route.ts', "import { requireAdmin } from '@/lib/guard';\nexport async function POST() {}"))).toEqual(['API001']);
+  });
   it('file di test ignorati', () => expect(api('test/api.test.ts', "app.post('/x', (req, res) => {})")).toEqual([]));
 });
 
@@ -146,6 +178,22 @@ describe('Supabase (migrazioni)', () => {
     const r = await runScan({ root: later.dir, history: false, offline: true, userAgent: 't', pro: false });
     later.cleanup();
     expect(r.findings).toEqual([]);
+  });
+  it('RLS e policy attivate con un ciclo (foreach, execute format, concatenazione, pg_tables)', async () => {
+    const T = 'create table public.a (id int, owner_id uuid);\ncreate table public.b (id int, owner_id uuid);\n';
+    const loop = (list: string, body: string) => `${T}do $$ declare t text; begin\nforeach t in array ${list} loop\n${body}\nend loop; end $$;`;
+    const policy = "execute format('create policy \"own\" on public.%I for all to authenticated using (auth.uid() = owner_id)', t);";
+    expect(await scan(loop("array['a', 'b']", `execute format('alter table public.%I enable row level security', t);\n${policy}`), true)).toEqual([]);
+    expect(await scan(loop("'{a,b}'::text[]", "execute 'alter table public.' || quote_ident(t) || ' enable row level security';"))).toEqual([]);
+    expect(await scan(`${T}do $$ declare r record; begin\nfor r in select tablename from pg_tables where schemaname = 'public' loop\nexecute format('alter table public.%I enable row level security', r.tablename);\nend loop; end $$;`)).toEqual([]);
+  });
+  it('ciclo che non protegge tutto: le tabelle escluse e le policy aperte restano segnalate', async () => {
+    const T = 'create table public.a (id int);\ncreate table public.b (id int);\n';
+    const rls = "execute format('alter table public.%I enable row level security', t);";
+    expect(await scan(`${T}do $$ declare t text; begin foreach t in array array['a'] loop ${rls} end loop; end $$;`)).toEqual(['SUP001 public.b']);
+    expect(await scan(`${T}do $$ declare t text; begin foreach t in array array['a','b'] loop execute format('grant all on public.%I to anon', t); end loop; end $$;`)).toEqual(['SUP001 public.a', 'SUP001 public.b']);
+    expect(await scan(`${T}do $$ declare t text; begin foreach t in array array['a','b'] loop ${rls} execute format('create policy p on public.%I for all using (true)', t); end loop; end $$;`)).toEqual(['SUP002 public.a']); // stessa riga di codice: una segnalazione sola
+    expect(await scan(`${T}do $$ declare r record; begin for r in select tablename from pg_tables where schemaname = 'public' and tablename like 'x%' loop execute format('alter table public.%I enable row level security', r.tablename); end loop; end $$;`)).toEqual(['SUP001 public.a', 'SUP001 public.b']);
   });
   it('RLS disattivata dopo essere stata attivata = SUP001', async () => {
     expect(await scan('create table t (id int);\nalter table t enable row level security;\nalter table t disable row level security;')).toEqual(['SUP001 public.t']);

@@ -75,7 +75,7 @@ Severity: **critical** (fix right away), **high**, **medium**, **low**. The scor
 
 | ID | Problem | Severity | What an attacker can do |
 |---|---|---|---|
-| FIR001 | Firebase rules open to everyone | critical | The rules let anyone, even without logging in, read or write the data. An attacker can download your whole database or flood it with fake data in minutes. |
+| FIR001 | Firebase rules open to everyone | critical | The rules let anyone, even without logging in, read or write this data. An attacker can download all of it, or flood it with fake data, in minutes. Public reading is fine only for content that everyone is meant to see, such as public posts. |
 | FIR101 | Firebase rules in "test mode" | high | The rules let anyone read and write until a certain date: it is the trial setup Firebase creates. Until it expires the database is open to everyone; after that, the app stops working. |
 | FIR102 | Firebase rule that allows writing everywhere | high | The rule with {document=**} applies to every document in every collection. Allowing writes there makes the conditions written for individual collections useless, because in Firebase one rule that says yes is enough. |
 | FIR103 | Firebase rule that trusts any logged-in user _(to verify)_ | medium | The rule only checks that the user is logged in, not who they are. Anyone who creates an account on your app (often just an email) can read or change everyone's data. |
