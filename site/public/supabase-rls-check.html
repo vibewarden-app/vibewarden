@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to check if your Supabase tables are open | VibeWarden</title>
+<meta name="description" content="Copy three short queries into the Supabase SQL editor to see which tables anyone can read, then close them with Row Level Security. Takes about five minutes.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://vibewarden.app/supabase-rls-check">
+<meta property="og:title" content="How to check if your Supabase tables are open to everyone">
+<meta property="og:description" content="Copy three short queries into the Supabase SQL editor to see which tables anyone can read, then close them with Row Level Security. Takes about five minutes.">
+<meta property="og:image" content="https://vibewarden.app/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="styles.css">
+<link rel="canonical" href="https://vibewarden.app/supabase-rls-check">
+<link rel="alternate" hreflang="en" href="https://vibewarden.app/supabase-rls-check">
+<link rel="alternate" hreflang="it" href="https://vibewarden.app/it/controllo-supabase">
+<link rel="alternate" hreflang="x-default" href="https://vibewarden.app/supabase-rls-check">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to check if your Supabase tables are open to everyone", "description": "Copy three short queries into the Supabase SQL editor to see which tables anyone can read, then close them with Row Level Security. Takes about five minutes.", "inLanguage": "en", "datePublished": "2026-12-30", "mainEntityOfPage": "https://vibewarden.app/supabase-rls-check", "author": {"@type": "Organization", "name": "VibeWarden", "url": "https://vibewarden.app/"}, "publisher": {"@type": "Organization", "name": "VibeWarden", "url": "https://vibewarden.app/"}}</script>
+</head>
+<body class="bg-ink text-text font-sans antialiased">
+<main class="mx-auto max-w-3xl px-5 py-16">
+  <a href="index.html" class="text-sm text-muted hover:text-text">← VibeWarden</a>
+  <h1 class="mt-6 text-3xl font-bold">How to check if your Supabase tables are open to everyone</h1>
+  <p class="mt-2 text-sm text-muted">30 December 2026 · <a class="underline" href="it/controllo-supabase.html" hreflang="it" lang="it">Italiano</a></p>
+  <p class="mt-3 text-muted">A Supabase table is open when a visitor who is not logged in can read or change its rows. To find out, look at two things: whether Row Level Security (RLS) is on, and what your policies allow. You can check both in the SQL editor in about five minutes.</p>
+
+  <h2 class="mt-10 text-xl font-semibold">Why it happens</h2>
+  <p class="mt-3 text-muted">A web app that talks to Supabase from the browser contains a public key. That is normal: the key is made to be seen. The protection has to come from the database, with permissions and with RLS, which decides row by row who can see what. If RLS is off and visitors have permission on the table, anyone can copy the key from your site and read everything.</p>
+  <p class="mt-3 text-muted">In 2026 Supabase changed the default: <a class="underline" href="https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically">new tables are no longer reachable automatically</a>. The change only covers new tables. The ones you already had keep their old permissions, so an older project still needs this check.</p>
+
+  <h2 class="mt-10 text-xl font-semibold">1. List your tables</h2>
+  <p class="mt-3 text-muted">Open your project in Supabase, go to SQL Editor and run this. It only reads.</p>
+  <pre class="mt-4 overflow-x-auto rounded-lg border border-line bg-panel p-4 font-mono text-sm text-text">select tablename,
+       rowsecurity as rls_on,
+       has_table_privilege('anon', format('%I.%I', schemaname, tablename),
+         'select, insert, update, delete') as visitors_allowed,
+       has_table_privilege('authenticated', format('%I.%I', schemaname, tablename),
+         'select, insert, update, delete') as users_allowed,
+       (select count(*) from pg_policies p
+         where p.schemaname = t.schemaname and p.tablename = t.tablename) as policies
+from pg_tables t
+where schemaname = 'public'
+order by rowsecurity, tablename;</pre>
+  <ul class="mt-3 list-disc space-y-2 pl-5 text-muted"><li><strong>rls_on false, visitors_allowed true:</strong> the table is open to everyone. Fix it today.</li><li><strong>rls_on false, only users_allowed true:</strong> anyone who signs up can reach every row. Fix it too.</li><li><strong>rls_on true, policies 0:</strong> closed to visitors and users. Safe, but your app cannot read it from the browser either.</li><li><strong>rls_on true, policies 1 or more:</strong> it depends on what the policies say. Go to step 3.</li><li><strong>Both allowed columns false:</strong> the table cannot be reached with the public key.</li></ul>
+
+  <h2 class="mt-10 text-xl font-semibold">2. Try it as a visitor</h2>
+  <p class="mt-3 text-muted">This runs one query with the role of someone who is not logged in. Replace <code class="font-mono text-text">bookings</code> with your table.</p>
+  <pre class="mt-4 overflow-x-auto rounded-lg border border-line bg-panel p-4 font-mono text-sm text-text">begin;
+set local role anon;
+select count(*) from public.bookings;
+rollback;</pre>
+  <ul class="mt-3 list-disc space-y-2 pl-5 text-muted"><li><strong>A number above 0:</strong> visitors can read those rows. Fine for a public menu, not for customer data.</li><li><strong>0:</strong> visitors see no rows, or the table is empty.</li><li><strong>“permission denied”:</strong> visitors cannot read the table at all.</li></ul>
+
+  <h2 class="mt-10 text-xl font-semibold">3. Read the policies</h2>
+  <pre class="mt-4 overflow-x-auto rounded-lg border border-line bg-panel p-4 font-mono text-sm text-text">select tablename, policyname, cmd, roles, qual, with_check
+from pg_policies
+where schemaname = 'public'
+order by tablename, cmd;</pre>
+  <ul class="mt-3 list-disc space-y-2 pl-5 text-muted"><li><strong>true</strong> in <code class="font-mono text-text">qual</code> or <code class="font-mono text-text">with_check</code> lets everyone in that role through. On insert, update or delete it is almost always a mistake.</li><li><strong>auth.uid() = user_id</strong> means each user sees only their own rows. This is what you usually want.</li><li><strong>auth.uid() is not null</strong>, or only <code class="font-mono text-text">authenticated</code> with true, means that signing up is enough to see everyone’s data.</li><li><strong>user_metadata</strong> in a rule is dangerous: users can edit that data themselves.</li></ul>
+
+  <h2 class="mt-10 text-xl font-semibold">4. Close an open table</h2>
+  <p class="mt-3 text-muted">Turn RLS on, then add only the access your app needs. This example is for a table with a <code class="font-mono text-text">user_id</code> column.</p>
+  <pre class="mt-4 overflow-x-auto rounded-lg border border-line bg-panel p-4 font-mono text-sm text-text">alter table public.bookings enable row level security;
+
+create policy "Users read their own bookings"
+on public.bookings for select
+to authenticated
+using ( (select auth.uid()) = user_id );
+
+create policy "Users add their own bookings"
+on public.bookings for insert
+to authenticated
+with check ( (select auth.uid()) = user_id );</pre>
+  <p class="mt-3 text-muted">From the moment RLS is on, the app can read nothing until a policy allows it. Try it on a copy of the project first, or at a quiet time, and check that the app still works. Add update and delete policies only if your users need them.</p>
+
+  <h2 class="mt-10 text-xl font-semibold">Two places people forget</h2>
+  <p class="mt-3 text-muted"><strong>Views.</strong> A view can skip the rules of the tables it reads. List yours and look for <code class="font-mono text-text">security_invoker=true</code>.</p>
+  <pre class="mt-4 overflow-x-auto rounded-lg border border-line bg-panel p-4 font-mono text-sm text-text">select c.relname as view_name, c.reloptions
+from pg_class c
+join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'public' and c.relkind = 'v';</pre>
+  <p class="mt-3 text-muted">If it is missing, add it (Postgres 15 or later):</p>
+  <pre class="mt-4 overflow-x-auto rounded-lg border border-line bg-panel p-4 font-mono text-sm text-text">alter view public.my_view set (security_invoker = true);</pre>
+  <p class="mt-3 text-muted"><strong>File storage.</strong> In a public bucket, anyone with the link can download a file. That is fine for logos, not for invoices or documents.</p>
+  <pre class="mt-4 overflow-x-auto rounded-lg border border-line bg-panel p-4 font-mono text-sm text-text">select id, public from storage.buckets;</pre>
+
+  <h2 class="mt-10 text-xl font-semibold">And the secret key</h2>
+  <p class="mt-3 text-muted">The secret key, called <code class="font-mono text-text">service_role</code> in older projects, skips RLS. It must stay on the server. If it was ever in your site’s code or in a public repository, replace it with a new one.</p>
+
+  <h2 class="mt-10 text-xl font-semibold">Check it again after every change</h2>
+  <p class="mt-3 text-muted">The risk comes back with the next table. VibeWarden reads the SQL files in your project and reports tables without RLS, policies that let everyone write, views that skip the rules and secret keys in the code. It runs on your computer and it is free for personal projects. It does not see tables you created by hand in the dashboard, so keep the queries above.</p>
+  <pre class="mt-4 overflow-x-auto rounded-lg border border-line bg-panel p-4 font-mono text-sm text-text">npx github:vibewarden-app/vibewarden scan</pre>
+
+  <p class="mt-10 text-sm text-muted">Sources: <a class="underline" href="https://supabase.com/docs/guides/database/postgres/row-level-security">Supabase, Row Level Security</a> · <a class="underline" href="https://supabase.com/docs/guides/api/hardening-data-api">Supabase, Securing your API</a>. We tested the queries for this page on a small Postgres database. VibeWarden is not affiliated with Supabase.</p>
+  <a href="free-check.html" class="mt-6 inline-block rounded-lg bg-mint px-5 py-3 font-semibold text-ink hover:brightness-110">Not sure about a result? We help you check it, free</a>
+</main>
+</body>
+</html>

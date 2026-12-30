@@ -8,6 +8,7 @@ Run it with `npx github:vibewarden-app/vibewarden scan`. It is free for personal
 - [Home](https://vibewarden.app/): what it checks and how to install it
 - [Pricing](https://vibewarden.app/pricing.md): plans and what each includes
 - [We scanned 10 AI-built apps](https://vibewarden.app/ten-apps): results, including the scanner's own false alarms
+- [How to check if your Supabase tables are open](https://vibewarden.app/supabase-rls-check): SQL queries and fixes
 - [Free check](https://vibewarden.app/free-check): help reading your first scan
 - [Sample report](https://vibewarden.app/sample-report): an example client report
 - [Privacy](https://vibewarden.app/privacy)
