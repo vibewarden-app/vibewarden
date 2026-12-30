@@ -44,6 +44,7 @@ git('add', '-A');
 git('commit', '-qm', 'First version');
 
 
+const TITLE = {"en": "Sample security report for an AI-built app | VibeWarden", "it": "Report di sicurezza di esempio per app AI | VibeWarden"};
 const esc = (t) => t.replace(/&/g, '&amp;').replace(/'/g, '&#39;');
 for (const [lang, client, out] of [['en', "Mario's Pizzeria", 'sample-report.html'], ['it', 'Pizzeria da Mario', 'it/report-esempio.html']]) {
   setLang(lang);
@@ -52,7 +53,8 @@ for (const [lang, client, out] of [['en', "Mario's Pizzeria", 'sample-report.htm
   const [note, back, href] = NOTE[lang];
   const html = renderHtmlReport(result, version, { name: 'Rossi Studio', client }, { owasp: true })
     .replace('<main>', `<main>\n<p class="noprint" style="margin:0 0 28px;padding:12px 16px;border-radius:10px;background:#0f3a2a;color:#e8eeea">${esc(note)} <a href="${href}" style="color:#3ee6a3;white-space:nowrap">${back}</a></p>`)
-    .replace('</title>', `</title>\n<link rel="canonical" href="https://vibewarden.app/${out.replace(/\.html$/, '')}">\n<meta name="description" content="${esc(note)}">`);
+    .replace(/<title>.*?<\/title>/, `<title>${TITLE[lang]}</title>`)
+    .replace('</title>', `</title>\n<link rel="canonical" href="https://vibewarden.app/${out.replace(/\.html$/, '')}">\n<link rel="alternate" hreflang="en" href="https://vibewarden.app/sample-report">\n<link rel="alternate" hreflang="it" href="https://vibewarden.app/it/report-esempio">\n<link rel="alternate" hreflang="x-default" href="https://vibewarden.app/sample-report">\n<meta name="description" content="${esc(note)}">`);
   if (html.includes(stripe)) throw new Error('A secret is not masked');
   writeFileSync(path.join(root, 'site/public', out), html);
   console.log(`${out}: ${result.score}/100, ${result.findings.length} problems (${result.findings.map((f) => f.ruleId).join(', ')}), warnings: ${result.warnings.map((w) => w.message).join(' | ') || 'none'}`);

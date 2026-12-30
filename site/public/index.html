@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VibeWarden: security check for apps built with AI, in VS Code and Cursor</title>
-<meta name="description" content="Building client apps with Claude Code, Cursor, Lovable or Bolt? VibeWarden finds leaked keys, open Supabase tables and vulnerable packages while you build, on your computer, and gives you the prompt to fix them.">
-<meta property="og:title" content="VibeWarden: security check for apps built with AI, in VS Code and Cursor">
+<title>VibeWarden: security scanner for AI-built apps</title>
+<meta name="description" content="Built an app with Claude Code, Cursor, Lovable or Bolt? Find leaked keys, open Supabase tables and risky packages on your computer, with prompts to fix them.">
+<meta property="og:title" content="VibeWarden: security scanner for AI-built apps">
 <meta property="og:description" content="Finds security problems while you build and gives you the prompt to fix them. Your code stays on your computer.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="VibeWarden">
@@ -14,15 +14,17 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="VibeWarden: AI wrote the app. Check it before your client gets it.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://vibewarden.app/">
 <meta property="og:url" content="https://vibewarden.app/">
-<link rel="alternate" hreflang="en" href="https://vibewarden.app/">
-<link rel="alternate" hreflang="it" href="https://vibewarden.app/it/">
 <meta name="theme-color" content="#0a0e0c">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="/breakin/breakin.css">
 <script src="app.js" defer></script>
+<link rel="canonical" href="https://vibewarden.app/">
+<link rel="alternate" hreflang="en" href="https://vibewarden.app/">
+<link rel="alternate" hreflang="it" href="https://vibewarden.app/it/">
+<link rel="alternate" hreflang="x-default" href="https://vibewarden.app/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "VibeWarden", "url": "https://vibewarden.app/", "description": "Built an app with Claude Code, Cursor, Lovable or Bolt? Find leaked keys, open Supabase tables and risky packages on your computer, with prompts to fix them.", "inLanguage": "en", "applicationCategory": "SecurityApplication", "operatingSystem": "Windows, macOS, Linux", "softwareVersion": "0.6.4", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "sameAs": ["https://github.com/vibewarden-app/vibewarden"]}</script>
 </head>
 <body class="bg-ink text-text font-sans antialiased">
 
@@ -82,6 +84,7 @@
       </div>
       <p class="mt-4 text-sm text-muted">Free for personal projects. Client work needs Pro<span data-pro="waitlist">, coming soon</span>.</p>
       <p class="mt-2 text-sm text-muted">Not sure where to start? <a class="font-semibold text-mint hover:brightness-110" href="free-check.html">We help you check your app, free →</a></p>
+      <p class="mt-2 text-sm text-muted"><a class="font-semibold text-mint hover:brightness-110" href="ten-apps.html">We scanned 10 AI-built apps: read what we found →</a></p>
       <p class="mt-4 flex flex-wrap items-center gap-2 text-sm text-muted sm:hidden">On your phone? VibeWarden runs on your computer. <button type="button" data-share class="rounded-lg border border-line px-3 py-2 font-semibold text-text hover:border-mint">Send yourself the link</button></p>
       <form data-pro="waitlist" data-waitlist-url="/api/waitlist" data-waitlist-email="barinaalessandro498@gmail.com" class="mt-6 max-w-xl rounded-xl border border-mint bg-panel p-5" novalidate>
         <p class="text-sm"><strong class="block text-base text-text">Pro is coming. Leave your email and we tell you when it is out.</strong> <span class="mt-1 block text-muted">You get one email, and nothing else. Nothing to pay now.</span></p>
@@ -247,7 +250,7 @@ Do this:
     <div class="mx-auto max-w-6xl px-5 py-20">
       <h2 class="text-3xl font-bold">Pricing</h2>
       <p class="mt-3 max-w-3xl text-lg"><strong>Free for your personal projects. If you build for clients, or your SaaS makes money, you need Pro.</strong></p>
-      <p class="mt-2 max-w-3xl text-muted">All 52 checks and every report are free for personal and non-commercial use, with no limits. Pro is the licence for work and clients, and it adds what a free scanner can't give you: proof that your data is really exposed, a report for your client, continuous monitoring and automatic fixes.</p>
+      <p class="mt-2 max-w-3xl text-muted">All 52 checks and every report are free for personal and non-commercial use, with no limits. Pro is the licence for work and clients, and it adds what the free plan doesn't include: proof that your data is really exposed, a report for your client, continuous monitoring and automatic fixes.</p>
       <div class="mt-10 grid items-center gap-8 rounded-2xl border border-line bg-panel-2 p-8 lg:grid-cols-2">
         <div>
           <p class="text-sm font-semibold uppercase tracking-wide text-mint">For freelancers and agencies</p>
@@ -291,7 +294,7 @@ Do this:
           <p class="mt-1 text-sm text-muted">or <strong>€49 per year</strong> (save 32%) · for work, freelancers and startups</p>
           <ul class="mt-6 space-y-3 text-sm">
             <li>✓ Everything in Free</li>
-            <li>✓ <strong>Active check</strong>: proves which Supabase tables and Firebase collections anyone can read without logging in, and how many rows. Your free tools can't do this</li>
+            <li>✓ <strong>Active check</strong>: proves which Supabase tables and Firebase collections anyone can read without logging in, and how many rows</li>
             <li>✓ <strong>Commercial use</strong>: at work, in your company, for clients</li>
             <li>✓ <strong>Weekly monitoring</strong>: a GitHub issue tells you when a new problem appears</li>
             <li>✓ <strong>Automatic fixes</strong>: <code class="font-mono">vibewarden fix</code> applies the safe fixes after you confirm</li>
@@ -381,7 +384,8 @@ Do this:
 <footer class="border-t border-line">
   <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-muted">
     <p>© <span data-year>2026</span> VibeWarden · Source-available, free for non-commercial use · <a class="hover:text-text" href="it/index.html" hreflang="it" lang="it">Italiano</a></p>
-    <div class="flex gap-5">
+    <div class="flex flex-wrap gap-5">
+      <a class="hover:text-text" href="free-check.html">Free check</a>
       <a class="hover:text-text" href="ten-apps.html">10 apps, scanned</a>
       <a class="hover:text-text" href="privacy.html">Privacy</a>
       <a class="hover:text-text" href="bot.html">Our bot</a>
