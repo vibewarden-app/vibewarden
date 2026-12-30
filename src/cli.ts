@@ -624,7 +624,7 @@ async function scanCommand(args: string[]): Promise<number> {
     writeJsonReport(reportPath, report);
   }
   let promptsPath: string | undefined;
-  if (!values['no-prompts'] && !values.editor) {
+  if (!values['no-prompts'] && !values.editor && !result.noCode) {
     promptsPath = values.prompts ? path.resolve(values.prompts) : path.join(root, 'fix-prompts.md');
     writeFixPrompts(promptsPath, renderFixPrompts(result, VERSION));
   }
@@ -633,7 +633,7 @@ async function scanCommand(args: string[]): Promise<number> {
   if (values.editor) {
     const previous = loadHistory(root);
     const entry = entryFor(result, root);
-    if (!sameAsLast(previous.at(-1), entry)) {
+    if (!result.noCode && !sameAsLast(previous.at(-1), entry)) {
       try {
         appendHistory(root, entry);
       } catch {
@@ -650,7 +650,7 @@ async function scanCommand(args: string[]): Promise<number> {
   }
 
   const extraOutputs: string[] = [];
-  if (wantsHtml) {
+  if (wantsHtml && !result.noCode) {
     const file = values['html-file'] ? path.resolve(values['html-file']) : path.join(root, 'vibewarden-report.html');
     const owasp = (await getLicenseState({ offline: true })).pro;
     writeHtmlReport(file, renderHtmlReport(result, VERSION, brand, { owasp }));
@@ -678,7 +678,7 @@ async function scanCommand(args: string[]): Promise<number> {
     }
   }
 
-  if (values.badge) {
+  if (values.badge && !result.noCode) {
     const badgeFile = path.join(root, 'vibewarden-badge.svg');
     writeBadge(badgeFile, renderBadge(result.score, new Date()));
     extraOutputs.push(tr(`Badge: ${displayPath(badgeFile)} (add it to your README: ![VibeWarden](vibewarden-badge.svg))`, `Badge: ${displayPath(badgeFile)} (aggiungilo al README: ![VibeWarden](vibewarden-badge.svg))`));
@@ -686,9 +686,9 @@ async function scanCommand(args: string[]): Promise<number> {
 
   // Storico: confronto con la scansione precedente (Pro) e nuova voce (solo sul computer, non in CI).
   const previousScan = loadHistory(root).at(-1);
-  const comparison = compare(previousScan, result);
+  const comparison = result.noCode ? null : compare(previousScan, result);
   if (comparison && !values.json && (await getLicenseState({ offline: true })).pro) extraOutputs.push(...renderComparison(comparison, result.score));
-  if (!process.env.CI) {
+  if (!process.env.CI && !result.noCode) {
     try {
       appendHistory(root, entryFor(result, root));
     } catch {
@@ -721,6 +721,8 @@ async function scanCommand(args: string[]): Promise<number> {
         reportPath: reportPath ? displayPath(reportPath) : undefined,
         promptsPath: promptsPath ? displayPath(promptsPath) : undefined,
         extraOutputs,
+        root,
+        nextSteps: !process.env.CI,
         // Un solo suggerimento, e solo a chi ha appena creato un report da consegnare: niente pubblicità a ogni scansione.
         proHint:
           wantsHtml && !brand && !askedBrand

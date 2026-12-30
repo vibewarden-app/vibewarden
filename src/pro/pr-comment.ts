@@ -21,7 +21,7 @@ export function renderPrComment(result: ScanResult, version: string, introduced?
   const verdict = result.score >= 80 ? tr('good', 'buono') : result.score >= 50 ? tr('needs work', 'da migliorare') : tr('at risk', 'a rischio');
   const lines = [
     MARKER,
-    `## 🛡️ VibeWarden: ${result.score}/100 (${verdict})`,
+    result.noCode ? tr('## 🛡️ VibeWarden: no code to check', '## 🛡️ VibeWarden: nessun codice da controllare') : `## 🛡️ VibeWarden: ${result.score}/100 (${verdict})`,
     '',
     `**${(Object.keys(counts) as Severity[]).map((s) => `${counts[s]} ${severityLabel(s)}`).join(' · ')}** ${tr(`in ${result.filesScanned} files scanned.`, `su ${result.filesScanned} file analizzati.`)}`,
     '',
@@ -38,7 +38,9 @@ export function renderPrComment(result: ScanResult, version: string, introduced?
       lines.push('', tr('### Everything found in the repository', '### Tutto ciò che è stato trovato nel repository'), '');
     }
   }
-  if (result.findings.length === 0) {
+  if (result.noCode) {
+    lines.push(...result.warnings.filter((w) => w.code === 'no-code').map((w) => w.message));
+  } else if (result.findings.length === 0) {
     lines.push(tr('No problems found by the checks that ran. ✅', 'Nessun problema trovato dai controlli eseguiti. ✅'));
   } else {
     lines.push(tr('| Severity | Problem | Where |', '| Gravità | Problema | Dove |'), '|---|---|---|');

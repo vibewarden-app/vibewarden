@@ -49,13 +49,13 @@ export class Overview implements vscode.WebviewViewProvider {
 function viewModel(s: OverviewState): unknown {
   const r = s.report;
   const f = s.selected?.finding;
-  const level = r ? scoreLevel(r.score) : 'good';
+  const level = r && r.score !== null ? scoreLevel(r.score) : 'good';
   const total = r?.findings.length ?? 0;
   return {
     status: s.status,
     error: s.error,
     scanLabel: s.status === 'scanning' ? tr('Scanning…', 'Analisi in corso…') : r ? tr('Scan again', 'Analizza di nuovo') : tr('Scan project', 'Analizza il progetto'),
-    score: r && {
+    score: r && r.score !== null && {
       value: r.score,
       level,
       label: total === 0 ? tr('All clear', 'Tutto a posto') : { good: tr('Good', 'Buono'), work: tr('Needs work', 'Da migliorare'), risk: tr('At risk', 'A rischio') }[level],

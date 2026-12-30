@@ -44,3 +44,5 @@ Adjustments applied to each problem's penalty:
 | 2 critical (different rules) + 1 high | 100 − 30 − 30 − 12 = 28 | 28 |
 
 The score is an indicator for comparing scans over time, not a security certification.
+
+A folder with no code gets no score: `score` is `null` in the JSON report and there is a `no-code` warning.

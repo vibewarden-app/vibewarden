@@ -1,3 +1,9 @@
+## 0.6.4
+
+- A folder with no code no longer gets 100/100. VibeWarden says that there is nothing to check and asks you to open your project folder.
+- In the terminal, a scan that finds problems ends with three steps: what to open, what to paste and when to scan again.
+- The score is repeated at the end of the list, so you see it even when there are many problems.
+
 ## 0.6.3
 
 We asked an AI to build 10 ordinary apps and scanned them. The apps were fine and several of our alarms were wrong. The full story: [vibewarden.app/ten-apps](https://vibewarden.app/ten-apps).

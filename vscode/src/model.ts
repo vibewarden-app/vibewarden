@@ -27,7 +27,8 @@ export interface AutoFix {
 
 export interface Report {
   project: string;
-  score: number;
+  /** null: nella cartella non c'è codice da controllare. */
+  score: number | null;
   summary: Record<Severity, number>;
   stats: { filesScanned: number; durationMs: number; ignored: number };
   warnings: { code: string; message: string }[];
@@ -39,7 +40,7 @@ export interface Report {
 
 export function parseReport(stdout: string): Report {
   const data = JSON.parse(stdout) as Partial<Report>;
-  if (typeof data.score !== 'number' || !Array.isArray(data.findings) || !data.summary || !data.pro) throw new Error('unexpected scanner output');
+  if ((typeof data.score !== 'number' && data.score !== null) || !Array.isArray(data.findings) || !data.summary || !data.pro) throw new Error('unexpected scanner output');
   return data as Report;
 }
 

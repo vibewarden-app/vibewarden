@@ -15,7 +15,8 @@ export function buildJsonReport(result: ScanResult, version: string) {
     target: result.target ?? 'repo',
     generatedAt: new Date().toISOString(),
     project: result.projectName,
-    score: result.score,
+    // null: nella cartella non c'era codice da controllare.
+    score: result.noCode ? null : result.score,
     summary: countBySeverity(result.findings),
     stats: {
       filesScanned: result.filesScanned,

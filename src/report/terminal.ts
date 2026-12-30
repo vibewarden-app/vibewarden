@@ -15,6 +15,10 @@ interface TerminalOptions {
   extraOutputs?: string[];
   /** Riga informativa sulle funzioni Pro, mostrata solo senza licenza. */
   proHint?: string;
+  /** Cartella controllata, da mostrare a chi ha lanciato il comando nel posto sbagliato. */
+  root?: string;
+  /** Cosa fare dopo, in tre passi: per le persone, non per la CI. */
+  nextSteps?: boolean;
   /** Modalità hook pre-commit: niente punteggio, output minimo se è tutto a posto. */
   staged?: boolean;
 }
@@ -65,6 +69,18 @@ export function renderTerminal(result: ScanResult, opts: TerminalOptions): strin
       `${result.filesScanned} ${unit} in ${seconds} s`,
   );
   out.push('');
+  if (result.noCode) {
+    out.push(c(['yellow', 'bold'], tr('No score: there is no code to check in this folder.', 'Nessun punteggio: in questa cartella non c\'è codice da controllare.')));
+    if (opts.root) out.push(`${tr('You are here', 'Sei qui')}: ${opts.root}`);
+    out.push(
+      '',
+      tr('Go to the folder of your project, the one with package.json, and run the command again. For example:', 'Vai nella cartella del tuo progetto, quella con package.json, e rilancia il comando. Per esempio:'),
+      c('bold', `  cd ${tr('my-app', 'la-mia-app')}`),
+      '',
+    );
+    for (const line of opts.extraOutputs ?? []) out.push(c('dim', line));
+    return `${out.join('\n')}\n`;
+  }
   out.push(`${tr('Score', 'Punteggio')}: ${scoreText(result.score, c)}`);
   out.push('');
 
@@ -84,14 +100,24 @@ export function renderTerminal(result: ScanResult, opts: TerminalOptions): strin
 
   const counts = countBySeverity(result.findings);
   const summary = (Object.keys(counts) as Severity[]).map((s) => countLabel(s, counts[s])).join(' · ');
-  out.push(`${tr('Summary', 'Riepilogo')}: ${summary}`);
+  // Con molti problemi il punteggio in alto è già uscito dallo schermo: lo ripetiamo qui.
+  out.push(`${tr('Summary', 'Riepilogo')}: ${summary} · ${tr('score', 'punteggio')} ${result.score}/100`);
   if (result.ignored) {
     out.push(c('yellow', tr(`${result.ignored} problems excluded with vibewarden-ignore comments.`, `${result.ignored} problemi esclusi con commenti vibewarden-ignore.`)));
   }
 
   for (const w of result.warnings) out.push(c('yellow', `${tr('Warning', 'Avviso')}: ${w.message}`));
   if (opts.reportPath) out.push(c('dim', `${tr('JSON report', 'Report JSON')}: ${opts.reportPath}`));
-  if (opts.promptsPath && result.findings.length > 0) {
+  if (opts.promptsPath && result.findings.length > 0 && opts.nextSteps) {
+    out.push(
+      '',
+      c('bold', tr('What to do now', 'Cosa fare adesso')),
+      tr(`  1. Open ${opts.promptsPath} and copy the first prompt: the most serious problem comes first.`, `  1. Apri ${opts.promptsPath} e copia il primo prompt: il problema più grave è in cima.`),
+      tr('  2. Paste it into your AI chat (Claude Code, Cursor, Lovable) and read the changes before you accept them.', '  2. Incollalo nella chat della tua AI (Claude Code, Cursor, Lovable) e leggi le modifiche prima di accettarle.'),
+      tr('  3. Run this command again and watch the score.', '  3. Rilancia questo comando e guarda il punteggio.'),
+      c('dim', tr('  Stuck? Ask us: https://vibewarden.app/free-check', '  Qualcosa non è chiaro? Scrivici: https://vibewarden.app/it/controllo-gratis')),
+    );
+  } else if (opts.promptsPath && result.findings.length > 0) {
     out.push(c('bold', tr(`Fix prompts ready to paste into Claude Code or Cursor: ${opts.promptsPath}`, `Prompt di correzione pronti da incollare in Claude Code o Cursor: ${opts.promptsPath}`)));
   }
   for (const line of opts.extraOutputs ?? []) out.push(c('dim', line));

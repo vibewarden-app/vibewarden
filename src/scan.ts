@@ -37,6 +37,8 @@ export interface ScanResult {
   durationMs: number;
   /** "url" per scan-url: filesScanned conta allora le richieste HTTP fatte. */
   target?: 'repo' | 'url';
+  /** Nella cartella non c'è codice da controllare: un punteggio qui sarebbe una rassicurazione falsa. */
+  noCode?: boolean;
 }
 
 export async function runScan(options: ScanOptions): Promise<ScanResult> {
@@ -124,6 +126,13 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
   }
 
   const { kept, ignored } = applyIgnoreComments(sortFindings(findings), files);
+  const noCode = kept.length === 0 && ignored === 0 && !files.some((f) => f.isEnvFile || isCheckable(f.path));
+  if (noCode) {
+    warnings.unshift({
+      code: 'no-code',
+      message: tr('No code found in this folder, so there is no score. Open the folder of your project, the one with package.json.', 'In questa cartella non c\'è codice, quindi non c\'è un punteggio. Apri la cartella del tuo progetto, quella con package.json.'),
+    });
+  }
   return {
     projectName: path.basename(root),
     score: computeScore(kept),
@@ -134,7 +143,16 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
     ignored,
     gitHistoryScanned,
     durationMs: Date.now() - started,
+    ...(noCode ? { noCode } : {}),
   };
+}
+
+// Larga di proposito: nel dubbio il punteggio si dà. Restano fuori testi, immagini, documenti e cartelle vuote.
+const CHECKABLE =
+  /\.(?:[cm]?[jt]sx?|vue|svelte|astro|html?|css|scss|py|ipynb|rb|erb|php|go|java|kts?|swift|dart|cs|fs|rs|ex|exs|scala|lua|pl|r|c|h|cc|cpp|hpp|m|mm|sol|sql|prisma|graphql|rules|sh|bash|ps1|bat|cmd|json|jsonc|ya?ml|toml|ini|cfg|conf|properties|xml|gradle|tf|tfvars|lock|env|pem|key)$|(?:^|\/)(?:Dockerfile|Makefile|Procfile|Gemfile|Pipfile|requirements[^/]*\.txt)$/i;
+
+function isCheckable(file: string): boolean {
+  return CHECKABLE.test(file);
 }
 
 // "vibewarden-ignore" esclude tutto; "vibewarden-ignore SEC001, COR003" solo quelle regole.

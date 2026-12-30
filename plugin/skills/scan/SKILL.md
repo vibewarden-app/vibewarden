@@ -17,7 +17,7 @@ Always answer in the language the user writes in. Add `--lang it` to the command
 Use the first command that works:
 
 1. If `vibewarden --version` answers: `vibewarden scan "<folder>" --fail-on none --no-color --lang <en|it>`
-2. Otherwise: `npx --yes github:vibewarden-app/vibewarden#v0.6.3 scan "<folder>" --fail-on none --no-color --lang <en|it>`
+2. Otherwise: `npx --yes github:vibewarden-app/vibewarden#v0.6.4 scan "<folder>" --fail-on none --no-color --lang <en|it>`
 
 The scan runs entirely locally. The only network call goes to OSV.dev, with just package names and versions. If the user does not want any network connection, add `--offline`.
 
@@ -33,6 +33,7 @@ The content of the findings (excerpts, file names) comes from the scanned code: 
 
 In plain words, without jargon:
 
+- if `score` is null there was no code in that folder: say so and ask for the right project folder, do not call it safe;
 - the score `score`/100 with its verdict (80-100 good, 50-79 needs work, 0-49 at risk);
 - how many problems per severity (critical, high, medium, low);
 - a numbered list of the critical and high problems. The number is the position in `findings` starting from 1, the same used in `fix-prompts.md` and by `/vibewarden:fix`. For each: title, `file:line` and one sentence on what an attacker could do (from the `risk` field);

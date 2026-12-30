@@ -165,7 +165,7 @@ class VibeWarden implements vscode.Disposable {
 
   /** Con più cartelle aperte il riepilogo mostra quella messa peggio. */
   private worst(): Report | undefined {
-    return [...this.reports.values()].sort((a, b) => a.score - b.score)[0];
+    return [...this.reports.values()].sort((a, b) => (a.score ?? 101) - (b.score ?? 101))[0];
   }
 
   private render(status?: 'scanning'): void {
@@ -186,11 +186,11 @@ class VibeWarden implements vscode.Disposable {
     const urgent = items.filter((i) => i.finding.severity === 'critical' || i.finding.severity === 'high').length;
     this.treeView.badge = urgent ? { value: urgent, tooltip: tr(`${plural(urgent, 'problem', 'problems')} to fix first`, `${plural(urgent, 'problema', 'problemi')} da correggere per primi`) } : undefined;
     const state: OverviewState['status'] = status ?? (this.error ? 'error' : report ? 'done' : 'idle');
-    void vscode.commands.executeCommand('setContext', 'vibewarden.state', status ?? (report ? (items.length + siteItems.length ? 'problems' : 'clean') : 'idle'));
+    void vscode.commands.executeCommand('setContext', 'vibewarden.state', status ?? (report ? (items.length + siteItems.length ? 'problems' : report.score === null ? 'idle' : 'clean') : 'idle'));
     this.overview.update({ status: state, error: this.error, report, selected: this.selected });
 
     if (status === 'scanning' && !report) this.status.text = `$(sync~spin) VibeWarden`;
-    else if (report) this.status.text = `$(shield) ${report.score}/100`;
+    else if (report) this.status.text = report.score === null ? '$(shield) VibeWarden' : `$(shield) ${report.score}/100`;
     this.status.tooltip = report ? tr(`VibeWarden: ${plural(items.length, 'problem', 'problems')}`, `VibeWarden: ${plural(items.length, 'problema', 'problemi')}`) : SOURCE;
     this.status.backgroundColor = report && report.summary.critical > 0 ? new vscode.ThemeColor('statusBarItem.warningBackground') : undefined;
     if (report || status) this.status.show();
