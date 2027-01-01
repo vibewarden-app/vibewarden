@@ -212,7 +212,7 @@ All 55 checks and every report are free for personal and non-commercial use, wit
 | Client report with **your brand**, **your client's name** and the **OWASP Top 10** map, ready to print as PDF | | ✅ | ✅ |
 | Up to 5 people | | | ✅ |
 | Priority email support | | ✅ | ✅ |
-| Price | €0 | €9/month or €90/year | €39/month or €390/year |
+| Price | €0 | €14.99/month or €149/year | €39/month or €390/year |
 
 Pro and Agency are coming in early 2027: [leave your email](https://vibewarden.app/#pricing) to be told once when they are out.
 

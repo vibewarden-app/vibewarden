@@ -94,7 +94,7 @@ Il nome `vibewarden` era libero al 27/11/2026. Se npm lo rifiuta perché nel fra
 
 ## 5. Polar: le licenze Pro
 
-**Costi.** Nessun canone. Polar trattiene il 5% + 0,50 $ per vendita, più l'1,5% sulle carte emesse fuori dagli Stati Uniti (verificato il 24/12/2026 su [polar.sh/docs/merchant-of-record/fees](https://polar.sh/docs/merchant-of-record/fees)). La parte fissa pesa molto sul mensile da 9 €: per questo il sito mette in evidenza l'annuale. Se rimborsi un acquisto, le commissioni non tornano indietro; una contestazione costa 15 $.
+**Costi.** Nessun canone. Polar trattiene il 5% + 0,50 $ per vendita, più l'1,5% sulle carte emesse fuori dagli Stati Uniti (verificato il 24/12/2026 su [polar.sh/docs/merchant-of-record/fees](https://polar.sh/docs/merchant-of-record/fees)). La parte fissa pesa molto sul mensile da 14,99 €: per questo il sito mette in evidenza l'annuale. Se rimborsi un acquisto, le commissioni non tornano indietro; una contestazione costa 15 $.
 
 1. Crea l'account su [polar.sh](https://polar.sh) e l'organizzazione **VibeWarden**. Copia l'**Organization ID** da *Settings → General*. In *Settings → Payments* imposta subito la valuta predefinita su **EUR** e *Default tax behavior* su **Inclusive**: così il cliente paga esattamente il prezzo scritto sul sito.
 2. **Benefits → New benefit → License Keys**, uno per piano. Prefisso `VIBEWARDEN` per tutti e *Enable user to deactivate instances* attivo, così i clienti possono liberare un computer da soli.
@@ -110,11 +110,11 @@ Il nome `vibewarden` era libero al 27/11/2026. Se npm lo rifiuta perché nel fra
 
    | Prodotto | Prezzo | Benefit | Nome per `--checkout` |
    |---|---|---|---|
-   | Pro annuale | 90 € all'anno | Pro | `pro-year` |
-   | Pro mensile | 9 € al mese | Pro | `pro-month` |
+   | Pro annuale | 149 € all'anno | Pro | `pro-year` |
+   | Pro mensile | 14,99 € al mese | Pro | `pro-month` |
    | Agency annuale | 390 € all'anno | Agency | `agency-year` |
    | Agency mensile | 39 € al mese | Agency | `agency-month` |
-   | Report cliente | 9 € una volta | Client Report | `report` |
+   | Report cliente | 9,99 € una volta | Client Report | `report` |
 
 4. **Prezzo founding**: crea uno sconto di 10 €, valido solo per il primo pagamento, solo su Pro annuale e fino al 31/01/2027. Poi collegalo al link di pagamento di Pro annuale.
 5. **Checkout Links**: crea un link per ogni prodotto (`https://buy.polar.sh/...`).

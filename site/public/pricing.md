@@ -8,7 +8,7 @@ Paid plans are not on sale yet. The free plan is available now.
 - Includes: all 55 checks and every report, fix prompts, the VS Code and Cursor extension, the Claude Code plugin, the commit hook and the GitHub Action
 
 ## Pro (planned)
-- Price: EUR 9 per month or EUR 90 per year
+- Price: EUR 14.99 per month or EUR 149 per year
 - For: commercial use, freelancers and startups
 - Adds: active check for tables readable without login, weekly monitoring, automatic fixes after you confirm, history, client report with your brand, priority email support
 
@@ -18,7 +18,7 @@ Paid plans are not on sale yet. The free plan is available now.
 - Adds to Pro: reports with your agency's brand for every client
 
 ## Client report (planned)
-- Price: EUR 9 once
+- Price: EUR 9.99 once
 - Includes: one branded report and the commercial licence for that project
 
 More: https://vibewarden.app/#pricing
