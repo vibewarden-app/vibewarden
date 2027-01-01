@@ -114,7 +114,8 @@ async function fetchJson(url: string, userAgent: string, body?: unknown): Promis
 }
 
 async function requestJson(url: string, userAgent: string, body?: unknown): Promise<unknown> {
-  const headers: Record<string, string> = { 'user-agent': userAgent };
+  // Nel browser lo user-agent lo mette il browser: aggiungerlo farebbe rifiutare la richiesta.
+  const headers: Record<string, string> = userAgent ? { 'user-agent': userAgent } : {};
   if (body !== undefined) headers['content-type'] = 'application/json';
   const res = await fetch(url, {
     method: body === undefined ? 'GET' : 'POST',

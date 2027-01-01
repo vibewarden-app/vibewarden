@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @source "../public";
+@source "./check";
 
 @theme {
   --color-ink: #0a0e0c;
@@ -89,3 +90,16 @@ html, body { overflow-x: clip; }
 }
 
 [hidden] { display: none !important; }
+
+/* Pagina di controllo */
+.drop { transition: border-color 0.15s, background-color 0.15s; }
+.drop.dropping { border-color: var(--color-mint); background-color: var(--color-mint-dark); }
+.bar { appearance: none; height: 8px; border: 0; border-radius: 99px; overflow: hidden; background: var(--color-line); }
+.bar::-webkit-progress-bar { background: var(--color-line); }
+.bar::-webkit-progress-value { background: var(--color-mint); border-radius: 99px; transition: width 0.15s; }
+.bar::-moz-progress-bar { background: var(--color-mint); }
+.bar:not([value])::-moz-progress-bar { width: 40%; }
+.bar:not([value]) { background: linear-gradient(90deg, var(--color-line), var(--color-mint), var(--color-line)) 0 0 / 200% 100%; animation: bar 1.4s linear infinite; }
+.bar:not([value])::-webkit-progress-bar { background: transparent; }
+@keyframes bar { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .bar:not([value]) { animation: none; } }

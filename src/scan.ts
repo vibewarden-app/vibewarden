@@ -2,6 +2,7 @@ import { tr } from './core/i18n.ts';
 import { realpathSync } from 'node:fs';
 import path from 'node:path';
 import { getGitInfo, ignoredDirectories } from './core/git.ts';
+import { gitignoreMatcher } from './core/gitignore.ts';
 import { LIMITS } from './core/limits.ts';
 import { computeScore } from './core/score.ts';
 import { SEVERITY_RANK, type Finding, type ProjectContext, type ScanFile, type ScanWarning } from './core/types.ts';
@@ -22,6 +23,8 @@ export interface ScanOptions {
   history: boolean;
   offline: boolean;
   userAgent: string;
+  /** Per chi mostra l'avanzamento (la pagina del sito). */
+  onProgress?: (done: number, total: number) => void;
 }
 
 export interface ScanResult {
@@ -63,11 +66,19 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
     });
   }
 
+  // Senza git (un progetto scaricato come ZIP) si leggono i .gitignore: un .env già escluso non è un segreto pubblicato.
+  const sizes = new Map(walked.entries.map((e) => [e.path, e]));
+  const excluded = git
+    ? null
+    : gitignoreMatcher(walked.entries, (p) => {
+        const e = sizes.get(p);
+        return e ? readText(e.absPath, e.size) : null;
+      });
   const files: ScanFile[] = [];
   for (const entry of walked.entries) {
     const isEnvFile = isEnvFileName(path.posix.basename(entry.path));
     const tracked = git?.tracked.has(entry.path) ?? false;
-    const ignored = git !== null && !tracked && git.ignored.has(entry.path);
+    const ignored = excluded ? excluded(entry.path) : !tracked && (git?.ignored.has(entry.path) ?? false);
     // Rispettiamo .gitignore (build, cache, file locali), tranne per i .env: lì cerchiamo variabili pubbliche.
     if (ignored && !isEnvFile) continue;
     files.push({ ...entry, isEnvFile, tracked, exposed: !ignored });
@@ -92,6 +103,7 @@ export async function runScan(options: ScanOptions): Promise<ScanResult> {
       break;
     }
     analyzed++;
+    if (analyzed % 25 === 0) options.onProgress?.(analyzed, files.length);
     findings.push(...checkDebugByName(file));
     const content = readText(file.absPath, file.size);
     if (content === null) {

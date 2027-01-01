@@ -2,10 +2,11 @@
 
 > VibeWarden (vibewarden.app) is a security scanner for apps built with AI tools such as Claude Code, Cursor, Lovable and Bolt. It runs on your computer, finds leaked keys, open Supabase tables, weak Firebase rules and vulnerable packages, and gives you a prompt to fix each problem.
 
-Run it with `npx github:vibewarden-app/vibewarden scan`. It is free for personal and non-commercial use. It is a scanner: it does not sit in front of your app or handle its traffic. It is not related to vibewarden.dev, a separate product with the same name.
+Try it in the browser at https://vibewarden.app/scan (the code stays in the browser), or run `npx github:vibewarden-app/vibewarden scan`. It is free for personal and non-commercial use. It is a scanner: it does not sit in front of your app or handle its traffic. It is not related to vibewarden.dev, a separate product with the same name.
 
 ## Pages
 - [Home](https://vibewarden.app/): what it checks and how to install it
+- [Check in the browser](https://vibewarden.app/scan): drop a project folder, a ZIP or a public GitHub link
 - [Pricing](https://vibewarden.app/pricing.md): plans and what each includes
 - [We scanned 10 AI-built apps](https://vibewarden.app/ten-apps): results, including the scanner's own false alarms
 - [How to check if your Supabase tables are open](https://vibewarden.app/supabase-rls-check): SQL queries and fixes

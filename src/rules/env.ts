@@ -29,7 +29,7 @@ export function checkEnvFiles(root: string, files: ScanFile[], hasGit: boolean):
       } else if (file.exposed) {
         findings.push(makeFinding('ENV002', { file: file.path, evidence: tr('The file is not excluded by .gitignore.', 'Il file non è escluso da .gitignore.'), ...softer }));
       }
-    } else if (!protectedByGitignore(path.posix.basename(file.path), ignoreRules)) {
+    } else if (file.exposed && !protectedByGitignore(path.posix.basename(file.path), ignoreRules)) {
       findings.push(
         makeFinding('ENV002', { file: file.path, evidence: tr('No rule in .gitignore excludes this file.', 'Nessuna regola in .gitignore esclude questo file.'), ...softer }),
       );

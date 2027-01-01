@@ -10,6 +10,8 @@ Claude Code, Cursor, Lovable and Bolt let you build an app in an afternoon. Now 
 npx github:vibewarden-app/vibewarden scan
 ```
 
+Or try it **in the browser**, with nothing to install: [vibewarden.app/scan](https://vibewarden.app/scan). Drop the folder, a ZIP or a public GitHub link: the code stays in your browser.
+
 > **Your code never leaves your computer.** No servers, no account, no telemetry. The only network call goes to [OSV.dev](https://osv.dev), with just package names and versions, and `--offline` turns it off.
 
 **Every feature is free for personal and non-commercial use**: all 52 checks, HTML and SARIF reports, pull request comments, the check of your published site. Using it at work, in a company or for clients needs [Pro](#free-and-pro).

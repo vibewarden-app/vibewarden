@@ -13,6 +13,8 @@ A full review of every line of VibeWarden, tried on real projects.
 - Fixed: false alarms on policies for `service_role` only, renamed tables, axios calls, `.env` files with only public values, example addresses in a README, and `Thumbs.db`.
 - Fixed: Firebase rules written on several lines, such as the test mode that the Firebase console creates.
 - Fixed: automatic fixes in Python files with `from __future__`, in JSX attributes, and for tables with capital letters.
+- New: the same checks also run in the browser, at [vibewarden.app/scan](https://vibewarden.app/scan).
+- Fixed: in a folder without git, files excluded by `.gitignore` are no longer reported as exposed.
 - Changed: the client report uses the OWASP Top 10 of 2025.
 
 ## 0.6.4

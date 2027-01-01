@@ -36,7 +36,7 @@
     "demo": "node scripts/demo.mjs",
     "docs:rules": "node scripts/rules-doc.ts",
     "icon": "node scripts/make-icon.mjs",
-    "site:build": "tailwindcss -i site/src/input.css -o site/public/styles.css --minify",
+    "site:build": "node scripts/build-check.mjs && tailwindcss -i site/src/input.css -o site/public/styles.css --minify",
     "site:dev": "tailwindcss -i site/src/input.css -o site/public/styles.css --watch",
     "configure": "node scripts/configure.mjs",
     "check:release": "node scripts/check-release.mjs",

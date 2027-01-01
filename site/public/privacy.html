@@ -35,6 +35,9 @@
     <li>In the GitHub Action, if you turn it on, it posts a comment on the pull request through the GitHub API, with your repository's token.</li>
   </ul>
 
+  <h2 class="mt-10 text-xl font-semibold">The check in the browser</h2>
+  <p class="mt-3 text-muted">The <a class="underline" href="scan.html">check page</a> runs the scanner inside your browser. The files you choose, their names, the results and the GitHub address you paste are never sent to us, and nothing is kept when you close the page. Your browser contacts two services directly, and they see your IP address as any site does: GitHub, if you paste a repository address, and OSV.dev, which receives only the names and versions of the packages (you can turn this off on the page).</p>
+
   <h2 class="mt-10 text-xl font-semibold">Pro waiting list</h2>
   <p class="mt-3 text-muted">If you leave your email to know when Pro is out, it is saved in a Cloudflare store (Workers KV) together with the chosen plan, the language and the date. Nothing else: your IP address is not saved (to stop abuse only a short fingerprint of it is kept, deleted after one hour). I use your email only to tell you once that Pro is out, and I delete it on request.</p>
 

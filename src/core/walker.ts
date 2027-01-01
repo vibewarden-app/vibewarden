@@ -1,31 +1,9 @@
 import { readdirSync, readFileSync, statSync, type Dirent } from 'node:fs';
 import path from 'node:path';
 import { LIMITS } from './limits.ts';
+import { SKIP_DIRS } from './skip-dirs.ts';
 
-export const SKIP_DIRS = new Set([
-  'node_modules',
-  '.git',
-  '.hg',
-  '.svn',
-  'dist',
-  'build',
-  'out',
-  '.next',
-  '.nuxt',
-  '.svelte-kit',
-  '.output',
-  '.vercel',
-  '.netlify',
-  '.turbo',
-  '.cache',
-  '.parcel-cache',
-  'coverage',
-  'vendor',
-  '__pycache__',
-  '.venv',
-  'venv',
-  '.vibewarden',
-]);
+export { SKIP_DIRS };
 
 /** File che produciamo noi: non vanno rianalizzati. */
 const GENERATED_FILES = new Set([

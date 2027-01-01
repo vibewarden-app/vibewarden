@@ -10,6 +10,8 @@ Claude Code, Cursor, Lovable e Bolt ti fanno costruire un'app in un pomeriggio. 
 npx github:vibewarden-app/vibewarden scan --lang it
 ```
 
+Oppure provalo **nel browser**, senza installare niente: [vibewarden.app/it/controlla](https://vibewarden.app/it/controlla). Trascina la cartella, uno ZIP o incolla un link GitHub pubblico: il codice resta nel browser.
+
 > **Il tuo codice non lascia mai il tuo computer.** Niente server, niente account, niente telemetria. L'unica chiamata di rete va a [OSV.dev](https://osv.dev), con solo nomi e versioni dei pacchetti, e si spegne con `--offline`.
 
 **Ogni funzione è gratuita per uso personale e non commerciale**: i 52 controlli, i report HTML e SARIF, i commenti sulle pull request, il controllo del sito pubblicato. Per usarlo al lavoro, in un'azienda o per dei clienti serve [Pro](#free-e-pro).

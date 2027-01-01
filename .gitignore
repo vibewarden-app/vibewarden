@@ -7,6 +7,7 @@ demo/vulnerable-app/
 
 # CSS del sito, generato da npm run site:build (anche da Cloudflare Pages)
 site/public/styles.css
+site/public/check/
 
 # segreti locali: mai nel repo
 .env
