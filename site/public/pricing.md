@@ -18,7 +18,7 @@ Paid plans are not on sale yet. The free plan is available now.
 - Adds to Pro: reports with your agency's brand for every client
 
 ## Client report (planned)
-- Price: EUR 29 once
+- Price: EUR 9 once
 - Includes: one branded report and the commercial licence for that project
 
 More: https://vibewarden.app/#pricing

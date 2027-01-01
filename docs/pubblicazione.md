@@ -114,7 +114,7 @@ Il nome `vibewarden` era libero al 27/11/2026. Se npm lo rifiuta perché nel fra
    | Pro mensile | 9 € al mese | Pro | `pro-month` |
    | Agency annuale | 390 € all'anno | Agency | `agency-year` |
    | Agency mensile | 39 € al mese | Agency | `agency-month` |
-   | Report cliente | 29 € una volta | Client Report | `report` |
+   | Report cliente | 9 € una volta | Client Report | `report` |
 
 4. **Prezzo founding**: crea uno sconto di 10 €, valido solo per il primo pagamento, solo su Pro annuale e fino al 31/01/2027. Poi collegalo al link di pagamento di Pro annuale.
 5. **Checkout Links**: crea un link per ogni prodotto (`https://buy.polar.sh/...`).
