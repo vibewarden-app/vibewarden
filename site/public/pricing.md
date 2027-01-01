@@ -13,7 +13,7 @@ Paid plans are not on sale yet. The free plan is available now.
 - Adds: active check for tables readable without login, weekly monitoring, automatic fixes after you confirm, history, client report with your brand, priority email support
 
 ## Agency (planned)
-- Price: EUR 39 per month or EUR 390 per year
+- Price: EUR 39.99 per month or EUR 399 per year
 - For: teams of up to 5 people
 - Adds to Pro: reports with your agency's brand for every client
 

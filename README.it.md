@@ -133,7 +133,7 @@ Tutti i 55 controlli e tutti i report sono gratuiti per uso personale e non comm
 | Report per i clienti con **il tuo marchio**, **il nome del cliente** e la mappa **OWASP Top 10**, pronto da stampare in PDF | | ✅ | ✅ |
 | Fino a 5 persone | | | ✅ |
 | Supporto prioritario via email | | ✅ | ✅ |
-| Prezzo | 0 € | 14,99 €/mese o 149 €/anno | 39 €/mese o 390 €/anno |
+| Prezzo | 0 € | 14,99 €/mese o 149 €/anno | 39,99 €/mese o 399 €/anno |
 
 Pro e Agency arrivano all'inizio del 2027: [lascia la tua email](https://vibewarden.app/it/#prezzi) per essere avvisato una volta sola quando escono.
 
