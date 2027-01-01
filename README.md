@@ -10,7 +10,7 @@ Claude Code, Cursor, Lovable and Bolt let you build an app in an afternoon. Now 
 npx github:vibewarden-app/vibewarden scan
 ```
 
-Or try it **in the browser**, with nothing to install: [vibewarden.app/scan](https://vibewarden.app/scan). Drop the folder, a ZIP or a public GitHub link: the code stays in your browser.
+Or try it **in the browser**, with nothing to install: [vibewarden.app/scan](https://vibewarden.app/scan). Drop the folder, a ZIP or a public GitHub link: the code stays in your browser. The page remembers your apps and how their score changes, only on your device, and you can install it as an app on your computer or phone.
 
 > **Your code never leaves your computer.** No servers, no account, no telemetry. The only network call goes to [OSV.dev](https://osv.dev), with just package names and versions, and `--offline` turns it off.
 

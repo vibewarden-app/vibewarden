@@ -1,0 +1,44 @@
+{
+  "id": "/scan",
+  "name": "VibeWarden",
+  "short_name": "VibeWarden",
+  "description": "Check your AI-built apps for leaked keys, open tables and risky packages. Your code stays on your device.",
+  "lang": "en",
+  "start_url": "/scan",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0a0e0c",
+  "theme_color": "#0a0e0c",
+  "categories": [
+    "developer",
+    "security",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/app-icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "share_target": {
+    "action": "/scan",
+    "method": "GET",
+    "enctype": "application/x-www-form-urlencoded",
+    "params": {
+      "text": "text",
+      "url": "url"
+    }
+  }
+}

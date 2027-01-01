@@ -1,5 +1,6 @@
 // La pagina "controlla la tua app": un riquadro, i risultati, un prompt da copiare. Lo scanner gira in un worker di questo browser.
 import { SKIP_DIRS } from '../../../src/core/skip-dirs.ts';
+import { addCheck, all, amendLast, canRepeat, lastResult, match, remove, save, sorted } from './projects.js';
 import { parseRepo } from './sources.js';
 
 const IT = document.documentElement.lang === 'it';
@@ -8,7 +9,7 @@ const $ = (id) => document.getElementById(id);
 
 /** Crea un elemento. Tutti i testi passano da textContent: niente di ciò che viene dal progetto diventa HTML. */
 function h(tag, props = {}, ...children) {
-  const el = tag === 'svg' || tag === 'circle' ? document.createElementNS('http://www.w3.org/2000/svg', tag) : document.createElement(tag);
+  const el = ['svg', 'circle', 'rect', 'path'].includes(tag) ? document.createElementNS('http://www.w3.org/2000/svg', tag) : document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
     if (v === undefined || v === false) continue;
     if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
@@ -38,7 +39,7 @@ function ask(message, onStep) {
       else w.resolve(data);
     });
     worker.addEventListener('error', () => {
-      for (const w of waiting.values()) w.reject(Object.assign(new Error('worker'), { code: 'browser' }));
+      for (const w of waiting.values()) w.reject(Object.assign(new Error('worker'), { code: navigator.onLine ? 'browser' : 'offline' }));
       waiting.clear();
       worker = undefined;
     });
@@ -58,6 +59,11 @@ let previous = null;
 let dismissed = new Set();
 let filter = 'all';
 let busy = false;
+/** Le app salvate, e quella a cui appartiene il risultato sullo schermo. */
+let projects = [];
+let current = null;
+/** L'app per cui si sta scegliendo un file nuovo. */
+let target = null;
 
 const ERRORS = {
   'repo-not-found': t('GitHub does not show this repository. If it is private, open it on GitHub, press Code → Download ZIP and drop the file here.', 'GitHub non mostra questo repository. Se è privato, aprilo su GitHub, premi Code → Download ZIP e trascina qui il file.'),
@@ -71,6 +77,7 @@ const ERRORS = {
   folder: t('The folder could not be read. Was it moved or renamed? Choose it again.', 'Non è stato possibile leggere la cartella. È stata spostata o rinominata? Sceglila di nuovo.'),
   empty: t('There are no files here. Choose the folder of your project, the one with package.json.', 'Qui non ci sono file. Scegli la cartella del tuo progetto, quella con package.json.'),
   link: t('Paste the address of a GitHub repository, for example github.com/you/your-app.', 'Incolla l\'indirizzo di un repository GitHub, per esempio github.com/tu/la-tua-app.'),
+  offline: t('You are offline, and the scanner is not on this device yet. Connect and try again.', 'Sei offline e lo scanner non è ancora su questo dispositivo. Connettiti e riprova.'),
   browser: t('This browser is too old for the check. Update it, or try Chrome, Edge, Firefox or Safari.', 'Questo browser è troppo vecchio per il controllo. Aggiornalo, oppure prova Chrome, Edge, Firefox o Safari.'),
   unknown: t('Something went wrong on our side. Try the ZIP of the project, or write to us.', 'Qualcosa è andato storto da parte nostra. Prova con lo ZIP del progetto, oppure scrivici.'),
 };
@@ -84,7 +91,11 @@ function fail(code) {
 
 function show(part) {
   for (const id of ['start', 'progress', 'results']) $(id).hidden = id !== part;
-  $('intro').hidden = part === 'results';
+  // Chi ha già delle app vede quelle; la presentazione serve solo la prima volta.
+  $('intro').hidden = part === 'results' || projects.length > 0;
+  $('explain').hidden = $('sample-line').hidden = projects.length > 0;
+  $('projects').hidden = projects.length === 0;
+  if (part === 'start') renderProjects();
 }
 
 // ---------- controllo ----------
@@ -93,7 +104,9 @@ async function run(next, again = false) {
   if (busy) return;
   busy = true;
   $('error').hidden = true;
-  const before = again ? result : null;
+  const before = again ? { ...result, at: Date.now() } : null;
+  const chosen = target;
+  target = null;
   show('progress');
   step({ step: 'read', done: 0, total: 0, kind: next.kind });
   try {
@@ -102,11 +115,14 @@ async function run(next, again = false) {
     // Un controllo istantaneo sembra finto: si lascia il tempo di leggere cosa è successo.
     await new Promise((r) => setTimeout(r, Math.max(0, 500 - (performance.now() - started))));
     source = next;
-    previous = before;
-    result = found;
-    if (!again) dismissed = new Set();
+    const keep = next.kind !== 'sample' && !next.forget && found.score !== null;
+    current = keep ? await match(projects, next, found.project, chosen) : null;
+    const known = current?.checks.length > 0;
+    previous = before ?? (known ? lastResult(current) : null);
+    dismissed = new Set(known ? current.dismissed : again ? dismissed : []);
     filter = 'all';
-    if (dismissed.size) ({ result } = await ask({ type: 'view', dismissed: [...dismissed] }));
+    result = dismissed.size ? (await ask({ type: 'view', dismissed: [...dismissed] })).result : found;
+    if (current) await remember(addCheck(current, result, Date.now()));
     render();
     show('results');
     $('result-title').focus({ preventScroll: true });
@@ -117,6 +133,20 @@ async function run(next, again = false) {
   } finally {
     busy = false;
   }
+}
+
+/** Salva l'app in questo browser e aggiorna la lista. */
+async function remember(project) {
+  if (!(await save(project))) {
+    current = null;
+    return;
+  }
+  projects = [project, ...projects.filter((p) => p.id !== project.id)];
+  current = project;
+  // Chiede al browser di non cancellare la lista quando manca spazio.
+  void navigator.storage?.persist?.().catch(() => {});
+  // La pagina si apre anche senza rete, da qui in poi.
+  void navigator.serviceWorker?.register('/sw.js').catch(() => {});
 }
 
 function step({ step: name, done, total, kind }) {
@@ -144,19 +174,19 @@ const SEVERITY = {
 };
 const SECOND = 'rounded-lg border border-line px-4 py-2 text-sm font-semibold text-text hover:border-mint';
 
-function ring(score) {
+function ring(score, small = false) {
   const length = 2 * Math.PI * 52;
   const color = score >= 80 ? 'text-mint' : score >= 50 ? 'text-warn' : 'text-danger';
   return h(
     'div',
-    { class: `relative h-32 w-32 shrink-0 ${color}`, role: 'img', 'aria-label': t(`Score ${score} out of 100`, `Punteggio ${score} su 100`) },
+    { class: `relative ${small ? 'h-14 w-14' : 'h-32 w-32'} shrink-0 ${color}`, role: 'img', 'aria-label': t(`Score ${score} out of 100`, `Punteggio ${score} su 100`) },
     h(
       'svg',
       { viewBox: '0 0 120 120', class: 'h-full w-full -rotate-90' },
       h('circle', { cx: 60, cy: 60, r: 52, fill: 'none', 'stroke-width': 10, class: 'stroke-line' }),
       h('circle', { cx: 60, cy: 60, r: 52, fill: 'none', 'stroke-width': 10, 'stroke-linecap': 'round', stroke: 'currentColor', 'stroke-dasharray': `${(length * score) / 100} ${length}`, visibility: score ? 'visible' : 'hidden' }),
     ),
-    h('span', { class: 'absolute inset-0 flex items-center justify-center text-4xl font-extrabold', 'aria-hidden': 'true' }, String(score)),
+    h('span', { class: `absolute inset-0 flex items-center justify-center font-extrabold tabular-nums ${small ? 'text-lg' : 'text-4xl'}`, 'aria-hidden': 'true' }, String(score)),
   );
 }
 
@@ -179,18 +209,19 @@ function progressSince(before, now) {
   const still = new Set(now.findings.map((f) => f.key));
   const fixed = [...old].filter((k) => !still.has(k)).length;
   const added = [...current].filter((k) => !old.has(k)).length;
-  if (!fixed && !added) return h('p', { class: 'mt-3 text-sm text-muted' }, t('Nothing changed since the last check. Did your AI save the files?', 'Non è cambiato nulla dall\'ultimo controllo. La tua AI ha salvato i file?'));
+  const recent = Date.now() - before.at < 3_600_000;
+  if (!fixed && !added) return h('p', { class: 'mt-3 text-sm text-muted' }, recent ? t('Nothing changed since the last check. Did your AI save the files?', 'Non è cambiato nulla dall\'ultimo controllo. La tua AI ha salvato i file?') : t(`Nothing changed since the check ${ago(before.at)}.`, `Non è cambiato nulla dal controllo di ${ago(before.at)}.`));
   const parts = [];
   if (fixed) parts.push(h('strong', { class: 'text-mint' }, t(`${fixed} fixed`, fixed === 1 ? '1 risolto' : `${fixed} risolti`)));
   if (added) parts.push(h('strong', { class: 'text-danger' }, t(`${added} new`, added === 1 ? '1 nuovo' : `${added} nuovi`)));
-  return h('p', { class: 'mt-3 text-sm text-muted' }, `${t('Since the last check', 'Dall\'ultimo controllo')}: ${before.score} → ${now.score} · `, parts[0], parts[1] ? ' · ' : null, parts[1]);
+  return h('p', { class: 'mt-3 text-sm text-muted' }, `${recent ? t('Since the last check', 'Dall\'ultimo controllo') : t(`Since the check ${ago(before.at)}`, `Dal controllo di ${ago(before.at)}`)}: ${t(`from ${before.score} to ${now.score}`, `da ${before.score} a ${now.score}`)}, `, parts[0], parts[1] ? t(' and ', ' e ') : null, parts[1]);
 }
 
 function render() {
   const r = result;
   const open = r.findings.filter((f) => !f.dismissed);
   const [title, text] = verdict(r, open);
-  const canRepeat = source.kind === 'handle' || source.kind === 'github';
+  const repeat = canRepeat(source);
   const isSample = source.kind === 'sample';
 
   const summary = h(
@@ -211,12 +242,12 @@ function render() {
   const actions = h('div', { class: 'mt-4 flex flex-wrap justify-center gap-3 sm:justify-start' });
   if (r.all) actions.append(copyButton(open.length === 1 ? t('Copy the prompt to fix it', 'Copia il prompt per correggerlo') : t('Copy one prompt for all the fixes', 'Copia un prompt solo per correggere tutto'), () => r.all, 'rounded-lg bg-mint px-5 py-3 font-semibold text-ink hover:brightness-110'));
   actions.append(
-    canRepeat
+    repeat
       ? h('button', { type: 'button', class: `${SECOND} py-3`, onclick: () => run(source, true) }, t('Check again', 'Ricontrolla'))
-      : h('button', { type: 'button', class: `${SECOND} py-3`, onclick: reset }, isSample ? t('Check my app', 'Controlla la mia app') : t('Check the new version', 'Controlla la versione nuova')),
+      : h('button', { type: 'button', class: `${SECOND} py-3`, onclick: () => (isSample || !current ? reset() : chooseNew(current)) }, isSample ? t('Check my app', 'Controlla la mia app') : t('Check the new version', 'Controlla la versione nuova')),
   );
-  if (canRepeat) actions.append(h('button', { type: 'button', class: 'px-2 py-3 text-sm text-muted underline hover:text-text', onclick: reset }, t('Another app', 'Un\'altra app')));
-  const hint = h('p', { id: 'paste-hint', class: 'mt-3 rounded-xl border border-mint bg-panel p-4 text-sm', role: 'status', hidden: true }, canRepeat ? t('Copied. Paste it into the chat of Cursor, Claude Code, Lovable or the AI you use. When it has finished, come back here and press “Check again”.', 'Copiato. Incollalo nella chat di Cursor, Claude Code, Lovable o dell\'AI che usi. Quando ha finito, torna qui e premi “Ricontrolla”.') : t('Copied. Paste it into the chat of Cursor, Claude Code, Lovable or the AI you use. When it has finished, check the new version here.', 'Copiato. Incollalo nella chat di Cursor, Claude Code, Lovable o dell\'AI che usi. Quando ha finito, controlla qui la versione nuova.'));
+  if (!isSample) actions.append(h('button', { type: 'button', class: 'px-2 py-3 text-sm text-muted underline hover:text-text', onclick: reset }, projects.length ? t('My apps', 'Le mie app') : t('Another app', 'Un\'altra app')));
+  const hint = h('p', { id: 'paste-hint', class: 'mt-3 rounded-xl border border-mint bg-panel p-4 text-sm', role: 'status', hidden: true }, repeat ? t('Copied. Paste it into the chat of Cursor, Claude Code, Lovable or the AI you use. When it has finished, come back here and press “Check again”.', 'Copiato. Incollalo nella chat di Cursor, Claude Code, Lovable o dell\'AI che usi. Quando ha finito, torna qui e premi “Ricontrolla”.') : t('Copied. Paste it into the chat of Cursor, Claude Code, Lovable or the AI you use. When it has finished, check the new version here.', 'Copiato. Incollalo nella chat di Cursor, Claude Code, Lovable o dell\'AI che usi. Quando ha finito, controlla qui la versione nuova.'));
 
   const notes = r.warnings.filter((w) => !['no-code', 'large-files'].includes(w.code)).map((w) => h('p', { class: 'mt-3 text-sm text-warn' }, w.message));
 
@@ -231,7 +262,7 @@ function render() {
   const hidden = r.findings.length - open.length;
   const restore = hidden ? h('p', { class: 'mt-4 text-sm text-muted' }, t(`${hidden} marked as not a problem. `, hidden === 1 ? '1 segnato come “non è un problema”. ' : `${hidden} segnati come “non è un problema”. `), h('button', { type: 'button', class: 'font-semibold text-mint underline', onclick: () => dismiss(null) }, t('Show again', 'Mostra di nuovo'))) : null;
 
-  $('results').replaceChildren(summary, actions, hint, ...notes, chips, list, ...(restore ? [restore] : []), after(r, isSample));
+  $('results').replaceChildren(summary, ...(current ? [kept()] : []), actions, hint, ...notes, chips, list, ...(restore ? [restore] : []), after(r, isSample));
 }
 
 /** Lo stesso problema in più punti diventa una scheda sola. */
@@ -257,7 +288,7 @@ function card(group, open) {
       h(
         'span',
         { class: 'min-w-0 flex-1' },
-        h('span', { class: `text-xs font-bold uppercase tracking-wide ${s.text}` }, s.one, f.needsReview ? h('span', { class: 'ml-2 font-semibold normal-case tracking-normal text-muted' }, t('to verify', 'da verificare')) : null),
+        h('span', { class: `text-sm font-bold ${s.text}` }, s.one, f.needsReview ? h('span', { class: 'ml-2 font-semibold text-muted' }, t('to verify', 'da verificare')) : null),
         h('span', { class: 'mt-1 block font-semibold' }, f.title, group.length === 1 && f.subject ? h('span', { class: 'font-normal text-muted break-all' }, `: ${f.subject}`) : null),
         h('span', { class: 'mt-1 block font-mono text-xs text-muted break-all' }, group.length > 1 ? t(`${group.length} places`, `${group.length} punti`) : where(f)),
       ),
@@ -301,6 +332,7 @@ async function dismiss(key) {
   if (key) dismissed.add(key);
   else dismissed.clear();
   ({ result } = await ask({ type: 'view', dismissed: [...dismissed] }));
+  if (current) await remember(amendLast(current, result));
   render();
 }
 
@@ -362,13 +394,220 @@ async function share(event) {
 
 function reset() {
   previous = null;
+  removed = null;
+  target = null;
+  rows.clear();
   show('start');
   scrollTo({ top: 0 });
 }
 
+// ---------- le mie app ----------
+
+const relative = new Intl.RelativeTimeFormat(IT ? 'it' : 'en', { numeric: 'auto' });
+/** "3 giorni fa", "ieri", "adesso". */
+function ago(at) {
+  const minutes = Math.round((Date.now() - at) / 60_000);
+  if (minutes < 1) return t('just now', 'poco fa');
+  if (minutes < 60) return relative.format(-minutes, 'minute');
+  const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(at).setHours(0, 0, 0, 0)) / 86_400_000);
+  if (days === 0) return relative.format(-Math.round(minutes / 60), 'hour');
+  return days < 60 ? relative.format(-days, 'day') : relative.format(-Math.round(days / 30), 'month');
+}
+
+const tone = (score) => (score >= 80 ? 'text-mint' : score >= 50 ? 'text-warn' : 'text-danger');
+
+/** Una barretta per ogni controllo: si vede a colpo d'occhio se l'app migliora. */
+function history(checks) {
+  const shown = checks.slice(-12);
+  const first = shown[0].score;
+  const last = shown.at(-1).score;
+  return h(
+    'svg',
+    { viewBox: '0 0 118 36', class: 'h-9 w-[118px] shrink-0', role: 'img', 'aria-label': shown.length === 1 ? t('1 check so far', '1 controllo finora') : t(`Last ${shown.length} checks, from ${first} to ${last}`, `Ultimi ${shown.length} controlli, da ${first} a ${last}`) },
+    Array.from({ length: 12 }, (_, i) => {
+      const check = shown[i - (12 - shown.length)];
+      const height = check ? Math.max(4, Math.round(check.score * 0.36)) : 4;
+      return h('rect', { x: i * 10, y: 36 - height, width: 7, height, rx: 2, fill: 'currentColor', class: check ? tone(check.score) : 'text-line' });
+    }),
+  );
+}
+
+function status(check) {
+  if (check.urgent) return h('span', { class: 'text-danger' }, check.urgent === 1 ? t('1 thing to fix', '1 cosa da correggere') : t(`${check.urgent} things to fix`, `${check.urgent} cose da correggere`));
+  if (check.unsure) return h('span', { class: 'text-warn' }, check.unsure === 1 ? t('1 thing to verify', '1 cosa da verificare') : t(`${check.unsure} things to verify`, `${check.unsure} cose da verificare`));
+  return h('span', { class: 'text-mint' }, check.total ? t('Nothing urgent', 'Niente di urgente') : t('No problems found', 'Nessun problema trovato'));
+}
+
+/** Mentre si ricontrollano tutte: id dell'app -> "busy" oppure il messaggio d'errore. */
+const rows = new Map();
+let removed = null;
+const WEEK = 7 * 86_400_000;
+
+function renderProjects() {
+  const undone = removed ? h('p', { class: 'mt-3 text-sm text-muted', role: 'status' }, t(`${removed.name} removed from this list. `, `${removed.name} tolta dalla lista. `), h('button', { type: 'button', class: 'font-semibold text-mint underline', onclick: undo }, t('Undo', 'Annulla'))) : null;
+  if (!projects.length) return $('projects').replaceChildren(...(undone ? [undone] : []));
+  const last = projects.map((p) => p.checks.at(-1));
+  const urgent = last.filter((c) => c.urgent).length;
+  const old = last.filter((c) => Date.now() - c.at > WEEK).length;
+  const line = urgent ? (projects.length === 1 ? t('It has something to fix before you publish.', 'C\'è qualcosa da correggere prima di pubblicare.') : t(`${urgent} of ${projects.length} ${urgent === 1 ? 'needs' : 'need'} a fix before you publish.`, urgent === 1 ? `1 su ${projects.length} ha qualcosa da correggere prima di pubblicare.` : `${urgent} su ${projects.length} hanno qualcosa da correggere prima di pubblicare.`)) : t('Nothing urgent right now.', 'Niente di urgente, per ora.');
+  const many = projects.filter(canRepeat).length > 1;
+  $('projects').replaceChildren(
+    ...[
+    h(
+      'div',
+      { class: 'flex flex-wrap items-end justify-between gap-4 sm:flex-nowrap' },
+      h('div', {}, h('h1', { class: 'text-3xl font-extrabold tracking-tight sm:text-4xl' }, t('My apps', 'Le mie app')), h('p', { class: 'mt-2 text-muted' }, line, old ? t(' New package problems come out every day: check the older ones again.', ' Ogni giorno escono problemi nuovi nei pacchetti: ricontrolla le più vecchie.') : null)),
+      many ? h('button', { type: 'button', class: `${SECOND} min-h-11 shrink-0`, disabled: busy, onclick: checkAll }, busy ? t('Checking…', 'Controllo…') : t('Check all again', 'Ricontrolla tutte')) : null,
+    ),
+    h('ul', { class: 'mt-6 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-panel' }, sorted(projects).map(row)),
+    undone,
+    h('p', { class: 'mt-3 text-sm text-muted' }, t('This list stays on this device. We never see it.', 'Questa lista resta su questo dispositivo. Noi non la vediamo.'), IOS_BROWSER ? t(' To keep it, add the page to your Home Screen: Share, then Add to Home Screen.', ' Per non perderla aggiungi la pagina alla schermata Home: Condividi, poi Aggiungi alla schermata Home.') : null),
+    h('h2', { class: 'mt-12 text-xl font-bold' }, t('Check another app', 'Controlla un\'altra app')),
+    ].filter(Boolean),
+  );
+}
+
+function row(p) {
+  const check = p.checks.at(-1);
+  const state = rows.get(p.id);
+  const where = { github: p.repo && `${p.repo.owner}/${p.repo.repo}`, handle: t('Folder on this computer', 'Cartella su questo computer') }[p.kind] ?? t('ZIP or uploaded folder', 'ZIP o cartella caricata');
+  return h(
+    'li',
+    { class: 'flex flex-wrap items-center gap-x-5 gap-y-4 p-4 sm:flex-nowrap sm:p-5' },
+    ring(check.score, true),
+    h(
+      'div',
+      { class: 'min-w-0 flex-1 basis-40' },
+      h('p', { class: 'truncate font-semibold', title: p.name }, p.name),
+      h('p', { class: 'truncate text-sm text-muted', title: where }, where),
+      h('p', { class: 'mt-1 text-sm font-medium', role: 'status' }, state === 'busy' ? h('span', { class: 'text-muted' }, t('Checking…', 'Controllo…')) : state ? h('span', { class: 'text-warn' }, state) : status(check)),
+    ),
+    h('div', { class: 'flex w-full items-end justify-between gap-4 sm:w-auto sm:flex-col sm:items-end sm:gap-1' }, history(p.checks), h('p', { class: 'text-xs text-muted' }, t(`Checked ${ago(check.at)}`, `Controllata ${ago(check.at)}`))),
+    h(
+      'div',
+      { class: 'flex w-full items-center gap-2 sm:w-auto' },
+      h('button', { type: 'button', class: `${SECOND} min-h-11 flex-1 sm:w-36 sm:flex-none`, disabled: busy, 'aria-label': canRepeat(p) ? t(`Check ${p.name} again`, `Ricontrolla ${p.name}`) : t(`Choose the new version of ${p.name}`, `Scegli la versione nuova di ${p.name}`), onclick: () => (canRepeat(p) ? repeatSaved(p) : chooseNew(p)) }, canRepeat(p) ? t('Check again', 'Ricontrolla') : t('New version', 'Versione nuova')),
+      h('button', { type: 'button', class: 'flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-line hover:text-text', disabled: busy, 'aria-label': t(`Remove ${p.name} from this list`, `Togli ${p.name} dalla lista`), onclick: () => forget(p) }, h('svg', { viewBox: '0 0 16 16', class: 'h-4 w-4', 'aria-hidden': 'true' }, h('path', { d: 'M3.5 3.5l9 9m0-9l-9 9', stroke: 'currentColor', 'stroke-width': 1.75, 'stroke-linecap': 'round', fill: 'none' }))),
+    ),
+  );
+}
+
+const sourceOf = (p) => (p.kind === 'github' ? { kind: 'github', repo: p.repo } : { kind: 'handle', handle: p.handle });
+
+/** Dopo aver chiuso il browser il permesso di leggere la cartella va chiesto di nuovo. */
+async function allowed(p) {
+  return p.kind !== 'handle' || (await p.handle.requestPermission({ mode: 'read' })) === 'granted';
+}
+
+async function repeatSaved(p) {
+  try {
+    if (!(await allowed(p))) return fail('permission');
+  } catch {
+    return fail('folder');
+  }
+  target = p.id;
+  await run(sourceOf(p));
+}
+
+function chooseNew(p) {
+  target = p.id;
+  $(p.kind === 'zip' ? 'zip-input' : 'folder-input').click();
+}
+
+async function checkAll() {
+  if (busy) return;
+  busy = true;
+  $('error').hidden = true;
+  rows.clear();
+  const list = sorted(projects).filter(canRepeat);
+  const ready = [];
+  // I permessi si chiedono tutti all'inizio, finché vale il clic.
+  for (const p of list) {
+    if (await allowed(p).catch(() => false)) ready.push(p);
+    else rows.set(p.id, t('The browser cannot read this folder.', 'Il browser non può leggere questa cartella.'));
+  }
+  for (const p of ready) {
+    rows.set(p.id, 'busy');
+    renderProjects();
+    try {
+      let { result: found } = await ask({ type: 'check', source: sourceOf(p), lang: IT ? 'it' : 'en', offline: !$('packages').checked });
+      if (p.dismissed.length) ({ result: found } = await ask({ type: 'view', dismissed: p.dismissed }));
+      if (found.score !== null) await remember(addCheck(p, found, Date.now()));
+      rows.delete(p.id);
+    } catch (err) {
+      rows.set(p.id, err.code === 'repo-limit' ? t('GitHub asks to wait an hour.', 'GitHub chiede di aspettare un\'ora.') : err.code === 'repo-not-found' ? t('GitHub does not show it any more.', 'GitHub non la mostra più.') : t('Could not read it. Try again.', 'Lettura non riuscita. Riprova.'));
+    }
+  }
+  current = null;
+  busy = false;
+  renderProjects();
+}
+
+async function forget(p) {
+  await remove(p.id);
+  projects = projects.filter((x) => x.id !== p.id);
+  rows.delete(p.id);
+  removed = p;
+  show('start');
+  // Senza app la lista sparisce, ma "Annulla" deve restare raggiungibile.
+  $('projects').hidden = false;
+  $('projects').querySelector('[role=status] button')?.focus({ preventScroll: true });
+}
+
+async function undo() {
+  const p = removed;
+  removed = null;
+  if (await save(p)) projects = [...projects, p];
+  show('start');
+}
+
+/** Sotto il risultato: dove è salvato, com'è andata finora, e come non salvarlo. */
+function kept() {
+  return h(
+    'div',
+    { class: 'mt-3 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border border-line px-5 py-4 text-sm text-muted' },
+    current.checks.length > 1 ? history(current.checks) : null,
+    h('p', { class: 'min-w-0 flex-1 basis-56' }, t('Saved in My apps, only on this device: the score, not your code.', 'Salvata in Le mie app, solo su questo dispositivo: il voto, non il tuo codice.')),
+    h(
+      'button',
+      {
+        type: 'button',
+        class: 'py-2 underline hover:text-text',
+        onclick: async () => {
+          await remove(current.id);
+          projects = projects.filter((p) => p.id !== current.id);
+          current = null;
+          source.forget = true;
+          render();
+        },
+      },
+      t('Do not save', 'Non salvare'),
+    ),
+  );
+}
+
+// ---------- app installata ----------
+
+const STANDALONE = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+/** Su iPhone e iPad non c'è un pulsante per installare: si passa dal menu Condividi. */
+const IOS_BROWSER = navigator.standalone === false;
+
+let installer;
+addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  installer = e;
+  $('install').hidden = STANDALONE;
+});
+$('install').addEventListener('click', async () => {
+  $('install').hidden = true;
+  await installer?.prompt();
+});
+addEventListener('appinstalled', () => ($('install').hidden = true));
+
 // ---------- scelta dei file ----------
 
 $('pick-folder').addEventListener('click', async () => {
+  target = null;
   if (!('showDirectoryPicker' in window)) return $('folder-input').click();
   try {
     await run({ kind: 'handle', handle: await showDirectoryPicker({ id: 'vibewarden', mode: 'read' }) });
@@ -382,7 +621,11 @@ $('folder-input').addEventListener('change', (e) => {
   e.target.value = '';
   if (files.length) void run({ kind: 'files', name: top, list: files.map((file) => ({ path: file.webkitRelativePath.slice(top.length + 1), file })) });
 });
-$('pick-zip').addEventListener('click', () => $('zip-input').click());
+$('pick-zip').addEventListener('click', () => {
+  target = null;
+  $('zip-input').click();
+});
+for (const id of ['folder-input', 'zip-input']) $(id).addEventListener('cancel', () => (target = null));
 $('zip-input').addEventListener('change', (e) => {
   const file = e.target.files[0];
   e.target.value = '';
@@ -390,6 +633,7 @@ $('zip-input').addEventListener('change', (e) => {
 });
 $('github').addEventListener('submit', (e) => {
   e.preventDefault();
+  target = null;
   const repo = parseRepo($('repo').value);
   if (repo) void run({ kind: 'github', repo });
   else {
@@ -415,6 +659,7 @@ addEventListener('drop', async (e) => {
   e.preventDefault();
   depth = 0;
   over(false);
+  target = null;
   const items = [...(e.dataTransfer?.items ?? [])].filter((i) => i.kind === 'file');
   if (!items.length) {
     const repo = parseRepo(e.dataTransfer?.getData('text') ?? '');
@@ -460,5 +705,10 @@ async function collect(entry, path, list) {
 if (!('showDirectoryPicker' in window) && !('webkitdirectory' in $('folder-input'))) $('pick-folder').hidden = true;
 if (!('showDirectoryPicker' in window)) $('upload-note').hidden = false;
 
-const repo = parseRepo(new URLSearchParams(location.search).get('repo') ?? '');
-if (repo) $('repo').value = `github.com/${repo.owner}/${repo.repo}`;
+// Un indirizzo già pronto: dal link (?repo=) o condiviso da un'altra app del telefono (?url=, ?text=).
+const query = new URLSearchParams(location.search);
+const shared = ['repo', 'url', 'text'].map((k) => parseRepo(query.get(k)?.match(/(?:https?:\/\/)?github\.com\/\S+/)?.[0] ?? query.get(k) ?? '')).find(Boolean);
+if (shared) $('repo').value = `github.com/${shared.owner}/${shared.repo}`;
+
+projects = await all();
+if (projects.length && !busy && !$('start').hidden) show('start');

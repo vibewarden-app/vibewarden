@@ -6,7 +6,7 @@ Try it in the browser at https://vibewarden.app/scan (the code stays in the brow
 
 ## Pages
 - [Home](https://vibewarden.app/): what it checks and how to install it
-- [Check in the browser](https://vibewarden.app/scan): drop a project folder, a ZIP or a public GitHub link
+- [Check in the browser](https://vibewarden.app/scan): drop a project folder, a ZIP or a public GitHub link. It keeps a list of your apps and their score history on your device, and it can be installed as an app
 - [Pricing](https://vibewarden.app/pricing.md): plans and what each includes
 - [We scanned 10 AI-built apps](https://vibewarden.app/ten-apps): results, including the scanner's own false alarms
 - [How to check if your Supabase tables are open](https://vibewarden.app/supabase-rls-check): SQL queries and fixes

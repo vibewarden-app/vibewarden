@@ -1,0 +1,44 @@
+{
+  "id": "/it/controlla",
+  "name": "VibeWarden",
+  "short_name": "VibeWarden",
+  "description": "Controlla le app fatte con l'AI: chiavi esposte, tabelle aperte e pacchetti rischiosi. Il codice resta sul tuo dispositivo.",
+  "lang": "it",
+  "start_url": "/it/controlla",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0a0e0c",
+  "theme_color": "#0a0e0c",
+  "categories": [
+    "developer",
+    "security",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/app-icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "share_target": {
+    "action": "/it/controlla",
+    "method": "GET",
+    "enctype": "application/x-www-form-urlencoded",
+    "params": {
+      "text": "text",
+      "url": "url"
+    }
+  }
+}

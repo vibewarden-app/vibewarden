@@ -18,13 +18,13 @@ import { buildCheck } from '../scripts/build-check.mjs';
 interface Source { name: string; files: Map<string, { size: number; data: Uint8Array | null }>; tracked: Set<string> | null }
 let out: string;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-let engine: any, sources: any, cryptoShim: any;
+let engine: any, sources: any, cryptoShim: any, savedApps: any;
 const projects: TempProject[] = [];
 
 beforeAll(async () => {
   out = mkdtempSync(path.join(os.tmpdir(), 'vw-check-'));
-  await buildCheck(out, ['engine.js', 'sources.js', 'shims/crypto.js'], false);
-  [engine, sources, cryptoShim] = await Promise.all(['engine.js', 'sources.js', 'shims/crypto.js'].map((f) => import(pathToFileURL(path.join(out, f)).href)));
+  await buildCheck(out, ['engine.js', 'sources.js', 'shims/crypto.js', 'projects.js'], false);
+  [engine, sources, cryptoShim, savedApps] = await Promise.all(['engine.js', 'sources.js', 'shims/crypto.js', 'projects.js'].map((f) => import(pathToFileURL(path.join(out, f)).href)));
 }, 60_000);
 afterAll(() => {
   rmSync(out, { recursive: true, force: true });
@@ -139,6 +139,51 @@ describe('pagina di controllo', () => {
       const text = 'è'.repeat(n);
       expect(cryptoShim.createHash().update(text).digest('hex')).toBe(createHash('sha256').update(text).digest('hex'));
     }
+  });
+});
+
+describe('le mie app', () => {
+  const finding = (key: string, over = {}) => ({ key, severity: 'critical', needsReview: false, dismissed: false, ...over });
+  const result = (score: number, ...findings: ReturnType<typeof finding>[]) => ({ score, findings });
+  const repo = { kind: 'github', repo: { owner: 'Acme', repo: 'Shop', ref: 'HEAD' } };
+
+  it('conta i problemi e non salva codice, chiavi o nomi di file', async () => {
+    const files = new Map([['src/pay.ts', { size: 1, data: new TextEncoder().encode(`const s = '${live()}';`) }]]);
+    const web = await engine.check({ name: 'shop', files, tracked: null }, { lang: 'en', offline: true });
+    const saved = savedApps.addCheck(await savedApps.match([], repo, 'shop'), web, 5);
+    expect(saved.checks).toEqual([{ at: 5, score: web.score, urgent: 1, unsure: 0, total: web.findings.length }]);
+    expect(Object.keys(saved).sort()).toEqual(['checks', 'dismissed', 'id', 'keys', 'kind', 'name', 'repo']);
+    expect(JSON.stringify(saved)).not.toMatch(/pay\.ts|sk_live|const/);
+  });
+  it('"non è un problema" corregge l\'ultimo controllo senza aggiungerne uno', () => {
+    let p = savedApps.addCheck({ id: 'x', checks: [] }, result(40, finding('a'), finding('b', { needsReview: true })), 1);
+    expect(p.checks[0]).toMatchObject({ urgent: 1, unsure: 1, total: 2 });
+    p = savedApps.amendLast(p, result(90, finding('a', { dismissed: true }), finding('b', { needsReview: true })));
+    expect(p.checks).toEqual([{ at: 1, score: 90, urgent: 0, unsure: 1, total: 1 }]);
+    expect(savedApps.lastResult(p)).toEqual({ at: 1, score: 90, findings: [{ key: 'a', dismissed: true }, { key: 'b', dismissed: false }] });
+  });
+  it('tiene gli ultimi 24 controlli', () => {
+    let p = { id: 'x', checks: [] as Array<{ at: number }> };
+    for (let i = 0; i < 30; i++) p = savedApps.addCheck(p, result(i), i);
+    expect(p.checks).toHaveLength(24);
+    expect(p.checks.at(-1)?.at).toBe(29);
+  });
+  it('riconosce la stessa app: repository, cartella, file e scelta a mano', async () => {
+    const handle = (id: number) => ({ id, isSameEntry: async (o: { id: number }) => o.id === id });
+    const a = await savedApps.match([], repo, 'shop');
+    const b = await savedApps.match([a], { kind: 'handle', handle: handle(1) }, 'shop');
+    const c = await savedApps.match([a, b], { kind: 'zip' }, 'shop');
+    const list = [a, b, c];
+    expect(new Set(list.map((p) => p.id)).size).toBe(3);
+    expect(await savedApps.match(list, { kind: 'github', repo: { owner: 'acme', repo: 'shop', ref: 'HEAD' } }, 'altro')).toBe(a);
+    expect(await savedApps.match(list, { kind: 'handle', handle: handle(1) }, 'shop')).toBe(b);
+    expect((await savedApps.match(list, { kind: 'handle', handle: handle(2) }, 'shop')).checks).toEqual([]);
+    expect(await savedApps.match(list, { kind: 'files' }, 'shop')).toBe(c);
+    expect(await savedApps.match(list, { kind: 'zip' }, 'shop-main (1)', c.id)).toBe(c);
+  });
+  it('mette prima chi ha qualcosa di grave', () => {
+    const app = (id: string, at: number, urgent: number) => ({ id, checks: [{ at, urgent }] });
+    expect(savedApps.sorted([app('ok-vecchia', 1, 0), app('grave', 2, 1), app('ok', 3, 0)]).map((p: { id: string }) => p.id)).toEqual(['grave', 'ok', 'ok-vecchia']);
   });
 });
 
