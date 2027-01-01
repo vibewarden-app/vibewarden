@@ -14,7 +14,7 @@ Or try it **in the browser**, with nothing to install: [vibewarden.app/scan](htt
 
 > **Your code never leaves your computer.** No servers, no account, no telemetry. The only network call goes to [OSV.dev](https://osv.dev), with just package names and versions, and `--offline` turns it off.
 
-**Every feature is free for personal and non-commercial use**: all 52 checks, HTML and SARIF reports, pull request comments, the check of your published site. Using it at work, in a company or for clients needs [Pro](#free-and-pro).
+**Every feature is free for personal and non-commercial use**: all 55 checks, HTML and SARIF reports, pull request comments, the check of your published site. Using it at work, in a company or for clients needs [Pro](#free-and-pro).
 
 ---
 
@@ -94,7 +94,7 @@ Add them to your `.gitignore`.
 | **Debug files** | Database dumps, logs, public source maps | DBG001-003 |
 | **Published site** | Downloadable `.env` or `.git`, secrets in the JavaScript, security headers, session cookies, HTTPS certificate | WEB001-031 |
 
-The full list of the 52 rules, with severity and explanation, is in **[docs/rules.md](docs/rules.md)**. The 0-100 score is explained in **[docs/scoring.md](docs/scoring.md)**.
+The full list of the 55 rules, with severity and explanation, is in **[docs/rules.md](docs/rules.md)**. The 0-100 score is explained in **[docs/scoring.md](docs/scoring.md)**.
 
 VibeWarden is designed to raise **few false alarms**:
 - the Supabase anon key, the Firebase `apiKey` and publishable keys (Stripe `pk_`, PostHog `phc_`, Mapbox `pk.`) are public by design and are not flagged;
@@ -196,11 +196,11 @@ The rules, written in the code and impossible to switch off:
 
 ## Free and Pro
 
-All 52 checks and every report are free for personal and non-commercial use, with no limits. Pro is the licence for **commercial use** (at work, in a company, for clients) and adds the tools that save time: proof that data is really exposed, weekly monitoring, automatic fixes, history and a client report.
+All 55 checks and every report are free for personal and non-commercial use, with no limits. Pro is the licence for **commercial use** (at work, in a company, for clients) and adds the tools that save time: proof that data is really exposed, weekly monitoring, automatic fixes, history and a client report.
 
 | | Free | Pro | Agency |
 |---|:---:|:---:|:---:|
-| All 52 checks (code, Supabase, Firebase, dependencies, published site) | ✅ | ✅ | ✅ |
+| All 55 checks (code, Supabase, Firebase, dependencies, published site) | ✅ | ✅ | ✅ |
 | Terminal, JSON, HTML and SARIF reports, `fix-prompts.md`, score badge | ✅ | ✅ | ✅ |
 | Claude Code plugin, pre-commit hook, GitHub Action, PR comments | ✅ | ✅ | ✅ |
 | Personal projects, study, hobby, non-profits, schools | ✅ | ✅ | ✅ |
@@ -212,7 +212,7 @@ All 52 checks and every report are free for personal and non-commercial use, wit
 | Client report with **your brand**, **your client's name** and the **OWASP Top 10** map, ready to print as PDF | | ✅ | ✅ |
 | Up to 5 people | | | ✅ |
 | Priority email support | | ✅ | ✅ |
-| Price | €0 | €5.99/month or €49/year | €14.99/month or €149/year |
+| Price | €0 | €9/month or €90/year | €39/month or €390/year |
 
 Pro and Agency are coming in early 2027: [leave your email](https://vibewarden.app/#pricing) to be told once when they are out.
 

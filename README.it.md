@@ -14,7 +14,7 @@ Oppure provalo **nel browser**, senza installare niente: [vibewarden.app/it/cont
 
 > **Il tuo codice non lascia mai il tuo computer.** Niente server, niente account, niente telemetria. L'unica chiamata di rete va a [OSV.dev](https://osv.dev), con solo nomi e versioni dei pacchetti, e si spegne con `--offline`.
 
-**Ogni funzione è gratuita per uso personale e non commerciale**: i 52 controlli, i report HTML e SARIF, i commenti sulle pull request, il controllo del sito pubblicato. Per usarlo al lavoro, in un'azienda o per dei clienti serve [Pro](#free-e-pro).
+**Ogni funzione è gratuita per uso personale e non commerciale**: i 55 controlli, i report HTML e SARIF, i commenti sulle pull request, il controllo del sito pubblicato. Per usarlo al lavoro, in un'azienda o per dei clienti serve [Pro](#free-e-pro).
 
 I messaggi seguono la lingua del computer: se è in italiano VibeWarden parla italiano da solo, altrimenti usa `--lang it`.
 
@@ -37,7 +37,7 @@ I messaggi seguono la lingua del computer: se è in italiano VibeWarden parla it
 | **File di debug** | Dump del database, log, source map pubbliche | DBG001-003 |
 | **Sito pubblicato** | `.env` o `.git` scaricabili, segreti nel JavaScript, intestazioni di sicurezza, cookie di sessione, certificato HTTPS | WEB001-031 |
 
-L'elenco completo delle 52 regole è in **[docs/rules.it.md](docs/rules.it.md)**; il punteggio da 0 a 100 è spiegato in **[docs/scoring.it.md](docs/scoring.it.md)**.
+L'elenco completo delle 55 regole è in **[docs/rules.it.md](docs/rules.it.md)**; il punteggio da 0 a 100 è spiegato in **[docs/scoring.it.md](docs/scoring.it.md)**.
 
 VibeWarden è pensato per dare **pochi falsi allarmi**: la anon key di Supabase, la `apiKey` di Firebase e le chiavi pubblicabili non vengono segnalate, e nemmeno i database locali, gli indirizzi con variabili, i segnaposto e le chiavi nel tuo `.env.local` ignorato da git.
 
@@ -117,11 +117,11 @@ Solo siti tuoi (verificati con un file che solo il tuo computer può generare), 
 
 ## Free e Pro
 
-Tutti i 52 controlli e tutti i report sono gratuiti per uso personale e non commerciale, senza limiti. Pro è la licenza per l'**uso commerciale** (al lavoro, in azienda, per i clienti) e aggiunge gli strumenti che fanno risparmiare tempo: la prova che i dati sono davvero esposti, la sorveglianza settimanale, le correzioni automatiche, lo storico e il report per i clienti.
+Tutti i 55 controlli e tutti i report sono gratuiti per uso personale e non commerciale, senza limiti. Pro è la licenza per l'**uso commerciale** (al lavoro, in azienda, per i clienti) e aggiunge gli strumenti che fanno risparmiare tempo: la prova che i dati sono davvero esposti, la sorveglianza settimanale, le correzioni automatiche, lo storico e il report per i clienti.
 
 | | Free | Pro | Agency |
 |---|:---:|:---:|:---:|
-| Tutti i 52 controlli (codice, Supabase, Firebase, dipendenze, sito pubblicato) | ✅ | ✅ | ✅ |
+| Tutti i 55 controlli (codice, Supabase, Firebase, dipendenze, sito pubblicato) | ✅ | ✅ | ✅ |
 | Report nel terminale, JSON, HTML e SARIF, `fix-prompts.md`, badge del punteggio | ✅ | ✅ | ✅ |
 | Plugin per Claude Code, hook pre-commit, GitHub Action, commenti sulle PR | ✅ | ✅ | ✅ |
 | Progetti personali, studio, hobby, associazioni no profit, scuole | ✅ | ✅ | ✅ |
@@ -133,7 +133,7 @@ Tutti i 52 controlli e tutti i report sono gratuiti per uso personale e non comm
 | Report per i clienti con **il tuo marchio**, **il nome del cliente** e la mappa **OWASP Top 10**, pronto da stampare in PDF | | ✅ | ✅ |
 | Fino a 5 persone | | | ✅ |
 | Supporto prioritario via email | | ✅ | ✅ |
-| Prezzo | 0 € | 5,99 €/mese o 49 €/anno | 14,99 €/mese o 149 €/anno |
+| Prezzo | 0 € | 9 €/mese o 90 €/anno | 39 €/mese o 390 €/anno |
 
 Pro e Agency arrivano all'inizio del 2027: [lascia la tua email](https://vibewarden.app/it/#prezzi) per essere avvisato una volta sola quando escono.
 
