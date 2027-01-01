@@ -5,7 +5,7 @@ import { runGit, runGitRaw } from './core/git.ts';
 import { LIMITS } from './core/limits.ts';
 import { computeScore } from './core/score.ts';
 import type { Finding, ScanFile, ScanWarning } from './core/types.ts';
-import { SKIP_DIRS } from './core/walker.ts';
+import { decodeText, SKIP_DIRS } from './core/walker.ts';
 import { isEnvFileName } from './rules/env.ts';
 import { checkSecrets } from './rules/secrets/index.ts';
 import { sortFindings, type ScanResult } from './scan.ts';
@@ -43,7 +43,8 @@ export async function runStagedScan(cwd: string): Promise<ScanResult> {
 
   const { blobs, skipped } = await readStagedBlobs(root, paths);
   for (const [p, buf] of blobs) {
-    if (buf.subarray(0, 8000).includes(0)) continue; // binario
+    const text = decodeText(buf);
+    if (text === null) continue; // binario
     const file: ScanFile = {
       path: p,
       absPath: path.join(root, p),
@@ -52,7 +53,7 @@ export async function runStagedScan(cwd: string): Promise<ScanResult> {
       tracked: true,
       exposed: true,
     };
-    findings.push(...checkSecrets(file, buf.toString('utf8').split(/\r?\n/)));
+    findings.push(...checkSecrets(file, text.split(/\r?\n/)));
   }
   if (skipped > 0) {
     warnings.push({ code: 'large-files', message: tr(`${skipped} staged files larger than 1 MB were not read.`, `${skipped} file in stage più grandi di 1 MB non sono stati letti.`) });

@@ -1,7 +1,6 @@
 import { makeFinding } from '../../core/finding.ts';
-import { LIMITS } from '../../core/limits.ts';
 import type { Finding, ScanFile } from '../../core/types.ts';
-import { ALLOW_OPEN, firebaseRulesKind, ruleLine } from '../../rules/firebase.ts';
+import { ALLOW_OPEN, firebaseRulesKind, ruleLines } from '../../rules/firebase.ts';
 import { evidenceFor } from '../../rules/secrets/detect.ts';
 
 const TEST_MODE = /\ballow\s+[^:;]{1,80}:\s*if\s+request\.time\s*<\s*timestamp\.date\s*\(/;
@@ -18,7 +17,7 @@ export function checkFirebaseAdvanced(file: ScanFile, lines: string[], content: 
   if (!file.exposed) return [];
   const kind = firebaseRulesKind(file, content);
   if (!kind) return [];
-  const clean = lines.map((l) => (l.length > LIMITS.maxLineLength ? '' : ruleLine(l, kind)));
+  const clean = ruleLines(lines, kind);
   const findings: Finding[] = [];
   const push = (ruleId: string, i: number) =>
     findings.push(makeFinding(ruleId, { file: file.path, line: i + 1, evidence: evidenceFor(lines[i] ?? '', false) }));

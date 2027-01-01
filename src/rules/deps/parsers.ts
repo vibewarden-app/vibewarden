@@ -155,6 +155,41 @@ function yarnPackageName(header: string): string | null {
   return name.includes(':') ? null : name;
 }
 
+/** uv.lock e poetry.lock: blocchi [[package]] con name e version. Il pacchetto del progetto stesso (source virtual/editable) non conta. */
+export function parsePythonLock(file: string, content: string): Dependency[] {
+  return content
+    .split(/^\[\[package\]\]\s*$/m)
+    .slice(1)
+    .flatMap((block) => {
+      const head = block.split(/^\[/m)[0] ?? '';
+      const name = /^name\s*=\s*"([^"]{1,100})"/m.exec(head)?.[1];
+      const version = /^version\s*=\s*"([^"]{1,60})"/m.exec(head)?.[1];
+      if (!name || !version || /^source\s*=\s*\{\s*(?:virtual|editable|directory|path)\b/m.test(head)) return [];
+      return [{ name: normalizePythonName(name), version, ecosystem: 'PyPI' as const, dev: false, file }];
+    });
+}
+
+/** Pipfile.lock (pipenv): JSON con "default" e "develop". */
+export function parsePipfileLock(file: string, content: string): Dependency[] {
+  let data: unknown;
+  try {
+    data = JSON.parse(content);
+  } catch {
+    return [];
+  }
+  if (!isObject(data)) return [];
+  const out: Dependency[] = [];
+  for (const [key, dev] of [['default', false], ['develop', true]] as const) {
+    const group = data[key];
+    if (!isObject(group)) continue;
+    for (const [name, value] of Object.entries(group)) {
+      const version = isObject(value) && typeof value.version === 'string' ? value.version.replace(/^==/, '') : '';
+      if (/^\d/.test(version)) out.push({ name: normalizePythonName(name), version, ecosystem: 'PyPI', dev, file });
+    }
+  }
+  return out;
+}
+
 const REQUIREMENT = /^([A-Za-z0-9][A-Za-z0-9._-]{0,100})(?:\[[^\]]{0,100}\])?\s*(===|==|~=|>=|<=|!=|>|<)?\s*([^\s;,#]{0,60})/;
 
 export interface RequirementsResult {

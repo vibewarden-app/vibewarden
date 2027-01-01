@@ -29,8 +29,36 @@ export function firebaseRulesKind(file: ScanFile, content: string): FirebaseRule
 }
 
 /** Le regole Firestore/Storage hanno commenti //: vanno tolti prima di cercare. */
-export function ruleLine(raw: string, kind: FirebaseRulesKind): string {
+function ruleLine(raw: string, kind: FirebaseRulesKind): string {
   return kind === 'rules' ? raw.replace(/\/\/.*$/, '') : raw;
+}
+
+/**
+ * Righe senza commenti, con ogni "allow ... ;" riunito sulla riga in cui comincia: le regole di prova che crea
+ * la console di Firebase vanno a capo dopo "if", e riga per riga non si vedrebbero.
+ */
+export function ruleLines(lines: string[], kind: FirebaseRulesKind): string[] {
+  const clean = lines.map((l) => (l.length > LIMITS.maxLineLength ? '' : ruleLine(l, kind)));
+  if (kind !== 'rules') return clean;
+  let inComment = false;
+  const code = clean.map((l) => {
+    let out = '';
+    for (let rest = l; rest; ) {
+      const at = rest.indexOf(inComment ? '*/' : '/*');
+      // "/*" può far parte di un percorso (match /{path=**}/*): apre un commento solo a inizio parola.
+      if (at === -1 || (!inComment && at > 0 && !/\s/.test(rest[at - 1] ?? ''))) return inComment ? out : out + rest;
+      if (!inComment) out += rest.slice(0, at);
+      rest = rest.slice(at + 2);
+      inComment = !inComment;
+    }
+    return out;
+  });
+  return code.map((l, i) => {
+    const open = /\ballow\s+[a-z]/.test(l) && !l.includes(';');
+    let text = l;
+    for (let j = i + 1; open && j < Math.min(code.length, i + 12) && !text.includes(';'); j++) text += ` ${(code[j] ?? '').trim()}`;
+    return text;
+  });
 }
 
 export function checkFirebaseRules(file: ScanFile, lines: string[], content: string): Finding[] {
@@ -39,14 +67,14 @@ export function checkFirebaseRules(file: ScanFile, lines: string[], content: str
   if (!kind) return [];
 
   const findings: Finding[] = [];
+  const code = ruleLines(lines, kind);
   for (let i = 0; i < lines.length; i++) {
     const raw = lines[i] ?? '';
-    if (raw.length > LIMITS.maxLineLength) continue;
-    const line = ruleLine(raw, kind);
+    const line = code[i] ?? '';
     if ((kind === 'rules' && ALLOW_OPEN.test(line)) || (kind === 'rtdb' && RTDB_OPEN.test(line))) {
       const input = { file: file.path, line: i + 1, evidence: evidenceFor(raw, false) };
       // Leggere senza login può essere voluto (post, foto, prodotti): si segnala, ma da verificare.
-      const maybePublic = kind === 'rules' && !OPEN_WRITE.test(line) && isNamedPublicPath(lines, i, line);
+      const maybePublic = kind === 'rules' && !OPEN_WRITE.test(line) && isNamedPublicPath(code, i, line);
       findings.push(makeFinding('FIR001', maybePublic ? { ...input, severity: 'high', needsReview: true } : input));
     }
   }
@@ -57,7 +85,7 @@ export function checkFirebaseRules(file: ScanFile, lines: string[], content: str
 function isNamedPublicPath(lines: string[], index: number, line: string): boolean {
   let depth = 0;
   for (let i = index; i >= 0; i--) {
-    const text = i === index ? line : ruleLine(lines[i] ?? '', 'rules');
+    const text = i === index ? line : (lines[i] ?? '');
     const m = MATCH_PATH.exec(text);
     // Le graffe dei parametri ({postId}) non aprono blocchi.
     const braces = text.replace(/\{[\w=*]+\}/g, '');

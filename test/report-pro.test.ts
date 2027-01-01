@@ -27,15 +27,15 @@ describe('OWASP Top 10', () => {
 
   it('il report Pro mostra la tabella delle categorie e l\'etichetta su ogni problema', () => {
     const html = renderHtmlReport(result, '0.5.0', undefined, { owasp: true });
-    expect(html).toContain('OWASP Top 10 (2021)');
+    expect(html).toContain('OWASP Top 10 (2025)');
     for (const c of OWASP_CATEGORIES) expect(html).toContain(`<strong>${c.code}</strong>`);
     expect(html).toContain('OWASP A01');
-    expect(html).toContain('OWASP A06');
+    expect(html).toContain('OWASP A03');
   });
 
-  it('se i pacchetti non sono stati controllati la categoria A06 non risulta a posto', () => {
+  it('se i pacchetti non sono stati controllati la categoria A03 non risulta a posto', () => {
     const offline = { ...result, findings: [], warnings: [{ code: 'offline' as const, message: 'offline' }] };
-    const row = (r: typeof result) => /<tr><td><strong>A06.*<\/tr>/.exec(renderHtmlReport(r, '0.5.0', undefined, { owasp: true }))?.[0];
+    const row = (r: typeof result) => /<tr><td><strong>A03.*<\/tr>/.exec(renderHtmlReport(r, '0.5.0', undefined, { owasp: true }))?.[0];
     expect(row(offline)).toContain('non controllata in questa scansione');
     expect(row({ ...offline, warnings: [] })).toContain('nessun problema trovato');
   });

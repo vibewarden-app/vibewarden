@@ -1,5 +1,6 @@
 import { tr } from '../core/i18n.ts';
-import { makeFinding } from '../core/finding.ts';
+import path from 'node:path';
+import { makeFinding, type FindingInput } from '../core/finding.ts';
 import { makeLineLocator } from '../core/text.ts';
 import type { Finding, ProjectContext, ScanFile } from '../core/types.ts';
 import { readText } from '../core/walker.ts';
@@ -21,6 +22,20 @@ const POLICY_NAME = String.raw`("[^"\n]{1,200}"|[\w$]{1,63})`;
 const CREATE_POLICY = new RegExp(String.raw`\bcreate\s+policy\s+${POLICY_NAME}\s+on\s+(${QUALIFIED})([^;]{0,4000})`, 'gi');
 const DROP_POLICY = new RegExp(String.raw`\bdrop\s+policy\s+(?:if\s+exists\s+)?${POLICY_NAME}\s+on\s+(${QUALIFIED})`, 'gi');
 const ALTER_POLICY = new RegExp(String.raw`\balter\s+policy\s+${POLICY_NAME}\s+on\s+(${QUALIFIED})([^;]{0,4000})`, 'gi');
+const RENAME_TABLE = new RegExp(String.raw`\balter\s+table\s+(?:if\s+exists\s+)?(?:only\s+)?(${QUALIFIED})\s+(?:rename\s+to|set\s+schema)\s+(${IDENT})`, 'gi');
+// Prima l'istruzione intera, poi le sue parti: così il tempo resta lineare anche su file ostili.
+const GRANT = /\b(?:grant|revoke)\s[^;]{1,3000}/gi;
+const GRANT_PARTS = /^(grant|revoke)\s([\s\S]*?)\son\s([\s\S]*?)\s(?:to|from)\s([\s\S]*)$/i;
+const POLICY_ROLES = /\bto\s+((?:"[^"\n]{1,63}"|[a-z_]\w{0,62})(?:\s*,\s*(?:"[^"\n]{1,63}"|[a-z_]\w{0,62})){0,10})/i;
+/** Ruoli del server: superano comunque la RLS, quindi una policy che nomina solo loro non apre nulla a nessuno. */
+const SERVER_ROLES = new Set(['service_role', 'postgres', 'supabase_admin', 'supabase_auth_admin', 'supabase_storage_admin', 'dashboard_user']);
+const SERVER_ONLY = /^(?:auth\.role\(\)|auth\.jwt\(\)->>'role')='service_role'(?:::text)?$/;
+/**
+ * Dal 30 ottobre 2026 una tabella nuova di public non è raggiungibile dall'API finché non c'è un GRANT; per i progetti
+ * creati dal 30 maggio 2026 vale già dall'inizio. https://supabase.com/changelog/45329
+ */
+const GRANTS_FOR_NEW_PROJECTS = '20260530';
+const GRANTS_FOR_ALL = '20261030';
 const POLICY_COMMAND = /\bfor\s+(all|select|insert|update|delete)\b/i;
 const USING_TRUE = /\busing\s*\(\s*true\s*\)/i;
 const CHECK_TRUE = /\bwith\s+check\s*\(\s*true\s*\)/i;
@@ -41,12 +56,16 @@ export interface SupabaseTable {
   rls: boolean;
   /** Testo (minuscolo) della definizione delle colonne. */
   columns: string;
+  /** true: c'è un GRANT esplicito per il pubblico; false: è stato tolto; undefined: valgono i permessi di default. */
+  granted?: boolean;
 }
 
 export interface SupabasePolicy {
   name: string;
   table: string;
   command: string;
+  /** Ruoli a cui si applica; vuoto = tutti. */
+  roles: string[];
   body: string;
   file: string;
   line: number;
@@ -65,6 +84,8 @@ export interface SupabaseModel {
   tables: Map<string, SupabaseTable>;
   policies: SupabasePolicy[];
   sources: SqlSource[];
+  /** Data (AAAAMMGG) della prima migrazione, se i file ne hanno una. */
+  since?: string;
 }
 
 /**
@@ -77,6 +98,7 @@ export function buildSupabaseModel(files: ScanFile[], ctx: ProjectContext): Supa
   const tables = new Map<string, SupabaseTable>();
   let policies: SupabasePolicy[] = [];
   const sources: SqlSource[] = [];
+  let grantedByDefault = false;
   const sqlFiles = files.filter((f) => f.exposed && SQL_FILE.test(f.path)).sort((a, b) => a.path.localeCompare(b.path));
 
   for (const file of sqlFiles) {
@@ -99,7 +121,7 @@ export function buildSupabaseModel(files: ScanFile[], ctx: ProjectContext): Supa
         index,
         apply: () => {
           if (!tables.get(name)?.created) {
-            tables.set(name, { created: true, file: file.path, line, evidence: evidenceAt(line), rls: false, columns });
+            tables.set(name, { created: true, file: file.path, line, evidence: evidenceAt(line), rls: false, columns, granted: grantedByDefault || undefined });
           }
         },
       });
@@ -126,6 +148,40 @@ export function buildSupabaseModel(files: ScanFile[], ctx: ProjectContext): Supa
         },
       });
     }
+    for (const m of sql.matchAll(RENAME_TABLE)) {
+      const from = normalizeTable(m[1] ?? '');
+      const target = normalizeIdent(m[2] ?? '');
+      const to = /set\s+schema\s/i.test(m[0]) ? `${target}.${from.slice(from.indexOf('.') + 1)}` : `${from.slice(0, from.indexOf('.'))}.${target}`;
+      events.push({
+        index: m.index ?? 0,
+        apply: () => {
+          const state = tables.get(from);
+          if (state) tables.set(to, { ...state, ...(tables.get(to)?.rls ? { rls: true } : {}) });
+          tables.delete(from);
+          policies = policies.map((p) => (p.table === from ? { ...p, table: to } : p));
+        },
+      });
+    }
+    for (const statement of sql.matchAll(GRANT)) {
+      const m = GRANT_PARTS.exec(statement[0]);
+      if (!m) continue;
+      const index = statement.index ?? 0;
+      if (!/\b(?:anon|authenticated|public)\b/i.test(m[4] ?? '')) continue;
+      const on = (m[3] ?? '').trim();
+      // Solo lettura e scrittura delle righe: "usage on schema" o "execute on function" non espongono una tabella.
+      if (!/\b(?:all|select|insert|update|delete)\b/i.test(m[2] ?? '') || /^(?:schema|functions?|sequences?|all\s+(?:functions|sequences|routines)|database|type)\b/i.test(on)) continue;
+      const granted = (m[1] ?? '').toLowerCase() === 'grant';
+      const every = /^all\s+tables\s+in\s+schema\s+(?:"?public"?)/i.test(on);
+      const names = every || /^tables$/i.test(on) ? [] : on.replace(/^table\s+/i, '').split(',').map(normalizeTable);
+      const inDefaults = /\balter\s+default\s+privileges\b[^;]{0,200}$/i.test(sql.slice(Math.max(0, index - 220), index));
+      events.push({
+        index,
+        apply: () => {
+          if (inDefaults) grantedByDefault = granted;
+          for (const [name, t] of tables) if ((every && isPublic(name)) || names.includes(name)) t.granted = granted;
+        },
+      });
+    }
     for (const m of sql.matchAll(CREATE_POLICY)) {
       const body = m[3] ?? '';
       const line = lineOf(m.index ?? 0);
@@ -133,6 +189,7 @@ export function buildSupabaseModel(files: ScanFile[], ctx: ProjectContext): Supa
         name: normalizeIdent(m[1] ?? ''),
         table: normalizeTable(m[2] ?? ''),
         command: (POLICY_COMMAND.exec(body)?.[1] ?? 'all').toLowerCase(),
+        roles: policyRoles(body),
         body,
         file: file.path,
         line,
@@ -161,6 +218,7 @@ export function buildSupabaseModel(files: ScanFile[], ctx: ProjectContext): Supa
                 name: normalizeIdent(m[1] ?? ''),
                 table: normalizeTable(m[2] ?? ''),
                 command: (POLICY_COMMAND.exec(body)?.[1] ?? 'all').toLowerCase(),
+                roles: policyRoles(body),
                 body,
                 file: file.path,
                 line,
@@ -192,14 +250,40 @@ export function buildSupabaseModel(files: ScanFile[], ctx: ProjectContext): Supa
             const using = policyClause(body, 'using') ?? policyClause(p.body, 'using');
             const check = policyClause(body, 'check') ?? policyClause(p.body, 'check');
             const merged = `${using === null ? '' : ` using (${using})`}${check === null ? '' : ` with check (${check})`}`;
-            return { ...p, body: merged, file: file.path, line, evidence: evidenceAt(line) };
+            const roles = policyRoles(body);
+            return { ...p, roles: roles.length ? roles : p.roles, body: merged, file: file.path, line, evidence: evidenceAt(line) };
           });
         },
       });
     }
     events.sort((a, b) => a.index - b.index).forEach((e) => e.apply());
   }
-  return { tables, policies, sources };
+  const dates = sources.flatMap((s) => migrationDate(s.file) ?? []).sort();
+  return { tables, policies: policies.filter((p) => !isServerOnly(p)), sources, since: dates[0] };
+}
+
+/** "supabase/migrations/20261105120000_orders.sql" -> "20261105". */
+function migrationDate(file: string): string | null {
+  return /^(20\d{6})\d{0,6}[_-]/.exec(path.posix.basename(file))?.[1] ?? null;
+}
+
+function policyRoles(body: string): string[] {
+  const head = body.slice(0, /\b(?:using|with\s+check)\b/i.exec(body)?.index ?? body.length);
+  return (POLICY_ROLES.exec(head)?.[1] ?? '').split(',').map(normalizeIdent).filter(Boolean);
+}
+
+/** Policy che vale solo per il server: con o senza, il pubblico non passa. */
+function isServerOnly(p: SupabasePolicy): boolean {
+  if (p.roles.length > 0 && p.roles.every((r) => SERVER_ROLES.has(r))) return true;
+  const clauses = [policyClause(p.body, 'using'), policyClause(p.body, 'check')].filter((c): c is string => c !== null);
+  return clauses.length > 0 && clauses.every((c) => SERVER_ONLY.test(bareExpression(c)));
+}
+
+/** L'espressione senza spazi, parentesi esterne e "(select ...)" attorno alle funzioni auth. */
+export function bareExpression(clause: string): string {
+  let expr = clause.toLowerCase().replace(/\s+/g, '').replace(/\(select(auth\.(?:uid|role|jwt)\(\))(?:as\w+)?\)/g, '$1');
+  while (expr.startsWith('(') && policyClause(`using${expr}`, 'using') === expr.slice(1, -1)) expr = expr.slice(1, -1);
+  return expr;
 }
 
 export function checkSupabaseMigrations(model: SupabaseModel | null): Finding[] {
@@ -212,6 +296,17 @@ export function checkSupabaseMigrations(model: SupabaseModel | null): Finding[] 
         file: p.file,
         line: p.line,
         evidence: p.evidence,
+        // Un inserimento aperto può essere voluto (lista d'attesa, modulo di contatto): si segnala, ma da verificare.
+        ...(p.command === 'insert'
+          ? {
+              severity: 'medium' as const,
+              needsReview: true,
+              risk: tr(
+                'Anyone can add rows to this table, even without logging in. That is normal for a waitlist or a contact form, as long as you limit spam. It is a problem if the rows say who wrote them: an attacker can write in someone else\'s name.',
+                'Chiunque può aggiungere righe a questa tabella, anche senza login. È normale per una lista d\'attesa o un modulo di contatto, se limiti lo spam. È un problema se le righe dicono chi le ha scritte: un malintenzionato può scrivere a nome di altri.',
+              ),
+            }
+          : {}),
         details: { table: p.table, command: tr(COMMAND_EN[p.command] ?? p.command, COMMAND_IT[p.command] ?? p.command) },
       }),
     );
@@ -219,9 +314,25 @@ export function checkSupabaseMigrations(model: SupabaseModel | null): Finding[] 
   for (const [name, t] of model.tables) {
     // Solo lo schema public è esposto dalle API di Supabase per default.
     if (!t.created || t.rls || !isPublic(name)) continue;
-    findings.push(makeFinding('SUP001', { file: t.file, line: t.line, evidence: t.evidence, details: { table: name } }));
+    findings.push(makeFinding('SUP001', { file: t.file, line: t.line, evidence: t.evidence, details: { table: name }, ...exposure(t, model) }));
   }
   return findings;
+}
+
+/** Una tabella senza RLS è aperta solo se l'API la raggiunge: dal 2026 dipende dai GRANT. */
+function exposure(t: SupabaseTable, model: SupabaseModel): Pick<FindingInput, 'severity' | 'needsReview' | 'risk'> {
+  if (t.granted === true) return {};
+  const date = migrationDate(t.file) ?? '';
+  const closed = t.granted === false || date >= GRANTS_FOR_ALL;
+  if (!closed && !(date >= GRANTS_FOR_NEW_PROJECTS && (model.since ?? '') >= GRANTS_FOR_NEW_PROJECTS)) return {};
+  return {
+    severity: closed ? 'medium' : 'high',
+    needsReview: true,
+    risk: tr(
+      'This table has no RLS. Supabase no longer opens new tables to the public key on its own (new projects from May 2026, all projects from 30 October 2026), and there is no GRANT for it in the migrations. So it is probably closed today, but a single GRANT or a click in the dashboard would open it to everyone.',
+      'Questa tabella non ha la RLS. Supabase non apre più da solo le tabelle nuove alla chiave pubblica (progetti nuovi da maggio 2026, tutti dal 30 ottobre 2026), e nelle migrazioni non c\'è un GRANT. Quindi oggi è probabilmente chiusa, ma basta un GRANT o un clic nella dashboard per aprirla a tutti.',
+    ),
+  };
 }
 
 /** L'espressione tra parentesi di "using (...)" o "with check (...)", oppure null se manca. */
@@ -288,7 +399,8 @@ function tableBody(sql: string, from: number): string {
   return sql.slice(i + 1, end);
 }
 
-const COMMENT_START = /--|\/\*/g;
+// Le stringhe vanno riconosciute prima dei commenti: 'image/*' o '--' dentro un testo non aprono un commento.
+const COMMENT_START = /--|\/\*|'(?:[^']|'')*'|"[^"\n]{1,200}"/g;
 
 /** Sostituisce i commenti con spazi (mantenendo gli a capo), in tempo lineare. */
 function stripSqlComments(sql: string): string {
@@ -297,6 +409,7 @@ function stripSqlComments(sql: string): string {
   COMMENT_START.lastIndex = 0;
   for (let m = COMMENT_START.exec(sql); m; m = COMMENT_START.exec(sql)) {
     const start = m.index;
+    if (m[0][0] === "'" || m[0][0] === '"') continue;
     const isLine = m[0] === '--';
     const end = isLine ? sql.indexOf('\n', start) : sql.indexOf('*/', start + 2);
     const stop = end === -1 ? sql.length : isLine ? end : end + 2;

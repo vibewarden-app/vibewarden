@@ -7,8 +7,9 @@ export const LIMITS = {
   /** Righe più lunghe (codice minificato) vengono saltate: niente ReDoS e niente rumore. */
   maxLineLength: 5_000,
   maxEvidenceLength: 160,
-  historyCommits: 20,
-  historyMaxBytes: 32 * 1024 * 1024,
+  historyCommits: 1_000,
+  historyMaxBytes: 256 * 1024 * 1024,
+  historyTimeoutMs: 45_000,
   gitTimeoutMs: 60_000,
   scanTimeoutMs: 120_000,
 } as const;

@@ -3,7 +3,7 @@ import { makeFinding } from '../../core/finding.ts';
 import type { Finding, ScanFile } from '../../core/types.ts';
 import { readText } from '../../core/walker.ts';
 import { evidenceFor } from '../../rules/secrets/detect.ts';
-import { isPublic, normalizeTable, policyClause, QUALIFIED, type SupabaseModel } from '../../rules/supabase.ts';
+import { bareExpression, isPublic, normalizeTable, policyClause, QUALIFIED, type SupabaseModel } from '../../rules/supabase.ts';
 
 const OWNER_COLUMN = /\b(user_id|owner_id|author_id|created_by|profile_id)\b/;
 const AUTH_CHECK = /\bauth\.uid\s*\(\s*\)|\bauth\.jwt\s*\(\s*\)/i;
@@ -173,7 +173,5 @@ function loginOnlyWrites(model: SupabaseModel): Finding[] {
 
 /** Vero se "using (...)" controlla solo che ci sia un accesso, non di chi è la riga. */
 function isLoginOnly(body: string): boolean {
-  let expr = (policyClause(body, 'using') ?? '').toLowerCase().replace(/\s+/g, '').replace(/\(select(auth\.(?:uid|role)\(\))(?:as\w+)?\)/g, '$1');
-  while (expr.startsWith('(') && policyClause(`using${expr}`, 'using') === expr.slice(1, -1)) expr = expr.slice(1, -1);
-  return LOGIN_ONLY.test(expr);
+  return LOGIN_ONLY.test(bareExpression(policyClause(body, 'using') ?? ''));
 }

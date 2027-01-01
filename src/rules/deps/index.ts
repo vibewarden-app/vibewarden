@@ -10,7 +10,9 @@ import {
   parseBunLock,
   parsePackageJson,
   parsePackageLock,
+  parsePipfileLock,
   parsePnpmLock,
+  parsePythonLock,
   parseRequirements,
   parseYarnLock,
   type Dependency,
@@ -24,6 +26,8 @@ const LOCKFILE_PARSERS = new Map<string, (file: string, content: string) => Depe
   ['bun.lock', parseBunLock],
 ]);
 const READABLE_LOCKFILES = [...LOCKFILE_PARSERS.keys()];
+for (const name of ['uv.lock', 'poetry.lock']) LOCKFILE_PARSERS.set(name, parsePythonLock);
+LOCKFILE_PARSERS.set('Pipfile.lock', parsePipfileLock);
 const NODE_LOCKFILES = [...READABLE_LOCKFILES, 'bun.lockb'];
 const REQUIREMENTS = /^requirements[\w.-]*\.txt$/i;
 const MAX_IDS_SHOWN = 5;
@@ -114,11 +118,13 @@ export async function checkDependencies(
     const id = `${dep.file}|${key}|${dep.range?.spec ?? ''}`;
     if (seen.has(id)) continue;
     seen.add(id);
-    const vulns = (results.get(key) ?? []).filter((v) => !fixedInRange(dep, v));
+    const vulns = (results.get(key) ?? []).filter((v) => v.malicious || !fixedInRange(dep, v));
     if (vulns.length === 0) continue;
 
     let severity = maxSeverity(vulns.map((v) => v.severity));
-    if (dep.dev) severity = lowerSeverity(severity);
+    // Un pacchetto malevolo agisce già durante l'installazione: fa gli stessi danni anche se serve solo allo sviluppo.
+    const malicious = vulns.some((v) => v.malicious);
+    if (dep.dev && !malicious) severity = lowerSeverity(severity);
     const ids = [...new Set(vulns.map((v) => v.aliases.find((a) => a.startsWith('CVE-')) ?? v.id))];
     const idsText =
       ids.slice(0, MAX_IDS_SHOWN).join(', ') + (ids.length > MAX_IDS_SHOWN ? tr(` and ${ids.length - MAX_IDS_SHOWN} more`, ` e altre ${ids.length - MAX_IDS_SHOWN}`) : '');
@@ -137,11 +143,21 @@ export async function checkDependencies(
         file: dep.file,
         line: findDependencyLine(content, dep),
         evidence:
-          `${dep.name}@${dep.range?.spec ?? dep.version}: ${idsText}` +
+          `${dep.name}@${dep.range?.spec ?? dep.version}: ` +
+          (malicious ? tr('MALICIOUS PACKAGE, remove it now · ', 'PACCHETTO MALEVOLO, toglilo subito · ') : '') +
+          idsText +
           (fixed ? tr(` · fixed in ${fixed}`, ` · corretta in ${fixed}`) : '') +
           (dep.dev ? tr(' · development only', ' · solo sviluppo') : ''),
         severity,
         details,
+        ...(malicious
+          ? {
+              risk: tr(
+                'This package was made, or taken over, to do harm: it can steal your passwords and keys as soon as it is installed. Remove it, then replace every key that was on a computer or server where it was installed.',
+                'Questo pacchetto è stato creato, o preso in mano da qualcuno, per fare danni: può rubare password e chiavi già durante l\'installazione. Toglilo, poi sostituisci tutte le chiavi presenti sui computer e sui server dove è stato installato.',
+              ),
+            }
+          : {}),
       }),
     );
   }
@@ -202,7 +218,7 @@ function findDependencyLine(content: string, dep: Dependency): number | undefine
   }
   const pattern =
     dep.ecosystem === 'PyPI'
-      ? new RegExp(`^\\s*${dep.name.split('-').map(escapeRegExp).join('[-_.]')}\\b`, 'im')
+      ? new RegExp(`^\\s*(?:name\\s*=\\s*"|")?${dep.name.split('-').map(escapeRegExp).join('[-_.]')}\\b`, 'im')
       : new RegExp(`node_modules/${name}"|["/\\s]${name}[@/]${escapeRegExp(dep.version)}|^"?${name}@`, 'm');
   const match = pattern.exec(content);
   return match ? makeLineLocator(content)(match.index) : undefined;

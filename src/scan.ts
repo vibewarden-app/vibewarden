@@ -157,7 +157,7 @@ function isCheckable(file: string): boolean {
 
 // "vibewarden-ignore" esclude tutto; "vibewarden-ignore SEC001, COR003" solo quelle regole.
 const IGNORE_COMMENT = /vibewarden-ignore(?:\s+([A-Z]{3}\d{3}(?:\s*,\s*[A-Z]{3}\d{3}){0,20}))?/;
-const COMMENT_ONLY = /^\s*(?:\/\/|#|--|\/\*|\*|<!--)/;
+const COMMENT_ONLY = /^\s*(?:\/\/|#|--|\{?\s*\/\*|\*|<!--)/;
 
 /**
  * Un commento vibewarden-ignore sulla stessa riga o su quella precedente esclude il finding.
@@ -206,7 +206,21 @@ function buildContext(files: ScanFile[]): ProjectContext {
       const content = read(byPath.get(p));
       return content.length > 0 && middlewareProtectsApi(content);
     }),
+    openEdgeFunctions: openEdgeFunctions(files.filter((f) => f.exposed && /(?:^|\/)supabase\/config\.toml$/.test(f.path)).map(read)),
   };
+}
+
+function openEdgeFunctions(configs: string[]): Set<string> {
+  const open = new Set<string>();
+  for (const text of configs) {
+    let name = '';
+    for (const line of text.split(/\r?\n/)) {
+      const section = /^\s*\[([^\]]+)\]/.exec(line)?.[1];
+      if (section !== undefined) name = /^functions\.["']?([\w-]+)["']?$/.exec(section.trim())?.[1] ?? '';
+      else if (name && /^\s*verify_jwt\s*=\s*false\b/.test(line)) open.add(name);
+    }
+  }
+  return open;
 }
 
 /** Deduplica e ordina: prima i più gravi, poi per file e riga. La numerazione di fix-prompts.md segue questo ordine. */

@@ -23,7 +23,7 @@ I messaggi seguono la lingua del computer: se è in italiano VibeWarden parla it
 | Area | Esempi | Regole |
 |---|---|---|
 | **Segreti** | Chiavi Anthropic, OpenAI, Stripe, Supabase `service_role`, AWS, GitHub, chiavi private. Anche nella **cronologia git** e nelle variabili `NEXT_PUBLIC_` / `VITE_` / `EXPO_PUBLIC_` | SEC001-SEC020 |
-| **Servizi esterni** | Gemini, Groq, OpenRouter, xAI, Hugging Face, Replicate, Slack, Discord, Telegram, SendGrid, Resend, Mailgun, Twilio, Clerk, Stripe webhook, npm, Shopify, Mapbox, DigitalOcean, Linear, Notion | SEC009 |
+| **Servizi esterni** | Gemini (chiavi vecchie e nuove), Google OAuth, DeepSeek, Perplexity, ElevenLabs, Tavily, Firecrawl, GitLab, PostHog, Airtable, Databricks, Sentry, Groq, OpenRouter, xAI, Hugging Face, Replicate, Slack, Discord, Telegram, SendGrid, Resend, Mailgun, Twilio, Clerk, Stripe webhook, npm, Shopify, Mapbox, DigitalOcean, Linear, Notion | SEC009 |
 | **Database** | Password scritta nell'indirizzo di connessione (Postgres, Supabase, MongoDB, MySQL, Redis) | SEC011 |
 | **Segreti senza formato noto** | Valori casuali assegnati a `JWT_SECRET`, `apiKey`, `password`… *(da verificare)* | SEC015 |
 | **File `.env`** | `.env` salvato nel repository o non escluso da `.gitignore` | ENV001-002 |
@@ -41,7 +41,7 @@ VibeWarden è pensato per dare **pochi falsi allarmi**: la anon key di Supabase,
 
 ### Quanto è accurato
 
-Il banco di prova incluso nel repository (`npm run bench`) contiene 65 casi tra segreti veri di 30 servizi e trappole tipiche.
+Il banco di prova incluso nel repository (`npm run bench`) contiene 81 casi tra segreti veri di 37 servizi e trappole tipiche.
 
 | Versione | Segreti trovati (richiamo) | Segnalazioni corrette (precisione) |
 |---|---|---|
@@ -96,7 +96,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 21
-      - uses: vibewarden-app/vibewarden@v0.6.4
+      - uses: vibewarden-app/vibewarden@v0.7.0
         with:
           lang: it
 ```

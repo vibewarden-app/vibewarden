@@ -114,10 +114,10 @@ export async function postPrComment(body: string, deps: PrCommentDeps = {}): Pro
   const payload = JSON.stringify({ body });
   if (existing !== null) {
     await request(`${api}/repos/${repo}/issues/comments/${existing}`, { method: 'PATCH', body: payload });
-    return `Commento VibeWarden aggiornato sulla PR #${number}.`;
+    return tr(`VibeWarden comment updated on PR #${number}.`, `Commento VibeWarden aggiornato sulla PR #${number}.`);
   }
   await request(`${api}/repos/${repo}/issues/${number}/comments`, { method: 'POST', body: payload });
-  return `Commento VibeWarden pubblicato sulla PR #${number}.`;
+  return tr(`VibeWarden comment posted on PR #${number}.`, `Commento VibeWarden pubblicato sulla PR #${number}.`);
 }
 
 function pullRequestNumber(eventPath: string | undefined): number | null {

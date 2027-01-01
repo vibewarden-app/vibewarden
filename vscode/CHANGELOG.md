@@ -1,3 +1,20 @@
+## 0.7.0
+
+A full review of every line of VibeWarden, tried on real projects.
+
+- Fixed, important: a secret recognised only by the name of its variable (for example `JWT_SECRET = "..."`) could appear in full in the excerpt of the report. Now it is always masked. If you shared a report made with an older version, check its "Possible secret" entries.
+- New: the new Gemini keys (`AQ.`), Claude tokens, and keys of Google OAuth, DeepSeek, Perplexity, ElevenLabs, Tavily, Firecrawl, GitLab, PostHog, Airtable, Databricks and Sentry.
+- New: secrets without quotes in `docker-compose.yml`, Dockerfiles and `.toml` files, and `.env` files saved by Windows PowerShell in UTF-16.
+- New: the last 1,000 commits are checked instead of 20, and large projects scan faster than before.
+- New: packages known to be malicious are reported as critical, and `uv.lock`, `poetry.lock` and `Pipfile.lock` are read.
+- New: Next.js server actions and Supabase edge functions open to everyone are checked for a missing login.
+- Changed: Supabase no longer opens new tables on its own (since 30 October 2026), so a new table without RLS and without a GRANT is now "to verify".
+- Fixed: a text such as `image/*` in a Supabase migration hid every table after it.
+- Fixed: false alarms on policies for `service_role` only, renamed tables, axios calls, `.env` files with only public values, example addresses in a README, and `Thumbs.db`.
+- Fixed: Firebase rules written on several lines, such as the test mode that the Firebase console creates.
+- Fixed: automatic fixes in Python files with `from __future__`, in JSX attributes, and for tables with capital letters.
+- Changed: the client report uses the OWASP Top 10 of 2025.
+
 ## 0.6.4
 
 - A folder with no code no longer gets 100/100. VibeWarden says that there is nothing to check and asks you to open your project folder.

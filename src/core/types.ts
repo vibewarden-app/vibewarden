@@ -96,6 +96,8 @@ export interface ProjectContext {
   usesSupabase: boolean;
   /** Esiste un middleware/proxy Next.js con un controllo auth che copre /api. */
   nextMiddlewareAuth: boolean;
+  /** Edge Functions di Supabase con verify_jwt = false: rispondono a chiunque. */
+  openEdgeFunctions: Set<string>;
 }
 
 export interface ScanFile {

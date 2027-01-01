@@ -17,7 +17,7 @@ const LEVEL: Record<Severity, 'error' | 'warning' | 'note'> = {
 const SECURITY_SEVERITY: Record<Severity, string> = { critical: '9.5', high: '8.0', medium: '5.5', low: '2.0' };
 
 /** SARIF 2.1.0, il formato che GitHub Code Scanning importa con github/codeql-action/upload-sarif. */
-export function buildSarif(result: ScanResult, version: string) {
+export function buildSarif(result: ScanResult, version: string, prefix = '') {
   const ruleIds = [...new Set(result.findings.map((f) => f.ruleId))].sort();
   const ruleIndex = new Map(ruleIds.map((id, i) => [id, i]));
 
@@ -52,17 +52,22 @@ export function buildSarif(result: ScanResult, version: string) {
             }),
           },
         },
-        results: result.findings.map((f) => toResult(f, ruleIndex.get(f.ruleId) ?? 0)),
+        results: result.findings.map((f) => toResult(f, ruleIndex.get(f.ruleId) ?? 0, prefix)),
       },
     ],
   };
 }
 
-function toResult(f: Finding, index: number) {
-  const location: Record<string, unknown> = { artifactLocation: { uri: f.file, uriBaseId: '%SRCROOT%' } };
+/**
+ * `prefix`: la cartella analizzata rispetto alla radice del repository ("app/"). GitHub cerca i file dalla radice:
+ * senza, con path diverso da "." i problemi non si aprirebbero sul codice.
+ */
+function toResult(f: Finding, index: number, prefix: string) {
+  const uri = `${prefix}${f.file}`.split('/').map(encodeURIComponent).join('/');
+  const location: Record<string, unknown> = { artifactLocation: { uri, uriBaseId: '%SRCROOT%' } };
   if (f.line && f.line > 0) location.region = { startLine: f.line };
   const extra = [
-    f.needsReview ? 'Da verificare.' : '',
+    f.needsReview ? tr('To verify.', 'Da verificare.') : '',
     f.commit ? `Commit ${f.commit}.` : '',
     f.secret ? tr(`Secret: ${f.secret.masked} (${f.secret.type}).`, `Segreto: ${f.secret.masked} (${f.secret.type}).`) : '',
   ].filter(Boolean);

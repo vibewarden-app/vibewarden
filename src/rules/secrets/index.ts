@@ -4,7 +4,7 @@ import { LIMITS } from '../../core/limits.ts';
 import { fingerprint, maskSecret } from '../../core/mask.ts';
 import { DOC_FILE, TEST_FILE } from '../../core/paths.ts';
 import type { Finding, ScanFile, SecretInfo, Severity } from '../../core/types.ts';
-import { evidenceFor, findNamedSecretsInLine, findSecretsInLine, unquote, type SecretHit } from './detect.ts';
+import { evidenceFor, findNamedSecretsInLine, findSecretsInLine, PLAIN_VALUE_FILE, unquote, type SecretHit } from './detect.ts';
 import { looksLikePlaceholder } from './patterns.ts';
 
 /** Prefissi delle variabili che i bundler copiano nel codice del browser. */
@@ -69,7 +69,7 @@ export function checkSecrets(file: ScanFile, lines: string[]): Finding[] {
       !clientVars.some((v) => line.includes(`${v}=`)) &&
       !isAwsSecretOfReportedKey(lines, i)
     ) {
-      for (const hit of findNamedSecretsInLine(line, file.isEnvFile)) {
+      for (const hit of findNamedSecretsInLine(line, file.isEnvFile, PLAIN_VALUE_FILE.test(file.path))) {
         findings.push(
           makeFinding('SEC015', { file: file.path, line: lineNo, evidence: evidenceFor(line, file.isEnvFile), secret: toSecretInfo(hit) }),
         );

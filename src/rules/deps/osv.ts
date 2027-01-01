@@ -11,6 +11,7 @@ const API = 'https://api.osv.dev/v1';
 const TIMEOUT_MS = 15_000;
 const BATCH_SIZE = 500;
 const MAX_DETAILS = 300;
+const MAX_PAGES = 5;
 const CONCURRENCY = 6;
 
 export interface Vulnerability {
@@ -19,6 +20,9 @@ export interface Vulnerability {
   severity: Severity;
   /** Versioni correttive per pacchetto (nome normalizzato). */
   fixed: Map<string, string[]>;
+  /** Pacchetto creato o modificato apposta per fare danni (id MAL-...), non una falla per sbaglio. */
+  malicious?: boolean;
+  withdrawn?: boolean;
 }
 
 export function depKey(dep: Pick<Dependency, 'ecosystem' | 'name' | 'version'>): string {
@@ -38,18 +42,25 @@ export async function queryOsv(deps: Dependency[], userAgent: string): Promise<M
     const body = {
       queries: batch.map((d) => ({ package: { name: d.name, ecosystem: d.ecosystem }, version: d.version })),
     };
-    const res = await fetchJson(`${API}/querybatch`, userAgent, body);
-    const results = isObject(res) ? asArray(res.results) : [];
-    batch.forEach((dep, j) => {
-      const r = results[j];
-      const ids = isObject(r)
-        ? asArray(r.vulns).flatMap((v) => (isObject(v) && typeof v.id === 'string' ? [v.id] : []))
-        : [];
-      if (ids.length > 0) idsByDep.set(depKey(dep), ids);
-    });
+    // OSV divide in pagine gli elenchi lunghi: senza seguirle, i pacchetti con più falle sembrerebbero più sicuri.
+    let pending = batch.map((dep, j) => ({ dep, query: body.queries[j] as Record<string, unknown> }));
+    for (let page = 0; pending.length > 0 && page < MAX_PAGES; page++) {
+      const res = await fetchJson(`${API}/querybatch`, userAgent, { queries: pending.map((p) => p.query) });
+      const results = isObject(res) ? asArray(res.results) : [];
+      const more: typeof pending = [];
+      pending.forEach(({ dep, query }, j) => {
+        const r = results[j];
+        if (!isObject(r)) return;
+        const ids = asArray(r.vulns).flatMap((v) => (isObject(v) && typeof v.id === 'string' ? [v.id] : []));
+        if (ids.length > 0) idsByDep.set(depKey(dep), [...(idsByDep.get(depKey(dep)) ?? []), ...ids]);
+        if (typeof r.next_page_token === 'string' && r.next_page_token) more.push({ dep, query: { ...query, page_token: r.next_page_token } });
+      });
+      pending = more;
+    }
   }
 
-  const toFetch = [...new Set([...idsByDep.values()].flat())].slice(0, MAX_DETAILS);
+  // I pacchetti malevoli per primi: se si supera il limite, sono gli ultimi a dover restare senza dettagli.
+  const toFetch = [...new Set([...idsByDep.values()].flat())].sort((a, b) => Number(isMalicious(b)) - Number(isMalicious(a))).slice(0, MAX_DETAILS);
   const details = new Map<string, Vulnerability>();
   let next = 0;
   const worker = async (): Promise<void> => {
@@ -68,7 +79,9 @@ export async function queryOsv(deps: Dependency[], userAgent: string): Promise<M
 
   const out = new Map<string, Vulnerability[]>();
   for (const [key, ids] of idsByDep) {
-    out.set(key, ids.map((id) => details.get(id) ?? { id, aliases: [], severity: 'medium', fixed: new Map() }));
+    const list = ids.map((id): Vulnerability => details.get(id) ?? { id, aliases: [], severity: isMalicious(id) ? 'critical' : 'medium', fixed: new Map(), malicious: isMalicious(id) });
+    const valid = list.filter((v) => !v.withdrawn);
+    if (valid.length > 0) out.set(key, valid);
   }
   return out;
 }
@@ -109,7 +122,7 @@ async function requestJson(url: string, userAgent: string, body?: unknown): Prom
     body: body === undefined ? undefined : JSON.stringify(body),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
-  if (!res.ok) throw new Error(`risposta HTTP ${res.status}`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }
 
@@ -128,7 +141,13 @@ function parseVulnerability(id: string, raw: Record<string, unknown>): Vulnerabi
     }
     fixed.set(name, list);
   }
-  return { id, aliases, severity: severityOf(raw), fixed };
+  const malicious = isMalicious(id) || aliases.some(isMalicious);
+  return { id, aliases, severity: malicious ? 'critical' : severityOf(raw), fixed, malicious, withdrawn: typeof raw.withdrawn === 'string' };
+}
+
+/** https://github.com/ossf/malicious-packages: l'elenco pubblico dei pacchetti malevoli, che OSV include con id "MAL-". */
+function isMalicious(id: string): boolean {
+  return id.startsWith('MAL-');
 }
 
 const LABELS: Record<string, Severity> = {

@@ -37,7 +37,7 @@ describe('fix', () => {
     expect(actions).toHaveLength(1);
     actions[0]?.apply();
     const code = readFileSync(path.join(p.dir, 'src/ai.ts'), 'utf8');
-    expect(code).toContain('const anthropicApiKey = process.env.ANTHROPIC_API_KEY;');
+    expect(code).toContain('const anthropicApiKey = process.env.ANTHROPIC_API_KEY!;');
     expect(code).not.toContain(key);
     expect(readFileSync(path.join(p.dir, '.env'), 'utf8')).toBe(`ANTHROPIC_API_KEY=${key}\n`);
     expect(readFileSync(path.join(p.dir, '.gitignore'), 'utf8')).toContain('.env\n');

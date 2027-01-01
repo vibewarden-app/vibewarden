@@ -96,8 +96,15 @@ export function readText(absPath: string, size: number, maxBytes: number = LIMIT
   } catch {
     return null;
   }
-  if (buf.length > maxBytes || buf.subarray(0, 8000).includes(0)) return null;
-  return buf.toString('utf8');
+  if (buf.length > maxBytes) return null;
+  return decodeText(buf);
+}
+
+/** Il testo di un file, oppure null se è binario. PowerShell su Windows crea i .env in UTF-16: vanno letti anche quelli. */
+export function decodeText(buf: Buffer): string | null {
+  if (buf[0] === 0xff && buf[1] === 0xfe) return buf.subarray(2).toString('utf16le');
+  if (buf[0] === 0xfe && buf[1] === 0xff) return Buffer.from(buf.subarray(2, buf.length - (buf.length % 2))).swap16().toString('utf16le');
+  return buf.subarray(0, 8000).includes(0) ? null : buf.toString('utf8');
 }
 
 function sortEntries(entries: WalkEntry[]): WalkEntry[] {

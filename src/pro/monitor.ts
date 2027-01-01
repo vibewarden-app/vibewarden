@@ -160,7 +160,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 25
+          fetch-depth: 0
       - uses: vibewarden-app/vibewarden@v${version}
         with:
           issue: 'true'

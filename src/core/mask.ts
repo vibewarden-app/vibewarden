@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 
 const KNOWN_PREFIX =
-  /^(?:sk-ant-|sk-proj-|sk-svcacct-|sk-admin-|sk-or-v1-|[rs]k_live_|[rs]k_test_|sb_secret_|sbp_|gh[pousr]_|github_pat_|AKIA|ASIA|AIza|gsk_|xai-|hf_|r8_|xox[abposr]-|https:\/\/hooks\.slack\.com\/services\/|https:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/webhooks\/|SG\.|re_|key-|whsec_|npm_|shp(?:at|ss|ca|pa)_|sk\.eyJ|dop_v1_|lin_api_|ntn_|eyJ|sk-)/;
+  /^(?:sk-ant-|sk-proj-|sk-svcacct-|sk-admin-|sk-or-v1-|[rs]k_live_|[rs]k_test_|sb_secret_|sbp_|gh[pousr]_|github_pat_|AKIA|ASIA|AIza|gsk_|xai-|hf_|r8_|xox[abposr]-|https:\/\/hooks\.slack\.com\/services\/|https:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/webhooks\/|SG\.|re_|key-|whsec_|AQ\.|GOCSPX-|pplx-|tvly-|fc-|glpat-|phx_|dapi|sntry[us]_|sk_|npm_|shp(?:at|ss|ca|pa)_|sk\.eyJ|dop_v1_|lin_api_|ntn_|eyJ|sk-)/;
 
 /** Anteprima sicura di un segreto, es. "sk-ant-…a3F9". Il valore reale non va mai mostrato né salvato. */
 export function maskSecret(value: string): string {

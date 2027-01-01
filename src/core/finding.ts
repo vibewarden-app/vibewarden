@@ -10,6 +10,8 @@ export interface FindingInput {
   evidence: string;
   secret?: SecretInfo;
   details?: Record<string, string>;
+  /** Sostituisce la spiegazione di default, quando il caso concreto è diverso. */
+  risk?: string;
   /** Sostituisce la gravità di default della regola. */
   severity?: Severity;
   /** Sostituisce il "da verificare" di default della regola. */
@@ -23,7 +25,7 @@ export function makeFinding(ruleId: string, input: FindingInput): Finding {
     severity: input.severity ?? rule.severity,
     title: rule.title,
     category: rule.category,
-    risk: rule.risk,
+    risk: input.risk ?? rule.risk,
     needsReview: input.needsReview ?? rule.needsReview ?? false,
     file: input.file,
     line: input.line,

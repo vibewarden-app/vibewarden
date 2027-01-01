@@ -80,7 +80,7 @@ Add them to your `.gitignore`.
 | Area | Examples | Rules |
 |---|---|---|
 | **Secrets** | Anthropic, OpenAI, Stripe, Supabase `service_role`, AWS, GitHub keys, private keys. Also in the **git history** and in `NEXT_PUBLIC_` / `VITE_` / `EXPO_PUBLIC_` variables | SEC001-SEC020 |
-| **External services** | Gemini, Groq, OpenRouter, xAI, Hugging Face, Replicate, Slack, Discord, Telegram, SendGrid, Resend, Mailgun, Twilio, Clerk, Stripe webhooks, npm, Shopify, Mapbox, DigitalOcean, Linear, Notion | SEC009 |
+| **External services** | Gemini (old and new keys), Google OAuth, DeepSeek, Perplexity, ElevenLabs, Tavily, Firecrawl, GitLab, PostHog, Airtable, Databricks, Sentry, Groq, OpenRouter, xAI, Hugging Face, Replicate, Slack, Discord, Telegram, SendGrid, Resend, Mailgun, Twilio, Clerk, Stripe webhooks, npm, Shopify, Mapbox, DigitalOcean, Linear, Notion | SEC009 |
 | **Databases** | Password written in the connection string (Postgres, Supabase, MongoDB, MySQL, Redis) | SEC011 |
 | **Secrets with no known format** | Random values assigned to `JWT_SECRET`, `apiKey`, `password`… *(to verify)* | SEC015 |
 | **`.env` files** | `.env` committed to the repository or not excluded by `.gitignore` | ENV001-002 |
@@ -102,7 +102,7 @@ VibeWarden is designed to raise **few false alarms**:
 
 ### How accurate it is
 
-Accuracy on secrets is measured with a test bench included in the repository (`npm run bench`). It holds 65 cases: real secrets of 30 services and typical traps such as Firebase's public config, `.env.example` placeholders, local databases, bcrypt hashes and interface labels. The secrets are generated on every run.
+Accuracy on secrets is measured with a test bench included in the repository (`npm run bench`). It holds 81 cases: real secrets of 37 services and typical traps such as Firebase's public config, `.env.example` placeholders, local databases, bcrypt hashes and interface labels. The secrets are generated on every run.
 
 | Version | Secrets found (recall) | Correct alerts (precision) |
 |---|---|---|
@@ -171,7 +171,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 21
-      - uses: vibewarden-app/vibewarden@v0.6.4
+      - uses: vibewarden-app/vibewarden@v0.7.0
 ```
 
 The job fails if it finds serious problems. It can also upload the results to **GitHub Code Scanning** and post a **summary comment on the pull request**, for free. The comment holds only titles and locations, never excerpts or secret previews. All the details are in [docs/github-action.md](docs/github-action.md).
@@ -245,7 +245,7 @@ With npx, put `npx github:vibewarden-app/vibewarden` in place of `vibewarden`, o
 vibewarden scan [folder]            Scans a project (default: the current folder)
   --fail-on <severity>               critical | high | medium | low | none (default: high)
   --offline                          No network calls
-  --no-history                       Do not scan the last 20 commits
+  --no-history                       Do not scan the git history (last 1,000 commits)
   --json                             Print the JSON report
   --report <file> / --no-report      Path of the JSON report, or no report
   --prompts <file> / --no-prompts    Path of fix-prompts.md, or no prompts
@@ -299,7 +299,7 @@ No. VibeWarden finds the most common mistakes of apps built in a hurry. A high s
 ## Limits
 
 - The analysis is static and pattern-based: it sees what is written in the files, not what happens when the app runs.
-- The git history scanned is the last 20 commits.
+- The git history scanned is the last 1,000 commits of the current branch.
 - Files over 1 MB and minified lines over 5,000 characters are skipped (lockfiles are read up to 50 MB).
 - `bun.lock` is not supported yet. Vulnerabilities that only have a CVSS v4 score get "medium" severity.
 

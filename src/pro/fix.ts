@@ -35,6 +35,8 @@ const DEFAULT_NAME: Record<string, string> = {
   SEC007: 'GITHUB_TOKEN',
 };
 const GITIGNORE_LINES = ['.env', '.env.*', '!.env.example'];
+/** Se il file ha un altro nome (production.env) le righe qui sopra non bastano. */
+const OTHER_ENV = '*.env';
 
 function read(file: string): string {
   return readFileSync(file, 'utf8');
@@ -62,14 +64,15 @@ function isGitignored(root: string, name: string): boolean {
   return lines.includes(name) || lines.includes(`/${name}`) || lines.includes('.env*') || (name.startsWith('.env') && lines.includes('.env.*') && name !== '.env');
 }
 
-function ensureGitignore(root: string): void {
+function ensureGitignore(root: string, envFile = ''): void {
   const file = path.join(root, '.gitignore');
   const current = existsSync(file) ? read(file) : '';
   const have = new Set(current.split(/\r?\n/).map((l) => l.trim()));
-  const missing = GITIGNORE_LINES.filter((l) => !have.has(l));
+  const wanted = envFile && !path.posix.basename(envFile).startsWith('.env') ? [...GITIGNORE_LINES, OTHER_ENV] : GITIGNORE_LINES;
+  const missing = wanted.filter((l) => !have.has(l));
   if (!missing.length) return;
   const prefix = current && !current.endsWith('\n') ? '\n' : '';
-  appendFileSync(file, `${prefix}${current ? '\n' : ''}# VibeWarden: i file con i segreti non vanno su git\n${missing.join('\n')}\n`);
+  appendFileSync(file, `${prefix}${current ? '\n' : ''}# VibeWarden: ${tr('files with secrets stay out of git', 'i file con i segreti non vanno su git')}\n${missing.join('\n')}\n`);
 }
 
 function gitignoreAction(root: string, ruleIds: string[]): FixAction {
@@ -89,6 +92,8 @@ interface SecretEdit {
   name: string;
   value: string;
   python: boolean;
+  /** In un attributo JSX il valore va tra graffe: key={process.env.X}. */
+  jsx: boolean;
 }
 
 /** Trova nel file il valore esatto del segreto (stessa impronta del report) e il testo da sostituire. */
@@ -110,7 +115,43 @@ function locateSecret(root: string, f: Finding): SecretEdit | null {
   const close = line[end];
   // Solo un valore che è da solo tra virgolette: dentro un URL o una stringa più lunga serve il giudizio umano.
   if (!open || open !== close || !`'"\``.includes(open)) return null;
-  return { file: f.file, line: f.line, start: start - 1, end: end + 1, name: envNameFor(f.ruleId, line.slice(0, start - 1)), value: line.slice(start, end), python };
+  return { file: f.file, line: f.line, start: start - 1, end: end + 1, name: envNameFor(f.ruleId, line.slice(0, start - 1)), value: line.slice(start, end), python, jsx: /\.(?:jsx|tsx|astro)$/i.test(f.file) && JSX_ATTRIBUTE.test(line.slice(0, start - 1)) };
+}
+
+/** "<Maps apiKey=": un attributo, non l'assegnazione di una variabile. */
+const JSX_ATTRIBUTE = /(?:<[A-Za-z][\w.]*(?:\s[^<>]*)?\s|^\s*)[\w-]+=$/;
+
+/** Come si scrive la variabile nel codice. In TypeScript il "!" evita un errore: per il compilatore potrebbe mancare. */
+function reference(e: SecretEdit): string {
+  if (e.python) return `os.environ["${e.name}"]`;
+  const ref = `process.env.${e.name}${/\.[cm]?tsx?$/i.test(e.file) ? '!' : ''}`;
+  return e.jsx ? `{${ref}}` : ref;
+}
+
+/** La riga in cui mettere "import os": dopo commenti iniziali, docstring e "from __future__", che devono restare in cima. */
+function pythonImportLine(lines: string[]): number {
+  let i = 0;
+  const skip = (): void => {
+    while (i < lines.length && /^\s*(?:#.*)?$/.test(lines[i] ?? '')) i++;
+  };
+  skip();
+  const quote = /^\s*[rRuU]?("""|''')/.exec(lines[i] ?? '')?.[1];
+  if (quote) {
+    const first = (lines[i] ?? '').indexOf(quote) + 3;
+    if (!(lines[i] ?? '').includes(quote, first)) do i++; while (i < lines.length && !(lines[i] ?? '').includes(quote));
+    i++;
+    skip();
+  }
+  while (/^\s*from\s+__future__\s+import\b/.test(lines[i] ?? '')) {
+    if ((lines[i] ?? '').includes('(')) while (i < lines.length && !(lines[i] ?? '').includes(')')) i++;
+    i++;
+  }
+  return Math.min(i, lines.length);
+}
+
+/** Un valore con # o spazi va tra virgolette, altrimenti dotenv lo taglia. */
+function envLine(name: string, value: string): string {
+  return `${name}=${/^[\w.:/+@%=,~-]*$/.test(value) ? value : value.includes("'") ? JSON.stringify(value) : `'${value}'`}`;
 }
 
 function uniqueName(name: string, taken: Map<string, string>, value: string): string {
@@ -136,21 +177,21 @@ function applySecretEdit(root: string, e: SecretEdit): void {
   const text = read(abs);
   const eol = text.includes('\r\n') ? '\r\n' : '\n';
   const lines = text.split('\n');
-  const line = lines[e.line - 1] ?? '';
-  // Ricerca di nuovo il valore tra virgolette: un'altra correzione sulla stessa riga può averlo spostato.
-  const quoted = [...`'"\``].map((q) => `${q}${e.value}${q}`).find((q) => line.includes(q));
-  if (!quoted) throw new Error(tr(`${e.file}:${e.line} changed, skipped`, `${e.file}:${e.line} è cambiato, saltato`));
-  const replacement = e.python ? `os.environ["${e.name}"]` : `process.env.${e.name}`;
-  lines[e.line - 1] = line.replace(quoted, replacement);
-  let out = lines.join('\n');
-  if (e.python && !/^\s*import os\b|^\s*import\s+.*\bos\b/m.test(out)) out = `import os${eol}${out}`;
-  writeFileSync(abs, out);
+  // Ricerca di nuovo il valore tra virgolette: un'altra correzione può averlo spostato nella riga o, con "import os", di una riga.
+  const variants = [...`'"\``].map((q) => `${q}${e.value}${q}`);
+  const at = [e.line - 1, e.line].find((n) => variants.some((q) => (lines[n] ?? '').includes(q)));
+  const line = at === undefined ? '' : (lines[at] ?? '');
+  const quoted = variants.find((q) => line.includes(q));
+  if (!quoted || at === undefined) throw new Error(tr(`${e.file}:${e.line} changed, skipped`, `${e.file}:${e.line} è cambiato, saltato`));
+  lines[at] = line.replace(quoted, () => reference(e));
+  if (e.python && !/^import\s+(?:[\w.]+\s*,\s*)*os\b(?!\.)/m.test(lines.join('\n'))) lines.splice(pythonImportLine(lines), 0, `import os${eol === '\r\n' ? '\r' : ''}`);
+  writeFileSync(abs, lines.join('\n'));
 
   const env = envFileValues(root);
   if (env.get(e.name) !== e.value) {
     const file = path.join(root, '.env');
     const current = existsSync(file) ? read(file) : '';
-    appendFileSync(file, `${current && !current.endsWith('\n') ? '\n' : ''}${e.name}=${e.value}\n`);
+    appendFileSync(file, `${current && !current.endsWith('\n') ? '\n' : ''}${envLine(e.name, e.value)}\n`);
   }
   ensureGitignore(root);
 }
@@ -164,19 +205,31 @@ function timestamp(now: Date): string {
   return now.toISOString().replace(/\D/g, '').slice(0, 14);
 }
 
-export function rlsMigration(tables: string[]): string {
-  const body = tables
+/** public.User -> public."User": senza virgolette Postgres cercherebbe un'altra tabella (o si fermerebbe su "order"). */
+function quoteTable(name: string): string {
+  const dot = name.indexOf('.');
+  const quote = (p: string) => (/^[a-z_][a-z0-9_]*$/.test(p) && !RESERVED.has(p) ? p : `"${p}"`);
+  return dot === -1 ? quote(name) : `${quote(name.slice(0, dot))}.${quote(name.slice(dot + 1))}`;
+}
+const RESERVED = new Set(['user', 'order', 'group', 'table', 'column', 'check', 'default', 'end', 'grant', 'limit', 'offset', 'references', 'select', 'session_user', 'to', 'union', 'unique', 'when', 'where', 'window', 'with', 'all', 'analyze', 'array', 'case', 'collate', 'desc', 'asc', 'do', 'for', 'from', 'having', 'in', 'into', 'not', 'null', 'on', 'only', 'or', 'primary', 'some', 'then', 'true', 'false', 'using', 'variadic']);
+
+export function rlsMigration(names: string[]): string {
+  const body = names.map(quoteTable)
     .map(
       (t) => `alter table ${t} enable row level security;
 
--- Policy di esempio: ognuno vede e modifica solo le proprie righe. Adatta "user_id" alla tua colonna,
--- oppure togli il commento solo dopo averla controllata.
+${tr('-- Example policy: everyone sees and changes only their own rows. Adapt "user_id" to your column,\n-- check it, then remove the two dashes.', '-- Policy di esempio: ognuno vede e modifica solo le proprie righe. Adatta "user_id" alla tua colonna,\n-- controllala, poi togli i due trattini.')}
 -- create policy "own rows" on ${t} for all using (auth.uid() = user_id) with check (auth.uid() = user_id);`,
     )
     .join('\n\n');
-  return `-- Creato da VibeWarden: attiva la Row Level Security.
+  return `${tr(
+    `-- Created by VibeWarden: turns on Row Level Security.
+-- WARNING: without policies the app can no longer read these tables with the public key.
+-- Add the policies you need BEFORE applying this migration in production.`,
+    `-- Creato da VibeWarden: attiva la Row Level Security.
 -- ATTENZIONE: senza policy, l'app non potrà più leggere queste tabelle con la chiave pubblica.
--- Aggiungi le policy di cui hai bisogno PRIMA di applicare la migrazione in produzione.
+-- Aggiungi le policy di cui hai bisogno PRIMA di applicare la migrazione in produzione.`,
+  )}
 
 ${body}
 `;
@@ -198,7 +251,7 @@ export function planFixes(root: string, findings: Finding[], now = new Date()): 
       ),
       apply: () => {
         execFileSync('git', ['rm', '--cached', '--quiet', '--', f.file], { cwd: root, stdio: 'ignore' });
-        ensureGitignore(root);
+        ensureGitignore(root, f.file);
       },
     });
   }
@@ -210,7 +263,7 @@ export function planFixes(root: string, findings: Finding[], now = new Date()): 
     const edit = locateSecret(root, f);
     if (!edit) continue;
     edit.name = uniqueName(edit.name, taken, edit.value);
-    const ref = edit.python ? `os.environ["${edit.name}"]` : `process.env.${edit.name}`;
+    const ref = reference(edit);
     actions.push({
       ruleIds: [f.ruleId],
       summary: tr(`${edit.file}:${edit.line}: replace the key (${f.secret?.type ?? 'secret'}) with ${ref} and save it in .env`, `${edit.file}:${edit.line}: sostituire la chiave (${f.secret?.type ?? 'segreto'}) con ${ref} e salvarla in .env`),
@@ -227,7 +280,7 @@ export function planFixes(root: string, findings: Finding[], now = new Date()): 
 
   // Tabelle Supabase senza RLS: una migrazione nuova (quelle applicate non si toccano).
   const sup = findings.filter((x) => x.ruleId === 'SUP001' && x.details?.table);
-  const tables = [...new Set(sup.map((x) => x.details?.table ?? ''))].filter((t) => /^[A-Za-z_][\w.]*$/.test(t));
+  const tables = [...new Set(sup.map((x) => x.details?.table ?? ''))].filter((t) => /^[A-Za-z_][\w.$ -]{0,130}$/.test(t));
   if (tables.length) {
     const dir = migrationsDir(root, sup);
     const file = path.posix.join(dir, `${timestamp(now)}_vibewarden_enable_rls.sql`);

@@ -18,12 +18,30 @@ export interface BenchCase {
   ignored?: boolean;
 }
 
+const HEX = '0123456789abcdef';
 const ALNUM = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 
 export function buildCorpus(): BenchCase[] {
   const awsSecret = rand(40, `${ALNUM}/+`);
   const pemBody = fake.pemBody().split('\n').join('\\n');
   return [
+    // ── Dalla 0.7.0: formati nuovi e valori che prima sfuggivano ──
+    { name: 'Gemini, chiave nuova', file: 'src/ai/gemini-new.ts', content: `const ai = new GoogleGenAI({ apiKey: '${'A' + 'Q'}.Ab8${rand(50)}' });`, expect: ['SEC009'] },
+    { name: 'Google OAuth', file: 'src/auth/google.ts', content: `clientSecret: '${'GOC' + 'SPX'}-${rand(28)}',`, expect: ['SEC009'] },
+    { name: 'DeepSeek', file: 'src/ai/deepseek.ts', content: `const deepseek = new OpenAI({ baseURL: 'https://api.deepseek.com', apiKey: 'sk-${rand(32, HEX)}' });`, expect: ['SEC009'] },
+    { name: 'Perplexity', file: 'src/ai/perplexity.ts', content: `const key = '${'pp' + 'lx'}-${rand(48)}';`, expect: ['SEC009'] },
+    { name: 'ElevenLabs', file: 'src/ai/voice.ts', content: `headers: { 'xi-api-key': '${'s' + 'k'}_${rand(48, HEX)}' }`, expect: ['SEC009'] },
+    { name: 'Tavily', file: 'src/ai/search.py', content: `client = TavilyClient("${'tv' + 'ly'}-dev-${rand(32)}")`, expect: ['SEC009'] },
+    { name: 'Firecrawl', file: 'src/ai/crawl.ts', content: `const app = new FirecrawlApp({ apiKey: '${'f' + 'c'}-${rand(32, HEX)}' });`, expect: ['SEC009'] },
+    { name: 'GitLab', file: 'scripts/mirror.sh', content: `git push https://oauth2:${'gl' + 'pat'}-${rand(20)}@gitlab.com/acme/app.git`, expect: ['SEC009'] },
+    { name: 'PostHog personale', file: 'scripts/stats.ts', content: `const key = '${'ph' + 'x'}_${rand(43)}';`, expect: ['SEC009'] },
+    { name: 'Airtable', file: 'src/lib/airtable.ts', content: `new Airtable({ apiKey: '${'pa' + 't'}${rand(14)}.${rand(64, HEX)}' });`, expect: ['SEC009'] },
+    { name: 'Databricks', file: 'etl/job.py', content: `token = "${'da' + 'pi'}${rand(32, HEX)}"`, expect: ['SEC009'] },
+    { name: 'Sentry', file: 'scripts/release.ts', content: `const t = '${'snt' + 'ryu'}_${rand(64, HEX)}';`, expect: ['SEC009'] },
+    { name: 'Token di Claude Code', file: 'scripts/agent.ts', content: `const t = '${['sk', 'ant', 'oat01', rand(95)].join('-')}';`, expect: ['SEC001'] },
+    { name: 'openssl rand -hex 32 nel docker-compose, senza virgolette', file: 'docker-compose.prod.yml', content: `services:\n  app:\n    environment:\n      JWT_SECRET: ${rand(64, HEX)}`, expect: ['SEC015'] },
+    { name: 'TRAPPOLA: riferimenti a variabili nei file di configurazione', file: 'supabase/config.toml', content: 's3_access_key = "env(S3_ACCESS_KEY)"\nauth_token = "env(TWILIO_AUTH_TOKEN_2)"', expect: [] },
+    { name: 'TRAPPOLA: nomi di secret in Kubernetes', file: 'k8s/app.yaml', content: 'secretName: my-app-tls-2026-prod\ntoken: my-app-deploy-token-2026-prod\npassword: ${DB_PASSWORD}', expect: [] },
     // ── Segreti che VibeWarden riconosceva già (non devono peggiorare) ──
     { name: 'Anthropic nel codice', file: 'src/lib/claude.ts', content: `const client = new Anthropic({ apiKey: '${fake.anthropic()}' });`, expect: ['SEC001'] },
     { name: 'OpenAI in uno script Python', file: 'scripts/summarize.py', content: `openai.api_key = "${fake.openai()}"`, expect: ['SEC002'] },

@@ -32,7 +32,7 @@ inputs:
     default: ''
   version:
     description: VibeWarden version to run (a tag of this repository).
-    default: '0.6.4'
+    default: '0.7.0'
 
 outputs:
   exit-code:
@@ -42,7 +42,15 @@ outputs:
 runs:
   using: composite
   steps:
+    # Only when the runner has no recent Node: the steps of your job after this one keep the version they had.
+    - name: Is there a Node.js 22 or newer?
+      id: node
+      shell: bash
+      run: |
+        if node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 22 ? 0 : 1)' 2>/dev/null; then echo "ok=true" >> "$GITHUB_OUTPUT"; fi
+
     - name: Node.js
+      if: steps.node.outputs.ok != 'true'
       uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
       with:
         node-version: '22'

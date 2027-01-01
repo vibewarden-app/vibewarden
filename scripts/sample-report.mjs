@@ -24,7 +24,7 @@ const FILES = {
   'src/lib/payments.ts': `import Stripe from 'stripe';\n\n// Deposit for large tables\nexport const stripe = new Stripe('${stripe}');\n`,
   'src/app/page.tsx': `export default function Home() {\n  return <main>Mario's Pizzeria</main>;\n}\n`,
   'src/app/api/bookings/export/route.ts': `import { db } from '@/lib/db';\n\nexport async function GET() {\n  const rows = await db.from('bookings').select('*');\n  return Response.json(rows);\n}\n`,
-  'supabase/migrations/20261120090000_init.sql': `create table public.bookings (\n  id uuid primary key default gen_random_uuid(),\n  user_id uuid not null,\n  guest_name text,\n  phone text,\n  day date\n);\n\ncreate table public.reviews (id uuid primary key, user_id uuid not null, body text);\nalter table public.reviews enable row level security;\ncreate policy "logged in users edit reviews" on public.reviews\n  for update to authenticated using (auth.uid() is not null);\n`,
+  'supabase/migrations/20260310090000_init.sql': `create table public.bookings (\n  id uuid primary key default gen_random_uuid(),\n  user_id uuid not null,\n  guest_name text,\n  phone text,\n  day date\n);\n\ncreate table public.reviews (id uuid primary key, user_id uuid not null, body text);\nalter table public.reviews enable row level security;\ncreate policy "logged in users edit reviews" on public.reviews\n  for update to authenticated using (auth.uid() is not null);\n`,
 };
 
 const NOTE = {

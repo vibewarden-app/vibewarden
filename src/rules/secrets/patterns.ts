@@ -65,6 +65,19 @@ function service(type: string, regex: string, classify?: SecretPattern['classify
  */
 const SERVICE_PATTERNS: SecretPattern[] = [
   service('Google Gemini API key', `\\bAIza[0-9A-Za-z_-]{35}${END}`, (_v, ctx) => (GEMINI_CONTEXT.test(ctx.before) ? 'SEC009' : null)),
+  // Da maggio 2026 AI Studio crea solo chiavi "AQ.": sono sempre segrete, non serve il contesto.
+  service('Google Gemini API key', `\\bAQ\\.[A-Za-z0-9_-]{40,120}${END}`),
+  service('Google OAuth client secret', `\\bGOCSPX-[A-Za-z0-9_-]{28}${END}`),
+  service('DeepSeek API key', '\\bsk-[a-f0-9]{32}\\b', (_v, ctx) => (/deepseek/i.test(ctx.before) ? 'SEC009' : null)),
+  service('Perplexity API key', '\\bpplx-[A-Za-z0-9]{48}\\b'),
+  service('ElevenLabs API key', '\\bsk_[a-f0-9]{48}\\b'),
+  service('Tavily API key', `\\btvly-(?:dev-|prod-)?[A-Za-z0-9_-]{32,64}${END}`),
+  service('Firecrawl API key', '\\bfc-[a-f0-9]{32}\\b'),
+  service('GitLab token', `\\bglpat-[A-Za-z0-9_.-]{20,300}${END}`),
+  service('PostHog personal API key', '\\bphx_[A-Za-z0-9]{43,48}\\b'),
+  service('Airtable token', '\\bpat[A-Za-z0-9]{14}\\.[a-f0-9]{64}\\b'),
+  service('Databricks token', '\\bdapi[a-f0-9]{32}\\b'),
+  service('Sentry token', '\\bsntryu_[a-f0-9]{64}\\b'),
   service('Groq API key', '\\bgsk_[A-Za-z0-9]{52}\\b'),
   service('OpenRouter API key', '\\bsk-or-v1-[a-f0-9]{64}\\b'),
   service('xAI API key', '\\bxai-[A-Za-z0-9]{80}\\b'),
@@ -119,7 +132,7 @@ export const SECRET_PATTERNS: SecretPattern[] = [
   {
     type: 'Anthropic API key',
     ruleId: 'SEC001',
-    regex: /\bsk-ant-(?:api|admin)\d{2}-[A-Za-z0-9_-]{32,200}/g,
+    regex: /\bsk-ant-(?:api|admin|oat|ort)\d{2}-[A-Za-z0-9_-]{32,200}/g,
   },
   {
     type: 'OpenAI API key',

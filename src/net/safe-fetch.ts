@@ -252,7 +252,7 @@ export class SafeClient {
           res.on('error', finish);
         },
       );
-      req.setTimeout(timeoutMs, () => req.destroy(new Error('tempo scaduto')));
+      req.setTimeout(timeoutMs, () => req.destroy(new Error(tr('timed out', 'tempo scaduto'))));
       req.on('error', (err: NodeJS.ErrnoException) => {
         if (err instanceof NetworkPolicyError) reject(err);
         else if (TLS_ERROR.test(err.code ?? '')) reject(new TlsCertificateError(err.code ?? '', err.message));

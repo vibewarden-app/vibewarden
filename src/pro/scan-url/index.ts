@@ -82,6 +82,12 @@ export async function runUrlScan(opts: UrlScanOptions): Promise<ScanResult> {
   try {
     progress(tr(`Verifying ownership of ${target.hostname}…`, `Verifica della proprietà di ${target.hostname}…`));
     const proof = await client.get(at(WELL_KNOWN_PATH));
+    const moved = proof.redirectedOffHost ? redirectHost(proof) : null;
+    if (moved) {
+      throw new SiteVerificationError(
+        tr(`${target.hostname} redirects to ${moved}: run the check again with https://${moved}`, `${target.hostname} rimanda a ${moved}: ripeti il controllo con https://${moved}`),
+      );
+    }
     if (proof.status !== 200 || proof.redirectedOffHost || !proof.body.toString('utf8').includes(verificationLine(opts.siteKey))) {
       throw new SiteVerificationError(
         tr(
@@ -111,9 +117,18 @@ export async function runUrlScan(opts: UrlScanOptions): Promise<ScanResult> {
       findings.push(...checkSensitiveFile(p, await client.get(at(p))));
     }
 
+    // I siti moderni caricano il resto del codice a pezzi: i nomi dei pezzi stanno nei file già scaricati.
     const scripts = extractScripts(home, target.hostname).slice(0, MAX_BUNDLES);
+    const queued = new Set(scripts.map((s) => s.href));
     for (const script of scripts) {
       const bundle = await client.get(script);
+      if (bundle.status === 200 && !bundle.redirectedOffHost) {
+        for (const chunk of lazyChunks(bundle, target.hostname)) {
+          if (scripts.length >= MAX_BUNDLES || queued.has(chunk.href)) continue;
+          queued.add(chunk.href);
+          scripts.push(chunk);
+        }
+      }
       if (bundle.status === 200 && !bundle.redirectedOffHost) texts.push(bundle.body.toString('utf8'));
       findings.push(...checkBundle(bundle));
       const map = sourceMapOf(bundle, target.hostname);
@@ -122,7 +137,7 @@ export async function runUrlScan(opts: UrlScanOptions): Promise<ScanResult> {
       } else if (map) {
         const res = await client.get(map);
         if (res.status === 200 && /"mappings"\s*:/.test(res.body.toString('utf8', 0, 20_000))) {
-          findings.push(webFinding('WEB005', res.url, 'Source map scaricabile pubblicamente.'));
+          findings.push(webFinding('WEB005', res.url, tr('The source map can be downloaded by anyone.', 'Source map scaricabile pubblicamente.')));
         }
       }
     }
@@ -184,7 +199,7 @@ const HEADER_RULES: Array<{ id: string; header: string; recommended: string; mis
     id: 'WEB010',
     header: 'Content-Security-Policy',
     recommended: "default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
-    missing: (r) => !r.headers['content-security-policy'],
+    missing: (r) => !r.headers['content-security-policy'] && !hasMetaCsp(r),
   },
   {
     id: 'WEB011',
@@ -236,7 +251,7 @@ function checkCookies(res: SafeResponse): Finding[] {
     if (!attrs.some((a) => a.startsWith('samesite='))) missing.push('SameSite');
     if (missing.length === 0) continue;
     findings.push(
-      webFinding('WEB020', res.url, `Cookie ${name}: mancano ${missing.join(', ')}.`, { cookie: name, missing: missing.join(', ') }),
+      webFinding('WEB020', res.url, tr(`Cookie ${name}: missing ${missing.join(', ')}.`, `Cookie ${name}: mancano ${missing.join(', ')}.`), { cookie: name, missing: missing.join(', ') }),
     );
   }
   return findings;
@@ -359,6 +374,39 @@ function extractScripts(home: SafeResponse, host: string): URL[] {
   for (const m of html.matchAll(TAG_SCRIPT)) add(ATTR_SRC.exec(m[0])?.[1]);
   for (const m of html.matchAll(TAG_LINK)) if (MODULE_PRELOAD.test(m[0])) add(ATTR_HREF.exec(m[0])?.[1]);
   return [...found.values()];
+}
+
+const CHUNK = /["'`]((?:\.{0,2}\/)?(?:[\w-]{1,60}\/){0,4}[\w.~-]{1,120}\.m?js)["'`]/g;
+
+/** I pezzi che un bundle carica più tardi (Vite, Rollup, webpack), solo dello stesso host. */
+function lazyChunks(bundle: SafeResponse, host: string): URL[] {
+  const found = new Map<string, URL>();
+  for (const m of bundle.body.toString('utf8').matchAll(CHUNK)) {
+    const ref = m[1] ?? '';
+    try {
+      // Vite scrive "assets/x.js" a partire dalla radice del sito, "./x.js" a partire dal file.
+      const u = new URL(ref, /^\.{1,2}\//.test(ref) ? bundle.url : new URL('/', bundle.url));
+      if (u.hostname === host && u.protocol === bundle.url.protocol) found.set(u.href, u);
+    } catch {
+      // riferimento non valido
+    }
+    if (found.size >= MAX_BUNDLES) break;
+  }
+  return [...found.values()];
+}
+
+function redirectHost(res: SafeResponse): string | null {
+  try {
+    const next = new URL(String(res.headers.location ?? ''), res.url);
+    return next.protocol === 'https:' && /^[a-z0-9.-]{1,253}$/i.test(next.hostname) ? next.hostname : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Una CSP può stare anche in un <meta>: vale quasi come l'intestazione (ma non per frame-ancestors). */
+function hasMetaCsp(res: SafeResponse): boolean {
+  return /<meta\b[^>]{0,300}http-equiv\s*=\s*["']?content-security-policy\b/i.test(res.body.toString('utf8', 0, 200_000));
 }
 
 const SOURCE_MAP = /\/\/[#@]\s*sourceMappingURL=([^\s'"]{1,2000})\s*$/;

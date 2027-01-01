@@ -5,6 +5,8 @@ import { LIMITS } from '../core/limits.ts';
 import type { Finding, ScanFile } from '../core/types.ts';
 
 const DUMP_EXT = /\.(?:sql|dump)$/i;
+/** Anteprime create da Windows: non sono database. */
+const WINDOWS_CACHE = /^(?:eh)?thumbs(?:_\w+)?\.db$/i;
 const DB_FILE = /\.(?:sqlite3?|db)$/i;
 const DUMP_MARKER = /pg_dump|mysqldump|-- Dumped (?:from|by)|-- MySQL dump|PostgreSQL database dump/i;
 // Migrazioni e seed contengono SQL per design: non sono dump.
@@ -21,6 +23,7 @@ const PUBLIC_MAP = /(?:^|\/)(?:public|static|www|wwwroot)\/(?:[^/]+\/)*[^/]+\.ma
 export function checkDebugByName(file: ScanFile): Finding[] {
   if (!file.exposed) return [];
   const base = path.posix.basename(file.path);
+  if (WINDOWS_CACHE.test(base)) return [];
   if (DB_FILE.test(base)) {
     return [makeFinding('DBG001', { file: file.path, evidence: tr('Database file in the project.', 'File di database nel progetto.') })];
   }

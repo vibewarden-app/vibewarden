@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { execFileSync } from 'node:child_process';
 import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -51,7 +52,7 @@ Usage:
 Scan options:
   --fail-on <severity>  critical | high | medium | low | none (default: high).
                         Exits with code 1 if it finds problems of this severity or worse.
-  --no-history          Do not scan the last 20 commits.
+  --no-history          Do not scan the git history (the last 1,000 commits).
   --offline             No network calls (skips the dependency check on OSV.dev).
   --report <file>       Where to save the JSON report (default: <folder>/vibewarden-report.json).
   --no-report           Do not save the JSON report.
@@ -125,7 +126,7 @@ Uso:
 Opzioni di scan:
   --fail-on <gravità>   critica | alta | media | bassa | nessuna (default: alta).
                         Esce con codice 1 se trova problemi di questa gravità o superiore.
-  --no-history          Non analizzare gli ultimi 20 commit.
+  --no-history          Non analizzare la cronologia git (gli ultimi 1.000 commit).
   --offline             Nessuna chiamata di rete (salta il controllo delle dipendenze su OSV.dev).
   --report <file>       Dove salvare il report JSON (default: <cartella>/vibewarden-report.json).
   --no-report           Non salvare il report JSON.
@@ -658,7 +659,7 @@ async function scanCommand(args: string[]): Promise<number> {
   }
   if (wantsSarif) {
     const file = values['sarif-file'] ? path.resolve(values['sarif-file']) : path.join(root, 'vibewarden.sarif');
-    writeSarif(file, buildSarif(result, VERSION));
+    writeSarif(file, buildSarif(result, VERSION, repositoryPrefix(root)));
     extraOutputs.push(`SARIF: ${displayPath(file)}`);
   }
   if (values['pr-comment']) {
@@ -794,6 +795,15 @@ function describeLicense(state: LicenseState): string {
   const until = state.expiresAt?.slice(0, 10);
   parts.push(until ? tr(`expires on ${until}`, `scade il ${until}`) : tr('no expiry', 'senza scadenza'));
   return `${parts.join(' · ')}.`;
+}
+
+/** "app/" se la cartella analizzata sta dentro un repository più grande, altrimenti "". */
+function repositoryPrefix(root: string): string {
+  try {
+    return execFileSync('git', ['rev-parse', '--show-prefix'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  } catch {
+    return '';
+  }
 }
 
 /** Percorso relativo se sta sotto la cartella corrente, altrimenti assoluto. */

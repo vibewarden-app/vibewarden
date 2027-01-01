@@ -179,23 +179,23 @@ ${findings}`
 `;
 }
 
-/** Pro: dove cadono i problemi nelle categorie OWASP Top 10 (2021), il riferimento che i clienti conoscono. */
+/** Pro: dove cadono i problemi nelle categorie OWASP Top 10 (2025), il riferimento che i clienti conoscono. */
 function renderOwasp({ findings, warnings }: ScanResult): string {
   // Senza rete, o con OSV.dev irraggiungibile, i pacchetti non sono stati controllati: non si può dire che vadano bene.
   const depsSkipped = warnings.some((w) => w.code === 'offline' || w.code === 'osv-unavailable');
   const rows = OWASP_CATEGORIES.map((c) => {
     const n = findings.filter((f) => owaspFor(f.ruleId) === c.code).length;
-    const skipped = n === 0 && c.code === 'A06' && depsSkipped;
+    const skipped = n === 0 && c.code === 'A03' && depsSkipped;
     const status = skipped ? tr('not checked in this scan', 'non controllata in questa scansione') : n === 0 ? tr('✓ no problems found', '✓ nessun problema trovato') : tr(`✗ ${n} to fix`, `✗ ${n} da correggere`);
     return `<tr><td><strong>${c.code}</strong> ${esc(owaspName(c.code))}</td><td class="n">${skipped ? '–' : n}</td><td>${esc(status)}</td></tr>`;
   }).join('\n');
   return `<section aria-label="OWASP Top 10">
-<h2>${esc(tr('OWASP Top 10 (2021): categories covered by the checks', 'OWASP Top 10 (2021): categorie coperte dai controlli'))}</h2>
+<h2>${esc(tr('OWASP Top 10 (2025): categories covered by the checks', 'OWASP Top 10 (2025): categorie coperte dai controlli'))}</h2>
 <table class="owasp-map"><thead><tr><th>${esc(tr('Category', 'Categoria'))}</th><th>${esc(tr('Problems', 'Problemi'))}</th><th>${esc(tr('Status', 'Stato'))}</th></tr></thead>
 <tbody>
 ${rows}
 </tbody></table>
-<p class="meta">${esc(tr('The other categories (A03 Injection, A04 Insecure Design, A08, A09, A10) need a manual review and are not covered by these automatic checks.', 'Le altre categorie (A03 Injection, A04 Insecure Design, A08, A09, A10) richiedono una revisione manuale e non sono coperte da questi controlli automatici.'))}</p>
+<p class="meta">${esc(tr('The other categories (A05 Injection, A06 Insecure Design, A08, A09, A10) need a manual review and are not covered by these automatic checks.', 'Le altre categorie (A05 Injection, A06 Insecure Design, A08, A09, A10) richiedono una revisione manuale e non sono coperte da questi controlli automatici.'))}</p>
 </section>`;
 }
 

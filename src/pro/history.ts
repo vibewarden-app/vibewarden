@@ -147,7 +147,8 @@ export function addedLinesSince(root: string, base: string): Map<string, Set<num
     } catch {
       run('fetch', '--quiet', '--no-tags', '--depth=100', 'origin', base);
     }
-    return parseAddedLines(run('diff', '--unified=0', '--no-color', '--no-ext-diff', `origin/${base}...HEAD`));
+    // --relative: percorsi dalla cartella analizzata, come nei risultati. Senza, in una sottocartella nessun problema sembrerebbe nuovo.
+    return parseAddedLines(run('-c', 'core.quotepath=off', 'diff', '--relative', '--unified=0', '--no-color', '--no-ext-diff', `origin/${base}...HEAD`));
   } catch {
     return null;
   }
